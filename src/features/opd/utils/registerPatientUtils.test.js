@@ -27,6 +27,7 @@ test('registration accepts valid required patient details', () => {
     dob: '1990-01-01',
     gender: 'Female',
     aadhaar: '1234-5678-9012',
+    email: 'asha@example.com',
   });
 
   assert.deepEqual(errors, {});

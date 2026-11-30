@@ -2,7 +2,6 @@ import { useLegalFinance } from "../context/LegalFinanceContext";
 import CaseSelector from "../components/CaseSelector";
 import CaseBanner from "../components/CaseBanner";
 import DocsCard from "../components/DocsCard";
-import ChecklistCard from "../components/ChecklistCard";
 import DecisionCard from "../components/DecisionCard";
 import { emptyLegalCase } from "../utils/emptyCase";
 
@@ -25,7 +24,6 @@ export default function LegalDocs() {
       </div>
       <CaseBanner c={c} />
       <DocsCard c={c} />
-      <ChecklistCard c={c} />
       <DecisionCard c={c} />
     </>
   );

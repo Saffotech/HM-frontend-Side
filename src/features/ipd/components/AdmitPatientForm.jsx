@@ -16,6 +16,7 @@ import {
 } from "@/shared/api/mappers/patientMapper";
 import { formatPersonName } from "@/shared/utils/formatPersonName";
 import { formatAadhaarInput } from "@/shared/utils/validators";
+import { normalizeEmailInput } from "@/shared/utils/credentials";
 import { toast } from "@/shared/utils/toast";
 import { useIpdPermissionSet } from "@/features/ipd/hooks/useIpdPermission";
 import IpdPermissionButton from "@/features/ipd/components/IpdPermissionButton";
@@ -49,6 +50,7 @@ const INITIAL = {
   name: "",
   gender: "",
   phone: "",
+  email: "",
   dob: "",
   bloodGroup: "",
   address: "",
@@ -209,6 +211,7 @@ export default function AdmitPatientForm() {
         next.name = "";
         next.gender = "";
         next.phone = "";
+        next.email = "";
         next.dob = "";
         next.bloodGroup = "";
         next.address = "";
@@ -262,6 +265,7 @@ export default function AdmitPatientForm() {
     const demoErrors = validateRegisterPatient({
       name: values.name,
       phone: values.phone,
+      email: values.email,
       gender: values.gender,
       dob: values.dob,
       aadhaar: values.aadhaar,
@@ -277,7 +281,7 @@ export default function AdmitPatientForm() {
     else delete demoErrors.aadhaar;
     setErrors((prev) => {
       const next = { ...prev, ...demoErrors };
-      for (const key of ["name", "phone", "gender", "dob", "aadhaar"]) {
+      for (const key of ["name", "phone", "email", "gender", "dob", "aadhaar"]) {
         if (!demoErrors[key]) delete next[key];
       }
       return next;
@@ -288,6 +292,7 @@ export default function AdmitPatientForm() {
       name: values.name,
       gender: values.gender || undefined,
       phone: values.phone.replace(/\s/g, ""),
+      email: values.email.trim().toLowerCase(),
       dob: values.dob,
       bloodGroup: values.bloodGroup || undefined,
       address: values.address || undefined,
@@ -737,6 +742,24 @@ export default function AdmitPatientForm() {
                     onChange={(e) => set("state", e.target.value)}
                     placeholder="Optional"
                   />
+                </div>
+                <div className="ipd-toolbar__field">
+                  <label className="ipd-toolbar__label" htmlFor="ipd-reg-email">
+                    Email *
+                  </label>
+                  <input
+                    id="ipd-reg-email"
+                    className="ipd-input"
+                    type="email"
+                    value={values.email}
+                    onChange={(e) => set("email", normalizeEmailInput(e.target.value))}
+                    placeholder="name@email.com"
+                    autoComplete="email"
+                    inputMode="email"
+                  />
+                  {errors.email ? (
+                    <span className="ipd-field-error">{errors.email}</span>
+                  ) : null}
                 </div>
                 <div className="ipd-toolbar__field ipd-form-grid--full">
                   <label

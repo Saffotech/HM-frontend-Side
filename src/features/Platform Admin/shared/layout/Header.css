@@ -2,6 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  overflow: visible;
   height: var(--header-height);
   display: flex;
   align-items: center;
@@ -27,6 +28,7 @@
 
 .header-right {
   flex: none;
+  overflow: visible;
 }
 
 .unread-dot {
@@ -39,8 +41,11 @@
   background: var(--color-danger);
 }
 
-.dropdown-item:hover {
+.dropdown-item:hover,
+.dropdown-item:focus-visible {
   background: var(--color-primary-light);
+  text-decoration: none;
+  outline: none;
 }
 
 .user-meta span {
@@ -48,10 +53,10 @@
   color: var(--color-text-secondary);
 }
 
-a.avatar-btn,
-a.avatar-btn:hover,
-a.avatar-btn:focus,
-a.avatar-btn:visited {
+.avatar-btn,
+.avatar-btn:hover,
+.avatar-btn:focus,
+.avatar-btn:visited {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -60,6 +65,8 @@ a.avatar-btn:visited {
   border-radius: 999px;
   padding: 4px 12px 4px 4px;
   color: var(--color-text);
+  font: inherit;
+  text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
@@ -93,11 +100,13 @@ a.avatar-btn:visited {
   border-radius: 12px;
   box-shadow: var(--shadow-pop);
   padding: 6px;
-  z-index: 25;
+  z-index: 80;
 }
 
 .dropdown-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   text-align: left;
   border: 0;
@@ -105,7 +114,20 @@ a.avatar-btn:visited {
   border-radius: 8px;
   padding: 8px 10px;
   color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.dropdown-item--logout {
+  color: #b42318;
+}
+
+.dropdown-item--logout:hover,
+.dropdown-item--logout:focus-visible {
+  background: #fef2f2;
 }
 
 .user-meta strong {
@@ -115,14 +137,12 @@ a.avatar-btn:visited {
 
 .menu-anchor {
   position: relative;
+  z-index: 6;
+  overflow: visible;
 }
 
 @media (max-width: 760px) {
   .header .dropdown {
-    position: fixed;
-    top: 68px;
-    right: 8px;
-    left: 8px;
-    width: auto;
+    width: min(220px, calc(100vw - 16px));
   }
 }

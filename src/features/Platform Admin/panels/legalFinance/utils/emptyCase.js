@@ -40,5 +40,7 @@ export function emptyLegalCase() {
     cl: [],
     dec: null,
     cond: null,
+    documentRequest: null,
+    documentRequestHistory: [],
   };
 }

@@ -29,6 +29,7 @@ const ReceptionistRegisterPage = lazy(
 const UnauthorizedPage = lazy(() => import('@/pages/UnauthorizedPage'));
 // Platform Admin: separate SaaS-owner app (super admin / CRM / accounts), lazy-loaded under /platform/*
 const PlatformApp = lazy(() => import('@/features/Platform Admin/PlatformApp'));
+const PublicDocumentUpload = lazy(() => import('@/features/Platform Admin/panels/publicDocumentUpload/pages/PublicDocumentUpload'));
 
 export default function App() {
   return (
@@ -94,6 +95,25 @@ export default function App() {
         <Route path={ROUTES.ADMIN_LOGIN} element={<Navigate to={ROUTES.LOGIN} replace />} />
 
         <Route path={ROUTES.SUPER_ADMIN_LOGIN} element={<Navigate to={ROUTES.LOGIN} replace />} />
+
+        {/* Hospital document upload. Token access only; no Legal or hospital login. */}
+        <Route
+          path="/documents/upload"
+          element={
+            <LazyRoute>
+              <PublicDocumentUpload />
+            </LazyRoute>
+          }
+        />
+        {/* Legacy path kept for links already in circulation */}
+        <Route
+          path="/public/document-upload/:token"
+          element={
+            <LazyRoute>
+              <PublicDocumentUpload />
+            </LazyRoute>
+          }
+        />
 
         {/* Platform Admin: kept outside ProtectedRoute so hospital auth never applies to it */}
         <Route

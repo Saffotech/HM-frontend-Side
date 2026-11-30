@@ -46,7 +46,7 @@
   position: absolute;
   right: 0;
   top: calc(100% + 0.5rem);
-  z-index: 60;
+  z-index: 80;
   min-width: 17rem;
   background:
     linear-gradient(180deg, rgba(240, 253, 250, 0.95) 0%, #ffffff 42%),
@@ -126,10 +126,14 @@
 }
 
 .user-profile-menu__footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
   padding: 0.45rem;
   background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
 }
 
+.user-profile-menu__action,
 .user-profile-menu__logout {
   display: flex;
   width: 100%;
@@ -142,13 +146,54 @@
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #dc2626;
+  color: #0f172a;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.user-profile-menu__logout:hover {
+.user-profile-menu__action:hover,
+.user-profile-menu__action:focus-visible {
+  background: #f0fdfa;
+  border-color: rgba(15, 118, 110, 0.22);
+  text-decoration: none;
+}
+
+.user-profile-menu__logout {
+  color: #dc2626;
+}
+
+.user-profile-menu__logout:hover,
+.user-profile-menu__logout:focus-visible {
   background: #fef2f2;
   border-color: #fecaca;
+  text-decoration: none;
+}
+
+.user-profile-menu--sidebar {
+  width: 100%;
+}
+
+.user-profile-menu--sidebar .user-profile-menu__trigger {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0.35rem;
+  color: var(--color-sidebar-text);
+}
+
+.user-profile-menu--sidebar .user-profile-menu__trigger:hover {
+  background: var(--color-sidebar-hover);
+}
+
+.user-profile-menu--sidebar .user-profile-menu__chev {
+  color: var(--color-sidebar-text-muted);
+}
+
+.user-profile-menu--sidebar .user-profile-menu__dropdown {
+  left: 0;
+  right: auto;
+  bottom: calc(100% + 0.5rem);
+  top: auto;
+  width: min(17rem, calc(100vw - 1.5rem));
 }

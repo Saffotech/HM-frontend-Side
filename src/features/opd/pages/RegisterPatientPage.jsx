@@ -15,6 +15,7 @@ import {
   TimeSlotGrid,
 } from '@/shared/components/common';
 import { formatAadhaarInput } from '@/shared/utils/validators';
+import { normalizeEmailInput } from '@/shared/utils/credentials';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { formatAppointmentDisplay, todayIso } from '@/features/opd/utils/registerPatientUtils';
@@ -202,6 +203,17 @@ export default function RegisterPatientPage() {
                 placeholder="XXXX-XXXX-XXXX"
                 error={errors.aadhaar}
                 required
+              />
+              <Input
+                id="register-email"
+                type="email"
+                label="Email *"
+                value={form.email}
+                onChange={(e) => set('email', normalizeEmailInput(e.target.value))}
+                placeholder="name@email.com"
+                autoComplete="email"
+                error={errors.email}
+                required={!isRevisitPatient}
               />
             </div>
 

@@ -76,6 +76,7 @@ function CrmShell({ session }) {
       if (menusRef.current && !menusRef.current.contains(event.target)) setMenu("");
     };
     const onKey = (event) => {
+      if (event.key === "Escape") setMenu("");
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
       if (event.key === "/" && !typing && !document.querySelector(".modal-backdrop")) {
         event.preventDefault();
@@ -246,7 +247,7 @@ function CrmShell({ session }) {
             </div>
 
             <div className="crm-anchor">
-              <button type="button" className="crm-profile-btn" aria-haspopup="menu" aria-expanded={menu === "profile"} onClick={() => setMenu(menu === "profile" ? "" : "profile")}>
+              <button type="button" className="crm-profile-btn" aria-haspopup="menu" aria-expanded={menu === "profile"} aria-label={`Account menu for ${session.name}`} onClick={() => setMenu(menu === "profile" ? "" : "profile")}>
                 <span className="crm-avatar"><AvatarImage photo={photo} name={session.name} /></span>
                 <span className="crm-profile-name">{session.name}</span>
                 <ChevronDown size={15} aria-hidden="true" />
@@ -261,9 +262,8 @@ function CrmShell({ session }) {
                       <span>{session.email}</span>
                     </div>
                   </div>
-                  <Link role="menuitem" className="crm-pop-item" to={crmPath("/profile")} onClick={() => setMenu("")}><UserRound size={15} aria-hidden="true" />My profile</Link>
-                  <Link role="menuitem" className="crm-pop-item" to={crmPath("/performance")} onClick={() => setMenu("")}><TrendingUp size={15} aria-hidden="true" />My Performance</Link>
-                  <button role="menuitem" type="button" className="crm-pop-item crm-danger-text" onClick={() => { setMenu(""); logoutConfirmation.requestLogout(); }}><LogOut size={15} aria-hidden="true" />Log out</button>
+                  <Link role="menuitem" className="crm-pop-item" to={crmPath("/profile")} onClick={() => setMenu("")}><UserRound size={15} aria-hidden="true" />Open Profile</Link>
+                  <button role="menuitem" type="button" className="crm-pop-item crm-danger-text" onClick={() => { setMenu(""); logoutConfirmation.requestLogout(); }}><LogOut size={15} aria-hidden="true" />Logout</button>
                 </div>
               )}
             </div>

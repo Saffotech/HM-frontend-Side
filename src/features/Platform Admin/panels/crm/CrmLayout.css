@@ -200,6 +200,7 @@
   position: sticky;
   top: 0;
   z-index: 30;
+  overflow: visible;
   display: flex;
   align-items: center;
   gap: 16px;

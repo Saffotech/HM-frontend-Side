@@ -10,6 +10,7 @@ import HospitalCrmInfo from "./HospitalCrmInfo";
 import { caseFinance, catalogTerm, creditLabel, durationLabel, formatRupees, manualTerm, moneyEachCycle } from "../utils/finance";
 import { checklistDone, checklistRows, checklistTotal, docsVerified, isLegalDone, isFinanceDone, itemHasVerifiedFile } from "../utils/caseHelpers";
 import Clip from "./Clip";
+import DocumentRequestStatus from "./DocumentRequestStatus";
 
 const KV = ({ rows }) => (
   <div className="kv">{rows.map(([l, v]) => <div key={l}><span>{l}</span>{v}</div>)}</div>
@@ -62,6 +63,7 @@ export default function CaseDetailModal({ caseId }) {
       </div>
 
       <div className="sec">
+        <DocumentRequestStatus c={x} plain />
         <h3>Uploaded documents ({x.docs.length})</h3>
         <div className="tw">
           <table className="lf-fixed lf-docs">

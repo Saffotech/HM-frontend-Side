@@ -1,9 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { interpretPlatformError, platformCallMessage, shouldEndPlatformSession } from "../../../shared/api/platformErrors";
 import {
   checklistPayload,
   decisionPayload,
   financePayload,
+  mapClientUploadDocumentTypes,
+  mapDocumentRequestFromHistory,
+  mapDocumentRequestHistory,
   mapLegalCase,
   mapLegalCases,
 } from "../../../shared/api/legalCaseModel";
@@ -11,8 +14,14 @@ import {
   decideLegalCase,
   decideLegalEscalation,
   downloadLegalDocument,
+  createLegalAdditionalDocumentRequest,
+  createLegalDocumentRequest,
+  createLegalResubmissionRequest,
+  listClientUploadDocumentTypes,
+  listLegalDocumentRequests,
   requestLegalDocumentChanges,
   requestLegalEscalation,
+  revokeLegalDocumentRequest,
   resubmitLegalCase,
   updateLegalChecklist,
   updateLegalFinance,
@@ -22,6 +31,26 @@ import {
 } from "../../../shared/api/legalCasesApi";
 import { usePlatform } from "../../../shared/context/PlatformContext";
 import { WORKSPACES } from "../data/workspaces";
+import { isOpenDocumentRequest, requestRecipientEmail } from "../utils/documentRequest";
+
+async function withDocumentRequests(cases) {
+  return Promise.all(cases.map(async (row) => {
+    try {
+      const history = await listLegalDocumentRequests(row.id);
+      return {
+        ...row,
+        documentRequest: mapDocumentRequestFromHistory(history),
+        documentRequestHistory: mapDocumentRequestHistory(history),
+      };
+    } catch {
+      return {
+        ...row,
+        documentRequest: row.documentRequest || null,
+        documentRequestHistory: row.documentRequestHistory || [],
+      };
+    }
+  }));
+}
 
 const Ctx = createContext(null);
 
@@ -59,6 +88,7 @@ export function LegalFinanceProvider({ user, children }) {
   const [loadError, setLoadError] = useState("");
   const [modal, setModal] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
+  const [clientUploadTypes, setClientUploadTypes] = useState(() => mapClientUploadDocumentTypes([]));
 
   const toast = useCallback((msg, err = false) => {
     const id = Date.now() + Math.random();
@@ -74,8 +104,40 @@ export function LegalFinanceProvider({ user, children }) {
 
   const replaceCase = useCallback((next) => {
     if (!next) return;
-    setCases((current) => current.map((item) => (item.id === next.id ? next : item)));
+    setCases((current) => current.map((item) => {
+      if (item.id !== next.id) return item;
+      return {
+        ...next,
+        // LegalCaseOut does not include document_request; keep enriched request state.
+        documentRequest: next.documentRequest !== undefined ? next.documentRequest : item.documentRequest,
+        documentRequestHistory: next.documentRequestHistory !== undefined
+          ? next.documentRequestHistory
+          : item.documentRequestHistory,
+      };
+    }));
     setSelectedId(next.id);
+  }, []);
+
+  const casesRef = useRef(cases);
+  casesRef.current = cases;
+
+  const reportFailure = useCallback((error, fallback) => {
+    const unavailable = error?.status === 404 || error?.status === 405 || error?.status === 501;
+    const message = unavailable
+      ? fallback
+      : platformCallMessage(error);
+    toast(message, true);
+    if (shouldEndPlatformSession(error)) signOutPortal("legalFinance");
+    return message;
+  }, [signOutPortal, toast]);
+
+  const loadClientUploadTypes = useCallback(async () => {
+    try {
+      const rows = await listClientUploadDocumentTypes();
+      setClientUploadTypes(mapClientUploadDocumentTypes(rows));
+    } catch {
+      setClientUploadTypes(mapClientUploadDocumentTypes([]));
+    }
   }, []);
 
   const reloadCases = useCallback(async () => {
@@ -87,11 +149,12 @@ export function LegalFinanceProvider({ user, children }) {
         setLoadError("The case list was not in the expected format.");
         return;
       }
-      setCases(mapped.cases);
+      const casesWithRequests = await withDocumentRequests(mapped.cases);
+      setCases(casesWithRequests);
       setSelectedId((current) => (
-        current != null && mapped.cases.some((item) => item.id === current)
+        current != null && casesWithRequests.some((item) => item.id === current)
           ? current
-          : (mapped.cases[0]?.id ?? null)
+          : (casesWithRequests[0]?.id ?? null)
       ));
     } catch (error) {
       setLoadError(platformCallMessage(error));
@@ -101,9 +164,50 @@ export function LegalFinanceProvider({ user, children }) {
     }
   }, [signOutPortal]);
 
+  const syncCases = useCallback(async () => {
+    try {
+      const mapped = mapLegalCases(await listLegalCases());
+      if (!mapped.ok) return;
+      const casesWithRequests = await withDocumentRequests(mapped.cases);
+      setCases(casesWithRequests);
+      setSelectedId((current) => (
+        current != null && casesWithRequests.some((item) => item.id === current)
+          ? current
+          : (casesWithRequests[0]?.id ?? null)
+      ));
+    } catch (error) {
+      if (shouldEndPlatformSession(error)) signOutPortal("legalFinance");
+    }
+  }, [signOutPortal]);
+
+  const refreshCaseDocumentRequest = useCallback(async (caseId) => {
+    try {
+      const history = await listLegalDocumentRequests(caseId);
+      const documentRequest = mapDocumentRequestFromHistory(history);
+      const documentRequestHistory = mapDocumentRequestHistory(history);
+      setCases((current) => current.map((item) => (
+        item.id === caseId ? { ...item, documentRequest, documentRequestHistory } : item
+      )));
+      return documentRequest;
+    } catch {
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
     reloadCases();
-  }, [reloadCases]);
+    loadClientUploadTypes();
+  }, [reloadCases, loadClientUploadTypes]);
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (!casesRef.current.some((item) => isOpenDocumentRequest(item.documentRequest))) return;
+      syncCases();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [syncCases]);
 
   const openModal = useCallback((node, opts = {}) => setModal({ node, wide: !!opts.wide }), []);
   const closeModal = useCallback(() => setModal(null), []);
@@ -120,7 +224,38 @@ export function LegalFinanceProvider({ user, children }) {
     return true;
   }, [replaceCase, toast]);
 
-  const setDocStatus = useCallback(async (id, index, status) => {
+  const resendCategoryLink = useCallback(async (id, category) => {
+    if (!category) {
+      toast("Changes were saved. This document has no category to resend.", true);
+      return true;
+    }
+    const current = casesRef.current.find((item) => item.id === id);
+    const documentIds = (current?.docs || [])
+      .filter((doc) => doc.t === category && doc.isCurrent !== false && (doc.s === "Changes Requested" || doc.s === "Pending Review"))
+      .map((doc) => doc.id)
+      .filter((docId) => docId != null);
+    try {
+      const queued = await createLegalResubmissionRequest(id, {
+        documentIds,
+        confirmLiveRecipient: true,
+        expectedRecipientEmail: requestRecipientEmail(current),
+      });
+      if (queued?.request_id != null) {
+        await refreshCaseDocumentRequest(id);
+        toast(queued.duplicate
+          ? "An active document request already exists."
+          : "The hospital can replace this document from the emailed upload link.");
+        return true;
+      }
+      toast("Changes were saved, but the resubmission request was not queued.", true);
+      return true;
+    } catch (error) {
+      reportFailure(error, "Changes were saved. The hospital upload link could not be resent because that service is not available yet.");
+      return true;
+    }
+  }, [refreshCaseDocumentRequest, reportFailure, toast]);
+
+  const setDocStatus = useCallback(async (id, index, status, remarks = "") => {
     const current = cases.find((item) => item.id === id);
     const document = current?.docs?.[index];
     if (!document?.id) {
@@ -128,12 +263,16 @@ export function LegalFinanceProvider({ user, children }) {
       return false;
     }
     try {
-      const call = status === "Verified" ? verifyLegalDocument : requestLegalDocumentChanges;
-      return applyResponse(await call(id, document.id), status === "Verified" ? "Document verified" : "Changes requested");
+      const body = status === "Verified"
+        ? await verifyLegalDocument(id, document.id)
+        : await requestLegalDocumentChanges(id, document.id, remarks);
+      const saved = applyResponse(body, status === "Verified" ? "Document verified" : "Changes requested");
+      if (!saved || status !== "Changes Requested") return saved;
+      return resendCategoryLink(id, document.t);
     } catch (error) {
       return fail(error);
     }
-  }, [applyResponse, cases, fail, toast]);
+  }, [applyResponse, cases, fail, resendCategoryLink, toast]);
 
   const addDocument = useCallback(async (id, { category, file }) => {
     try {
@@ -151,34 +290,6 @@ export function LegalFinanceProvider({ user, children }) {
       return null;
     }
   }, [fail]);
-
-  const setDocsStatusForCategory = useCallback(async (id, category, checklistStatus) => {
-    const current = cases.find((item) => item.id === id);
-    const documents = current?.docs?.filter((doc) => doc.t === category) || [];
-    if (!documents.length) {
-      toast("Upload this document first.", true);
-      return false;
-    }
-    const status = checklistStatus === "Verified"
-      ? "Verified"
-      : checklistStatus === "Issue Found"
-        ? "Changes Requested"
-        : null;
-    if (!status) {
-      toast("This item follows the uploaded file. Verify it or request changes.", true);
-      return false;
-    }
-    try {
-      const call = status === "Verified" ? verifyLegalDocument : requestLegalDocumentChanges;
-      let body = null;
-      for (const document of documents) {
-        body = await call(id, document.id);
-      }
-      return applyResponse(body, status === "Verified" ? "Document verified" : "Changes requested");
-    } catch (error) {
-      return fail(error);
-    }
-  }, [applyResponse, cases, fail, toast]);
 
   const setChecklistItem = useCallback(async (id, index, patch) => {
     const current = cases.find((item) => item.id === id);
@@ -206,11 +317,13 @@ export function LegalFinanceProvider({ user, children }) {
       return false;
     }
     try {
-      return applyResponse(await decideLegalCase(id, body), "Decision recorded");
+      const saved = applyResponse(await decideLegalCase(id, body), "Decision recorded");
+      if (saved) await refreshCaseDocumentRequest(id);
+      return saved;
     } catch (error) {
       return fail(error);
     }
-  }, [applyResponse, fail, toast]);
+  }, [applyResponse, fail, refreshCaseDocumentRequest, toast]);
 
   const resubmit = useCallback(async (id) => {
     const current = cases.find((item) => item.id === id);
@@ -219,11 +332,13 @@ export function LegalFinanceProvider({ user, children }) {
       return false;
     }
     try {
-      return applyResponse(await resubmitLegalCase(id), "Case returned to review");
+      const saved = applyResponse(await resubmitLegalCase(id), "Case returned to review");
+      if (saved) await refreshCaseDocumentRequest(id);
+      return saved;
     } catch (error) {
       return fail(error);
     }
-  }, [applyResponse, cases, fail, toast]);
+  }, [applyResponse, cases, fail, refreshCaseDocumentRequest, toast]);
 
   const saveFinance = useCallback(async (id, values) => {
     const body = financePayload(values);
@@ -265,6 +380,132 @@ export function LegalFinanceProvider({ user, children }) {
     }
   }, [applyResponse, fail]);
 
+  const sendDocumentRequest = useCallback(async (id, payload) => {
+    try {
+      const queued = await createLegalDocumentRequest(id, {
+        confirmLiveRecipient: Boolean(payload?.confirmLiveRecipient),
+        expectedRecipientEmail: payload?.email,
+      });
+      if (queued?.request_id == null) {
+        const message = "The server did not confirm the document request.";
+        toast(message, true);
+        return { ok: false, message };
+      }
+      await refreshCaseDocumentRequest(id);
+      setSelectedId(id);
+      toast(queued.duplicate
+        ? "An identical document request is already active."
+        : "Document request sent. The hospital will receive the upload link by email.");
+      return { ok: true, message: "", needsRecipientConfirm: false };
+    } catch (error) {
+      const detail = String(
+        (typeof error?.detail === "string" && error.detail) || error?.message || "",
+      );
+      if (error?.status === 409 && /differs from the legal case snapshot/i.test(detail)) {
+        return {
+          ok: false,
+          needsRecipientConfirm: true,
+          message: detail,
+        };
+      }
+      const message = reportFailure(
+        error,
+        "The document request was not sent. That service is not available yet.",
+      );
+      return { ok: false, message };
+    }
+  }, [refreshCaseDocumentRequest, reportFailure, toast]);
+
+  const sendAdditionalDocumentRequest = useCallback(async (id, payload) => {
+    try {
+      const queued = await createLegalAdditionalDocumentRequest(id, {
+        codes: payload?.codes || [],
+        confirmLiveRecipient: Boolean(payload?.confirmLiveRecipient),
+        expectedRecipientEmail: payload?.email,
+      });
+      if (queued?.request_id == null) {
+        const message = "The server did not confirm the additional document request.";
+        toast(message, true);
+        return { ok: false, message };
+      }
+      await refreshCaseDocumentRequest(id);
+      setSelectedId(id);
+      toast(queued.duplicate
+        ? "An identical document request is already active."
+        : "Additional document request sent. The hospital will receive the upload link by email.");
+      return { ok: true, message: "", needsRecipientConfirm: false };
+    } catch (error) {
+      const detail = String(
+        (typeof error?.detail === "string" && error.detail) || error?.message || "",
+      );
+      if (error?.status === 409 && /differs from the legal case snapshot/i.test(detail)) {
+        return {
+          ok: false,
+          needsRecipientConfirm: true,
+          message: detail,
+        };
+      }
+      const message = reportFailure(
+        error,
+        "The additional document request was not sent. That service is not available yet.",
+      );
+      return { ok: false, message };
+    }
+  }, [refreshCaseDocumentRequest, reportFailure, toast]);
+
+  const sendResubmissionDocumentRequest = useCallback(async (id, payload) => {
+    try {
+      const queued = await createLegalResubmissionRequest(id, {
+        documentIds: payload?.documentIds || [],
+        confirmLiveRecipient: Boolean(payload?.confirmLiveRecipient),
+        expectedRecipientEmail: payload?.email,
+      });
+      if (queued?.request_id == null) {
+        const message = "The server did not confirm the resubmission request.";
+        toast(message, true);
+        return { ok: false, message };
+      }
+      await refreshCaseDocumentRequest(id);
+      setSelectedId(id);
+      toast(queued.duplicate
+        ? "An identical document request is already active."
+        : "Resubmission request sent. The hospital will receive the upload link by email.");
+      return { ok: true, message: "", needsRecipientConfirm: false };
+    } catch (error) {
+      const detail = String(
+        (typeof error?.detail === "string" && error.detail) || error?.message || "",
+      );
+      if (error?.status === 409 && /differs from the legal case snapshot/i.test(detail)) {
+        return {
+          ok: false,
+          needsRecipientConfirm: true,
+          message: detail,
+        };
+      }
+      const message = reportFailure(
+        error,
+        "The resubmission request was not sent. That service is not available yet.",
+      );
+      return { ok: false, message };
+    }
+  }, [refreshCaseDocumentRequest, reportFailure, toast]);
+
+  const revokeDocumentRequest = useCallback(async (id, requestId) => {
+    if (requestId == null) {
+      toast("This document request has no id from the server.", true);
+      return false;
+    }
+    try {
+      await revokeLegalDocumentRequest(id, requestId);
+      await refreshCaseDocumentRequest(id);
+      toast("Document request revoked");
+      return true;
+    } catch (error) {
+      reportFailure(error, "The document request could not be revoked.");
+      return false;
+    }
+  }, [refreshCaseDocumentRequest, reportFailure, toast]);
+
   const decideEscalation = useCallback(async (id, status) => {
     try {
       return applyResponse(await decideLegalEscalation(id, status), `Escalation ${status.toLowerCase()}`);
@@ -291,9 +532,13 @@ export function LegalFinanceProvider({ user, children }) {
     closeModal,
     toastMsg,
     toast,
+    clientUploadTypes,
     setDocStatus,
-    setDocsStatusForCategory,
     addDocument,
+    sendDocumentRequest,
+    sendAdditionalDocumentRequest,
+    sendResubmissionDocumentRequest,
+    revokeDocumentRequest,
     loadDocumentFile,
     setChecklistItem,
     recordDecision,

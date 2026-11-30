@@ -1,0 +1,474 @@
+.public-doc-upload {
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+  max-width: 820px;
+  color: #0f172a;
+  background: #f4f6fb;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.public-doc-upload *,
+.public-doc-upload *::before,
+.public-doc-upload *::after {
+  box-sizing: border-box;
+}
+
+.public-doc-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.public-doc-brand {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #4f46e5;
+}
+
+.public-doc-upload h1 {
+  margin: 2px 0 6px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.public-doc-upload h2,
+.public-doc-upload h3,
+.public-doc-upload p {
+  margin: 0;
+}
+
+.public-doc-upload h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+.public-doc-upload h3 {
+  margin: 16px 0 8px;
+  font-size: 15px;
+}
+
+.public-doc-card {
+  margin-bottom: 14px;
+  padding: 18px;
+  border: 1px solid #e3e8f4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.public-doc-facts,
+.public-doc-cats {
+  display: grid;
+  gap: 10px;
+}
+
+.public-doc-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.public-doc-facts div {
+  padding: 10px 12px;
+  border: 1px solid #e3e8f4;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.public-doc-cat {
+  display: grid;
+  grid-template-columns: 44px minmax(180px, 0.9fr) minmax(260px, 1.1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 104px;
+  padding: 8px 10px;
+  border: 1px solid #e3e8f4;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.public-doc-category-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #c7eaf3;
+  border-radius: 50%;
+  background: #e8f9fc;
+  color: #0891b2;
+}
+
+.public-doc-category-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.public-doc-category-info {
+  min-width: 0;
+}
+
+.public-doc-category-info > p {
+  margin-top: 6px;
+  color: #5b6478;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.public-doc-upload-zone {
+  display: flex;
+  min-width: 0;
+  min-height: 78px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px dashed #b8c1ce;
+  border-radius: 9px;
+  background: #fff;
+  text-align: center;
+}
+
+.public-doc-upload-zone.has-file {
+  border-color: #c59a45;
+  background: #fffaf0;
+}
+
+.public-doc-upload-zone.is-complete {
+  border-color: #c59a45;
+  background: #fffaf0;
+}
+
+.public-doc-empty-state,
+.public-doc-uploaded-state,
+.public-doc-complete-state {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 7px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.public-doc-empty-state {
+  flex-direction: column;
+  gap: 3px;
+}
+
+.public-doc-empty-state svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: #94a3b8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.public-doc-empty-state strong,
+.public-doc-uploaded-state strong,
+.public-doc-complete-state strong {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.public-doc-facts dt,
+.public-doc-meta,
+.public-doc-note {
+  color: #5b6478;
+  font-size: 13px;
+}
+
+.public-doc-facts dd {
+  margin: 2px 0 0;
+  font-weight: 650;
+}
+
+.public-doc-cat-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.public-doc-cat-title h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.public-doc-cat-title span {
+  flex: none;
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: #eef0ff;
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.public-doc-cat-title span.is-optional {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.public-doc-upload label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.public-doc-picker {
+  position: relative;
+  display: inline-flex;
+  margin-top: 2px;
+}
+
+.public-doc-picker-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.public-doc-picker-button {
+  display: inline-flex !important;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 6px 11px;
+  border: 1px solid #4f46e5;
+  border-radius: 8px;
+  background: #4f46e5;
+  color: #fff;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.public-doc-picker-button:hover {
+  background: #4338ca;
+  box-shadow: 0 3px 8px rgb(79 70 229 / 20%);
+}
+
+.public-doc-picker-button:active {
+  transform: translateY(1px);
+}
+
+.public-doc-picker-button svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.public-doc-picker-input:focus-visible + .public-doc-picker-button {
+  outline: 3px solid rgb(79 70 229 / 28%);
+  outline-offset: 3px;
+}
+
+.public-doc-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.public-doc-file-row {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  color: #475569;
+  font-size: 12px;
+}
+
+.public-doc-uploaded-mark {
+  display: inline-grid;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #f5e7c4;
+  color: #8a641b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.public-doc-uploaded-label {
+  flex: none;
+  color: #8a641b;
+  font-weight: 700;
+}
+
+.public-doc-file-name {
+  overflow: hidden;
+  max-width: min(360px, 48vw);
+  color: #0f172a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-doc-file-size {
+  flex: none;
+  color: #64748b;
+}
+
+.public-doc-remove {
+  flex: none;
+  padding: 2px 5px;
+  border: 0;
+  background: transparent;
+  color: #64748b;
+  font: inherit;
+  cursor: pointer;
+}
+
+.public-doc-remove:hover {
+  color: #b91c1c;
+  text-decoration: underline;
+}
+
+.public-doc-file button,
+.public-doc-secondary,
+.public-doc-primary {
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.public-doc-file button,
+.public-doc-secondary {
+  border: 1px solid #e3e8f4;
+  background: #fff;
+  color: #0f172a;
+  padding: 6px 10px;
+}
+
+.public-doc-primary {
+  border: 1px solid #4f46e5;
+  background: #4f46e5;
+  color: #fff;
+  padding: 10px 16px;
+}
+
+.public-doc-primary:disabled,
+.public-doc-secondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.public-doc-rules,
+.public-doc-summary {
+  margin: 8px 0 14px;
+  padding-left: 18px;
+}
+
+.public-doc-summary li {
+  margin-bottom: 8px;
+}
+
+.public-doc-summary span,
+.public-doc-summary b {
+  display: block;
+}
+
+.public-doc-error {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-left: 4px solid #ef4444;
+  border-radius: 6px;
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.public-doc-success {
+  border-color: #a7f3d0;
+  background: #f0fdf4;
+}
+
+.public-doc-progress {
+  margin: 12px 0;
+}
+
+.public-doc-progress progress {
+  width: 100%;
+  height: 10px;
+}
+
+.public-doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .public-doc-head,
+  .public-doc-facts {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+
+  .public-doc-upload h1 {
+    font-size: 24px;
+  }
+
+  .public-doc-cat {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px;
+    min-height: 0;
+    padding: 8px;
+  }
+
+  .public-doc-category-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .public-doc-category-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .public-doc-upload-zone {
+    grid-column: 1 / -1;
+    min-height: 72px;
+  }
+
+  .public-doc-file-name {
+    max-width: 45vw;
+  }
+
+  .public-doc-actions,
+  .public-doc-primary {
+    width: 100%;
+  }
+}

@@ -17,6 +17,12 @@ export const STATUS_TONE = {
   "Issue Found": "er",
   "Not requested": "wn",
   "Not applicable": "mu",
+  "Not Sent": "wn",
+  Sent: "in",
+  "Partially Received": "wn",
+  Complete: "ok",
+  Expired: "er",
+  Revoked: "er",
 };
 
 export const TONE_ICON = { ok: "✓", wn: "◔", er: "!", in: "●", mu: "○" };

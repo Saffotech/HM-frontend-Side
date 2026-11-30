@@ -101,6 +101,13 @@ export function DocFullModal({ caseId, index }) {
   );
 }
 
+function formatBytes(size) {
+  if (!size) return "";
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${Math.round(size / 1024)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function UploadDocModal({ caseId }) {
   const { cases, addDocument, closeModal, toast } = useLegalFinance();
   const current = cases.find((item) => item.id === caseId);
@@ -108,6 +115,7 @@ export function UploadDocModal({ caseId }) {
   const optionKey = options.map((item) => item.value).join("\n");
   const [category, setCategory] = useState(options[0]?.value || "");
   const [file, setFile] = useState(null);
+  const [fileKey, setFileKey] = useState(0);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -136,21 +144,47 @@ export function UploadDocModal({ caseId }) {
       title="Upload document"
       actions={<button className="btn p" type="button" disabled={busy || !options.length} onClick={upload}>{busy ? "Uploading…" : "Upload"}</button>}
     >
-      <label>Category</label>
+      <label className="lf-upload-label" htmlFor="lf-upload-category">Category</label>
       {options.length ? (
-        <select value={category} onChange={(event) => setCategory(event.target.value)}>
+        <select
+          id="lf-upload-category"
+          className="lf-upload-select"
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+        >
           {options.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
         </select>
       ) : (
         <p className="mu">Every checklist item already has a file.</p>
       )}
-      <label>File</label>
-      <input
-        type="file"
-        accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
-        onChange={(event) => setFile(event.target.files?.[0] || null)}
-      />
-      <p className="mu">PDF, JPG, PNG, or WEBP. Maximum 5 MB.</p>
+      <label className="lf-upload-label" htmlFor="lf-upload-file">File</label>
+      <div className={`lf-upload-file${file ? " has-file" : ""}`}>
+        <div className="lf-upload-file-meta">
+          <strong title={file?.name || ""}>{file ? file.name : "No file chosen"}</strong>
+          <span>{file ? formatBytes(file.size) : "PDF, JPG, PNG, or WEBP · max 5 MB"}</span>
+        </div>
+        <input
+          id="lf-upload-file"
+          key={fileKey}
+          className="lf-upload-input"
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+          onChange={(event) => setFile(event.target.files?.[0] || null)}
+        />
+        <label className="lf-upload-choose" htmlFor="lf-upload-file">{file ? "Replace" : "Choose file"}</label>
+        {file ? (
+          <button
+            className="lf-upload-clear"
+            type="button"
+            onClick={() => {
+              setFile(null);
+              setFileKey((value) => value + 1);
+            }}
+          >
+            Remove
+          </button>
+        ) : null}
+      </div>
     </ModalFrame>
   );
 }

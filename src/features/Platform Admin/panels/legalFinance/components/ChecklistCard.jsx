@@ -4,15 +4,17 @@ import { caseIsDecided } from "../../../shared/api/legalCaseModel";
 import { useLegalFinance } from "../context/LegalFinanceContext";
 import StatusBadge from "./StatusBadge";
 import { checklistDone, checklistRows, checklistTotal } from "../utils/caseHelpers";
+import { categoryIsWaiting } from "../utils/documentRequest";
 import { CHECKLIST_OPTIONS } from "../utils/status";
 
-function fileLine(item) {
+function fileLine(item, waiting) {
+  if (waiting) return "Waiting for hospital";
   if (!item.category) return "";
   if (!item.docs?.length) return "No file uploaded";
   return item.docs.map((doc) => doc.n).join(", ");
 }
 
-function ChecklistRow({ item, index, onChange, locked }) {
+function ChecklistRow({ item, index, onChange, locked, waiting }) {
   const [note, setNote] = useState(item.n || "");
   useEffect(() => {
     setNote(item.n || "");
@@ -27,14 +29,14 @@ function ChecklistRow({ item, index, onChange, locked }) {
     onChange(item, { n: note, s: item.s });
   };
 
-  const files = fileLine(item);
+  const files = fileLine(item, waiting);
 
   return (
     <div className="lf-check-item">
       <span className="lf-check-num">{String(index + 1).padStart(2, "0")}</span>
       <div className="lf-check-copy">
         <b className="lf-check-title">{item.t}</b>
-        {files ? <span className="lf-check-files" title={files}>{files}</span> : null}
+        {files ? <span className={waiting ? "lf-check-wait" : "lf-check-files"} title={files}>{files}</span> : null}
       </div>
       <StatusBadge status={shownStatus} />
       <div className="lf-check-tools">
@@ -91,7 +93,14 @@ export default function ChecklistCard({ c }) {
       </div>
       {!rows.length && <p className="mu">{c.id ? "No checklist items were returned." : "No legal case is open."}</p>}
       {rows.map((item, index) => (
-        <ChecklistRow key={item.key} item={item} index={index} onChange={onChange} locked={locked} />
+        <ChecklistRow
+          key={item.key}
+          item={item}
+          index={index}
+          onChange={onChange}
+          locked={locked}
+          waiting={!item.docs?.length && categoryIsWaiting(c, item.category || item.t)}
+        />
       ))}
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HeartPulse, Menu, X } from 'lucide-react';
 import { ROUTES } from '@/shared/constants';
@@ -16,10 +16,49 @@ function getLinks() {
   ];
 }
 
-function NavItem({ item, className, onClick }) {
+const SECTION_IDS = ['home', 'features', 'modules', 'testimonials', 'contact'];
+
+function sectionId(item) {
+  if (item.to.includes('#')) return item.to.split('#')[1];
+  if (item.to === ROUTES.HOME) return 'home';
+  return '';
+}
+
+function useActiveSection(enabled) {
+  const [active, setActive] = useState('home');
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+
+    const update = () => {
+      const marker = 88;
+      let current = 'home';
+      SECTION_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top - marker <= 0) current = id;
+      });
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
+      if (atBottom) current = SECTION_IDS[SECTION_IDS.length - 1];
+      setActive(current);
+    };
+
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('hashchange', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('hashchange', update);
+    };
+  }, [enabled]);
+
+  return active;
+}
+
+function NavItem({ item, className, onClick, active }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isHash = item.to.includes('#');
+  const itemClass = `${className}${active ? ` ${className}--active` : ''}`;
 
   if (isHash) {
     const [path, hash] = item.to.split('#');
@@ -28,7 +67,8 @@ function NavItem({ item, className, onClick }) {
     return (
       <a
         href={item.to}
-        className={className}
+        className={itemClass}
+        aria-current={active ? 'true' : undefined}
         onClick={(e) => {
           e.preventDefault();
           onClick?.();
@@ -48,11 +88,11 @@ function NavItem({ item, className, onClick }) {
     );
   }
 
-  const active = item.end && location.pathname === item.to;
   return (
     <Link
       to={item.to}
-      className={`${className}${active ? ` ${className}--active` : ''}`}
+      className={itemClass}
+      aria-current={active ? 'page' : undefined}
       onClick={onClick}
     >
       {item.label}
@@ -61,8 +101,17 @@ function NavItem({ item, className, onClick }) {
 }
 
 export default function Navbar() {
+  const location = useLocation();
   const [open, setOpen] = useState(false);
   const links = getLinks();
+  const onHome = location.pathname === ROUTES.HOME;
+  const activeSection = useActiveSection(onHome);
+
+  const linkIsActive = (item) => {
+    if (item.to === ROUTES.ABOUT) return location.pathname === ROUTES.ABOUT;
+    if (!onHome) return false;
+    return sectionId(item) === activeSection;
+  };
 
   return (
     <header className="landing-nav">
@@ -74,7 +123,7 @@ export default function Navbar() {
 
         <nav className="landing-nav__desktop" aria-label="Main">
           {links.map((l) => (
-            <NavItem key={l.label} item={l} className="landing-nav__link" />
+            <NavItem key={l.label} item={l} className="landing-nav__link" active={linkIsActive(l)} />
           ))}
         </nav>
 
@@ -112,6 +161,7 @@ export default function Navbar() {
                 key={l.label}
                 item={l}
                 className="landing-nav__mobile-link"
+                active={linkIsActive(l)}
                 onClick={() => setOpen(false)}
               />
             ))}

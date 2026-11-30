@@ -29,6 +29,7 @@ import {
 export const REGISTER_FIELD_IDS = {
   name: 'register-name',
   phone: 'register-phone',
+  email: 'register-email',
   gender: 'register-gender',
   dob: 'register-dob',
   aadhaar: 'register-aadhaar',
@@ -44,6 +45,7 @@ const REGISTER_FIELD_ORDER = [
   'gender',
   'dob',
   'aadhaar',
+  'email',
   'deptId',
   'doctorId',
   'appointmentDate',
@@ -241,7 +243,7 @@ export function useRegisterPatientFlow() {
 
   const getOnSubmit = (selectedDoctor) => (e) => {
     e?.preventDefault?.();
-    const nextErrors = validateRegisterPatient(form);
+    const nextErrors = validateRegisterPatient(form, { isRevisit: isRevisitPatient });
     if (!form.deptId) nextErrors.deptId = 'Department is required';
     if (!form.doctorId) nextErrors.doctorId = 'Doctor is required';
     if (form.doctorId) {

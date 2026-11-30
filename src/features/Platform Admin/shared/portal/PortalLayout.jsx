@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { LogOut, Menu, X } from "lucide-react";
 import logo from "../assets/images/logo.svg";
 import { portalSessionIsAuthenticated } from "../api/platformSession";
@@ -7,6 +7,7 @@ import { usePlatform } from "../context/PlatformContext";
 import useLogoutConfirmation from "@/shared/hooks/useLogoutConfirmation";
 import PortalEntryFallback from "./PortalEntryFallback";
 import AvatarImage from "./profile/AvatarImage";
+import PortalProfileMenu from "./PortalProfileMenu";
 import "../layout/AppShell.css";
 import "../layout/Sidebar.css";
 import "../layout/Header.css";
@@ -109,9 +110,13 @@ export default function PortalLayout({
           <div className="header-right">
             {headerExtra}
             {profilePath ? (
-              <Link to={profilePath} className="portal-user-link" aria-label={`Open my profile (${session.name})`}>
-                {user}
-              </Link>
+              <PortalProfileMenu
+                profilePath={profilePath}
+                menuLabel={`Account menu for ${session.name}`}
+                triggerClassName="portal-user-link"
+                onLogout={logoutConfirmation.requestLogout}
+                trigger={user}
+              />
             ) : user}
             {showLogout ? (
               <button type="button" className="portal-logout" aria-label="Logout" onClick={logoutConfirmation.requestLogout}>
@@ -121,7 +126,7 @@ export default function PortalLayout({
             ) : null}
           </div>
         </header>
-        {showLogout ? logoutConfirmation.dialog : null}
+        {logoutConfirmation.dialog}
         <div className="content">
           <Outlet />
         </div>

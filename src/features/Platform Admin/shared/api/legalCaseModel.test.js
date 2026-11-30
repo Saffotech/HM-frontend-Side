@@ -128,6 +128,43 @@ test("case mapping keeps server status and does not mark the advance paid", () =
     ready_to_register: false,
   });
   assert.equal(unnamed.docs[0].by, "—");
+  const hospitalUpload = mapLegalCase({
+    id: 10,
+    lead_id: 17,
+    hospital_name: "City Hospital",
+    status: "In Review",
+    documents: [{
+      id: 5,
+      category: "Hospital Registration",
+      file_name: "reg.pdf",
+      status: "Pending Review",
+      uploaded_by: null,
+      uploaded_by_name: "Asha Rao",
+      upload_source: "CLIENT",
+    }],
+    checklist: [],
+    advance_received: false,
+    ready_to_register: false,
+  });
+  assert.equal(hospitalUpload.docs[0].by, "Asha Rao");
+  const clientFallback = mapLegalCase({
+    id: 11,
+    lead_id: 18,
+    hospital_name: "City Hospital",
+    status: "In Review",
+    documents: [{
+      id: 6,
+      category: "Hospital License",
+      file_name: "licence.pdf",
+      status: "Pending Review",
+      uploaded_by: null,
+      upload_source: "CLIENT",
+    }],
+    checklist: [],
+    advance_received: false,
+    ready_to_register: false,
+  });
+  assert.equal(clientFallback.docs[0].by, "Hospital");
   assert.equal(mapped.fin.std, 0);
 
   const edited = mapLegalCase({

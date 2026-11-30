@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { LogOut, ChevronDown } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LogOut, ChevronDown, UserRound } from 'lucide-react';
 import { useAuthStore } from '@/shared/store/useAuthStore';
 import { ROUTES } from '@/shared/constants';
 import { resolveMediaUrl } from '@/shared/utils/resolveMediaUrl';
@@ -10,24 +10,24 @@ import Avatar from './Avatar';
 import './UserProfileMenu.css';
 
 /**
- * Doctor Phase 2 by Atharva —
- * Doctor UX: clicking the name opens the profile page (no "My Profile" menu item).
- * When already on the profile page (`logoutMenuOnly`), the same control opens a
- * logout-only dropdown. Other roles keep the default logout dropdown.
+ * Header and sidebar account control for hospital shells.
+ * The trigger always opens Open Profile and Logout. Profile navigation and
+ * logout keep the caller's existing route and session cleanup.
+ * `logoutMenuOnly` is still accepted from existing shells and ignored.
  */
 export default function UserProfileMenu({
   compact = false,
   className = '',
   profileHref = null,
-  logoutMenuOnly = false,
 }) {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const logoutConfirmation = useLogoutConfirmation(() => {
     logout();
-    navigate(ROUTES.HOME);
+    navigate(ROUTES.LOGIN);
   });
 
   const displayName = toTitleCase(user?.full_name) || user?.email || 'User';
@@ -41,35 +41,35 @@ export default function UserProfileMenu({
   const roleLabel = getRoleLabel(user);
 
   useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
     const onDocClick = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false);
     };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
     document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, []);
-
-  const handleTriggerClick = () => {
-    // Doctor Phase 2 by Atharva — name click opens profile; on profile page show logout menu
-    if (profileHref && !logoutMenuOnly) {
-      navigate(profileHref);
-      return;
-    }
-    setOpen((prev) => !prev);
-  };
-
-  const showDropdown = open && (logoutMenuOnly || !profileHref);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   return (
     <div className={`user-profile-menu ${className}`} ref={ref}>
       <button
         type="button"
         className={`user-profile-menu__trigger ${compact ? 'user-profile-menu__trigger--compact' : ''}`}
-        onClick={handleTriggerClick}
-        aria-expanded={showDropdown}
-        aria-haspopup={showDropdown || logoutMenuOnly ? 'true' : undefined}
-        title={
-          profileHref && !logoutMenuOnly ? `Open profile — ${displayName}` : displayName
-        }
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        title={displayName}
+        aria-label={`Account menu for ${displayName}`}
       >
         <Avatar
           name={displayName}
@@ -80,17 +80,15 @@ export default function UserProfileMenu({
         {!compact && (
           <>
             <span className="user-profile-menu__name">{roleLabel}</span>
-            {(logoutMenuOnly || !profileHref) && (
-              <ChevronDown
-                size={16}
-                className={`user-profile-menu__chev ${showDropdown ? 'user-profile-menu__chev--open' : ''}`}
-              />
-            )}
+            <ChevronDown
+              size={16}
+              className={`user-profile-menu__chev ${open ? 'user-profile-menu__chev--open' : ''}`}
+            />
           </>
         )}
       </button>
 
-      {showDropdown && (
+      {open && (
         <div className="user-profile-menu__dropdown" role="menu">
           <div className="user-profile-menu__info">
             <div className="user-profile-menu__info-top">
@@ -108,9 +106,28 @@ export default function UserProfileMenu({
             <span className="user-profile-menu__info-role">{roleLabel}</span>
           </div>
           <div className="user-profile-menu__footer">
-            <button type="button" className="user-profile-menu__logout" onClick={logoutConfirmation.requestLogout} role="menuitem">
+            {profileHref ? (
+              <Link
+                to={profileHref}
+                className="user-profile-menu__action"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+              >
+                <UserRound size={16} aria-hidden />
+                Open Profile
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              className="user-profile-menu__logout"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                logoutConfirmation.requestLogout();
+              }}
+            >
               <LogOut size={16} aria-hidden />
-              Log out
+              Logout
             </button>
           </div>
         </div>

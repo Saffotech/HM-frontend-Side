@@ -2,6 +2,7 @@ import { useLegalFinance } from "../context/LegalFinanceContext";
 import CaseSelector from "../components/CaseSelector";
 import CaseBanner from "../components/CaseBanner";
 import FinanceCard from "../components/FinanceCard";
+import DocumentRequestStatus from "../components/DocumentRequestStatus";
 import HospitalCrmInfo from "../components/HospitalCrmInfo";
 import FinanceRecords from "../components/FinanceRecords";
 import DecisionCard from "../components/DecisionCard";
@@ -35,6 +36,11 @@ function FinanceCase({ c }) {
       </div>
       {c.st === "Changes Requested" ? <CaseBanner c={c} /> : null}
       {c.id ? <HospitalCrmInfo c={c} /> : null}
+      {c.id ? (
+        <div className="card">
+          <DocumentRequestStatus c={c} plain />
+        </div>
+      ) : null}
       <FinanceCard c={c} />
       <div className="card">
         <h2>Saved pricing records</h2>

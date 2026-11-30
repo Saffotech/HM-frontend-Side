@@ -23,6 +23,12 @@
   color: inherit;
 }
 
+a.landing-nav__brand:hover,
+a.landing-nav__brand:focus,
+a.landing-nav__brand:focus-visible {
+  text-decoration: none;
+}
+
 .landing-nav__title {
   font-family: var(--landing-font-display);
   font-size: 1.125rem;
@@ -43,11 +49,15 @@
   transition: color 0.15s;
 }
 
-.landing-nav__link:hover {
+a.landing-nav__link:hover,
+a.landing-nav__link:focus,
+a.landing-nav__link:focus-visible {
   color: var(--color-text);
+  text-decoration: none;
 }
 
-.landing-nav__link--active {
+.landing-nav__link--active,
+.landing-nav__mobile-link--active {
   color: var(--color-primary);
   font-weight: 600;
 }
@@ -93,9 +103,12 @@
   text-decoration: none;
 }
 
-.landing-nav__mobile-link:hover {
+a.landing-nav__mobile-link:hover,
+a.landing-nav__mobile-link:focus,
+a.landing-nav__mobile-link:focus-visible {
   background: var(--color-bg);
   color: var(--color-text);
+  text-decoration: none;
 }
 
 .landing-nav__mobile-btns {

@@ -204,6 +204,7 @@
 
 .doctor-shell__header{
   display: none;
+  overflow: visible;
   height: var(--topbar-height);
   align-items: center;
   justify-content: space-between;

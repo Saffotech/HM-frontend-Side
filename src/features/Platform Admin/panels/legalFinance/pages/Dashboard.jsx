@@ -3,6 +3,7 @@ import { useLegalFinance } from "../context/LegalFinanceContext";
 import StatusBadge from "../components/StatusBadge";
 import useOpenCase from "../hooks/useOpenCase";
 import Clip from "../components/Clip";
+import { documentCountMark, documentCounts } from "../utils/documentRequest";
 
 export default function Dashboard() {
   const { cases, ws, loading, loadError, reloadCases } = useLegalFinance();
@@ -51,16 +52,20 @@ export default function Dashboard() {
             </colgroup>
             <thead><tr><th>Case</th><th>{ws.nm}</th><th>CRM lead</th><th>Docs</th><th>Status</th><th>Action</th></tr></thead>
             <tbody>
-              {rows.map((x) => (
+              {rows.map((x) => {
+                const counts = documentCounts(x);
+                const mark = documentCountMark(x);
+                return (
                 <tr key={x.id}>
                   <td><Clip>{x.id}</Clip></td>
                   <td><Clip as="a" className="l" onClick={() => openCase("legal", x.id)}>{x.h}</Clip></td>
                   <td><Clip>{x.lead}</Clip></td>
-                  <td>{x.docs.length}</td>
+                  <td>{counts.received}/{counts.expected}{mark ? ` · ${mark}` : ""}</td>
                   <td><StatusBadge status={x.st} /></td>
                   <td><button className="btn sm" onClick={() => openCase("legal", x.id)}>Review</button></td>
                 </tr>
-              ))}
+                );
+              })}
               {!loading && !loadError && !rows.length && <tr><td colSpan={6} className="mu">No legal cases found.</td></tr>}
             </tbody>
           </table>

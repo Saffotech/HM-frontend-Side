@@ -121,8 +121,15 @@
   text-decoration: none;
   border: none;
   cursor: pointer;
-  transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+  transition: opacity 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
   font-family: inherit;
+}
+
+a.landing-btn:hover,
+a.landing-btn:focus,
+a.landing-btn:focus-visible,
+a.landing-btn:active {
+  text-decoration: none;
 }
 
 .landing-btn--primary {
@@ -141,7 +148,11 @@
   padding: 0.65rem 1.5rem;
 }
 
-.landing-btn--outline:hover { border-color: var(--color-primary-border); }
+.landing-btn--outline:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
 
 .landing-btn--ghost {
   background: transparent;
@@ -149,7 +160,10 @@
   padding: 0.65rem 1.25rem;
 }
 
-.landing-btn--ghost:hover { color: var(--color-primary); }
+.landing-btn--ghost:hover {
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+}
 
 .landing-btn:disabled,
 .landing-btn--disabled {
