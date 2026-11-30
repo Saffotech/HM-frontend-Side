@@ -41,11 +41,11 @@ export const REGISTER_FIELD_IDS = {
 
 const REGISTER_FIELD_ORDER = [
   'name',
-  'phone',
   'gender',
+  'phone',
   'dob',
-  'aadhaar',
   'email',
+  'aadhaar',
   'deptId',
   'doctorId',
   'appointmentDate',

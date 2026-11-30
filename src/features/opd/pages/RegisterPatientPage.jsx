@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, FileText } from 'lucide-react';
+import { CalendarDays, Clock, FileText, Stethoscope, UserRound } from 'lucide-react';
 import {
   useDepartmentsQuery,
   useDoctorsByDepartmentQuery,
@@ -88,251 +88,275 @@ export default function RegisterPatientPage() {
 
   return (
     <div className="register-patient register-patient-page page-container">
-        <RegisterPatientStepIndicator stage={stage} />
-        <h2 className="page-title">Register New Patient</h2>
-        <div className="card card__body">
+        <header className="register-page__header">
+          <div className="register-page__intro">
+            <h2 className="page-title">Register New Patient</h2>
+          </div>
+          <RegisterPatientStepIndicator stage={stage} />
+        </header>
+
+        <div className="card register-page__card">
           <form onSubmit={getOnSubmit(selectedDoctor)} className="register-form">
-            <div className="form-grid">
-              <Input
-                id="register-name"
-                label="Full Name"
-                value={form.name}
-                onChange={(e) => set('name', formatPersonName(e.target.value))}
-                error={errors.name}
-              />
-              <div className="field">
-                <label className="field__label" htmlFor="register-gender">
-                  Gender *
-                </label>
-                <select
-                  id="register-gender"
-                  className="field__input"
-                  value={form.gender || ''}
-                  onChange={(e) => set('gender', e.target.value)}
-                  required
-                  aria-required="true"
-                  aria-invalid={!!errors.gender}
-                >
-                  <option value="" disabled>
-                    Select gender
-                  </option>
-                  {GENDERS.map((g) => (
-                    <option key={g} value={g}>
-                      {g}
-                    </option>
-                  ))}
-                </select>
-                {errors.gender ? (
-                  <span className="field__error">{errors.gender}</span>
-                ) : null}
-              </div>
-              <RegisterPhoneField
-                id="register-phone"
-                phoneCode={form.phoneCode}
-                phone={form.phone}
-                onPhoneCodeChange={(code) => set('phoneCode', code)}
-                onPhoneChange={(value) => {
-                  set('phone', value);
-                  if (existingPatient) setExistingPatient(null);
-                  if (revisitConfirmed) setRevisitConfirmed(false);
-                }}
-                onBlur={handlePhoneBlur}
-                error={errors.phone}
-              />
-              {existingPatient?.found && existingPatient?.patient && !revisitConfirmed && (
-                <div className="register-revisit-hint">
-                  <p>
-                    A patient with this phone is on file:{' '}
-                    <strong>{existingPatient.patient.name}</strong> ({existingPatient.patient.id}).
-                    Duplicate detection uses Aadhaar — you can still register a new patient with a
-                    different Aadhaar.
-                  </p>
-                  <Button type="button" variant="outline" size="sm" onClick={() => setRevisitConfirmed(true)}>
-                    Record as revisit for this patient
-                  </Button>
-                </div>
-              )}
-              {isRevisitPatient && existingPatient?.patient && (
-                <p className="register-revisit-hint register-revisit-hint--active">
-                  Revisit for <strong>{existingPatient.patient.name}</strong> (
-                  {existingPatient.patient.id}) — registration fee waived.{' '}
-                  <button
-                    type="button"
-                    className="register-revisit-hint__cancel"
-                    onClick={() => setRevisitConfirmed(false)}
-                  >
-                    Cancel revisit
-                  </button>
-                </p>
-              )}
-              <Input
-                id="register-dob"
-                type="date"
-                label="Date of Birth *"
-                value={form.dob}
-                onChange={(e) => set('dob', e.target.value)}
-                max={todayIso()}
-                error={errors.dob}
-                required
-              />
-              <div className="register-form__blood-address-row form-grid--full">
-                <div className="register-form__blood-group">
+            <section className="register-section" aria-labelledby="register-patient-heading">
+              <header className="register-section__head">
+                <span className="register-section__icon" aria-hidden>
+                  <UserRound size={15} />
+                </span>
+                <h3 id="register-patient-heading" className="register-section__title">Patient details</h3>
+              </header>
+              <div className="register-section__body">
+                <div className="form-grid">
+                  <Input
+                    id="register-name"
+                    label="Full Name *"
+                    value={form.name}
+                    onChange={(e) => set('name', formatPersonName(e.target.value))}
+                    error={errors.name}
+                    placeholder="Patient name"
+                    autoComplete="name"
+                    required
+                  />
                   <Select
+                    id="register-gender"
+                    label="Gender *"
+                    value={form.gender}
+                    onChange={(v) => set('gender', v)}
+                    error={errors.gender}
+                    placeholder="Select gender"
+                    required
+                    options={GENDERS.map((g) => ({ value: g, label: g }))}
+                  />
+                  <RegisterPhoneField
+                    id="register-phone"
+                    phoneCode={form.phoneCode}
+                    phone={form.phone}
+                    onPhoneCodeChange={(code) => set('phoneCode', code)}
+                    onPhoneChange={(value) => {
+                      set('phone', value);
+                      if (existingPatient) setExistingPatient(null);
+                      if (revisitConfirmed) setRevisitConfirmed(false);
+                    }}
+                    onBlur={handlePhoneBlur}
+                    error={errors.phone}
+                  />
+                  <Input
+                    id="register-dob"
+                    type="date"
+                    label="Date of Birth *"
+                    value={form.dob}
+                    onChange={(e) => set('dob', e.target.value)}
+                    max={todayIso()}
+                    error={errors.dob}
+                    required
+                  />
+                  <Input
+                    id="register-email"
+                    type="email"
+                    label={isRevisitPatient ? 'Email' : 'Email *'}
+                    value={form.email}
+                    onChange={(e) => set('email', normalizeEmailInput(e.target.value))}
+                    placeholder="name@email.com"
+                    autoComplete="email"
+                    error={errors.email}
+                    required={!isRevisitPatient}
+                  />
+                  <Select
+                    id="register-blood"
                     label="Blood Group"
                     value={form.bloodGroup}
                     onChange={(v) => set('bloodGroup', v)}
+                    placeholder="Optional"
                     options={[
                       { value: '', label: 'None' },
                       ...BLOOD_GROUPS.map((b) => ({ value: b, label: b })),
                     ]}
                   />
+                  <Input
+                    id="register-aadhaar"
+                    label="Aadhaar *"
+                    value={form.aadhaar}
+                    onChange={(e) => set('aadhaar', formatAadhaarInput(e.target.value))}
+                    placeholder="XXXX-XXXX-XXXX"
+                    error={errors.aadhaar}
+                    required
+                  />
+                  <Input
+                    id="register-state"
+                    label="State"
+                    value={form.state}
+                    onChange={(e) => set('state', e.target.value)}
+                    placeholder="State"
+                    autoComplete="address-level1"
+                  />
+                  <Textarea
+                    className="form-grid--full"
+                    label="Address"
+                    value={form.address}
+                    onChange={(e) => set('address', e.target.value)}
+                    placeholder="Street, area, city"
+                    rows={2}
+                  />
                 </div>
-                <Textarea
-                  label="Address"
-                  value={form.address}
-                  onChange={(e) => set('address', e.target.value)}
-                  rows={1}
-                />
-              </div>
-              <Input label="State" value={form.state} onChange={(e) => set('state', e.target.value)} />
-              <Input
-                id="register-aadhaar"
-                label="Aadhaar *"
-                value={form.aadhaar}
-                onChange={(e) => set('aadhaar', formatAadhaarInput(e.target.value))}
-                placeholder="XXXX-XXXX-XXXX"
-                error={errors.aadhaar}
-                required
-              />
-              <Input
-                id="register-email"
-                type="email"
-                label="Email *"
-                value={form.email}
-                onChange={(e) => set('email', normalizeEmailInput(e.target.value))}
-                placeholder="name@email.com"
-                autoComplete="email"
-                error={errors.email}
-                required={!isRevisitPatient}
-              />
-            </div>
-
-            <hr />
-            <h3>Department & Doctor</h3>
-            <div className="form-grid">
-              <Select
-                id="register-dept"
-                label="Department"
-                value={form.deptId}
-                onChange={(v) => {
-                  set('deptId', v);
-                  set('doctorId', '');
-                  resetAppointmentSlot();
-                }}
-                error={errors.deptId}
-                options={departments.map((d) => ({ value: d.id, label: d.name }))}
-              />
-              <Select
-                id="register-doctor"
-                label="Doctor"
-                value={form.doctorId}
-                onChange={handleDoctorChange}
-                disabled={!form.deptId}
-                error={errors.doctorId}
-                options={doctors.map((d) => ({
-                  value: d.id,
-                  label: `Dr. ${d.name} — ${formatCurrency(d.fee)}`,
-                }))}
-              />
-            </div>
-
-            {selectedDoctor && (
-              <div className="register-booking">
-                <div className="fee-box fee-box--compact">
-                  <p className="fee-box__line">
-                    Registration: {formatCurrency(billedRegistrationFee)} + Consultation:{' '}
-                    {formatCurrency(selectedDoctor.fee)}
-                  </p>
-                  <p className="fee-box__total">
-                    Total: <MoneyAmount amount={feeTotal} strong />
-                  </p>
-                </div>
-
-                <section className="register-appointment" aria-labelledby="register-appointment-title">
-                  <div className="register-appointment__header">
-                    <CalendarDays size={18} className="register-appointment__icon" aria-hidden />
-                    <div className="register-appointment__header-text">
-                      <h3 id="register-appointment-title">Appointment with Dr. {selectedDoctor.name}</h3>
-                      <p className="register-appointment__hint">
-                        Booked automatically when you complete registration.
-                      </p>
-                    </div>
+                {existingPatient?.found && existingPatient?.patient && !revisitConfirmed && (
+                  <div className="register-revisit-hint">
+                    <p>
+                      A patient with this phone is on file:{' '}
+                      <strong>{existingPatient.patient.name}</strong> ({existingPatient.patient.id}).
+                      Duplicate detection uses Aadhaar — you can still register a new patient with a
+                      different Aadhaar.
+                    </p>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setRevisitConfirmed(true)}>
+                      Record as revisit for this patient
+                    </Button>
                   </div>
-
-                  <div className="register-appointment__controls">
-                    <Input
-                      id="register-appointment-date"
-                      type="date"
-                      label="Appointment Date *"
-                      value={appointmentDateStr}
-                      onChange={(e) => {
-                        setAppointmentDateStr(e.target.value);
-                        setAppointmentTime('');
-                      }}
-                      min={todayIso()}
-                      error={errors.appointmentDate}
-                      className="register-appointment__date"
-                    />
-                    {appointmentTime && (
-                      <p className="register-appointment__selected">
-                        <Clock size={14} aria-hidden />
-                        Selected: <strong>{appointmentTime}</strong>
-                      </p>
-                    )}
-                  </div>
-
-                  {appointmentDateStr && (
-                    <div
-                      id="register-appointment-slots"
-                      className="register-appointment__slots"
-                      data-field="appointmentTime"
+                )}
+                {isRevisitPatient && existingPatient?.patient && (
+                  <p className="register-revisit-hint register-revisit-hint--active">
+                    Revisit for <strong>{existingPatient.patient.name}</strong> (
+                    {existingPatient.patient.id}) — registration fee waived.{' '}
+                    <button
+                      type="button"
+                      className="register-revisit-hint__cancel"
+                      onClick={() => setRevisitConfirmed(false)}
                     >
-                      <div className="register-appointment__slots-head">
-                        <Label>Available Time Slots *</Label>
-                        <span className="register-appointment__date-label text-muted">
-                          {formatAppointmentDisplay(appointmentDateStr)}
-                        </span>
-                      </div>
-                      <TimeSlotGrid
-                        date={appointmentDateObj}
-                        doctorId={form.doctorId}
-                        departmentId={form.deptId}
-                        selectedTime={appointmentTime}
-                        onSelectTime={setAppointmentTime}
-                        apiSlots={apiSlots}
-                        useApiSlots
-                        slotsLoading={slotsLoading}
-                        slotsError={slotsError}
-                      />
-                      {errors.appointmentTime ? (
-                        <p className="field__error" role="alert">
-                          {errors.appointmentTime}
-                        </p>
-                      ) : null}
-                    </div>
-                  )}
-                </section>
+                      Cancel revisit
+                    </button>
+                  </p>
+                )}
               </div>
-            )}
+            </section>
 
-            <Button
-              type="submit"
-              disabled={isSaving}
-              className="btn--block"
-              size="lg"
-            >
-              <FileText size={18} /> {isSaving ? 'Saving...' : 'Generate Bill'}
-            </Button>
+            <section className="register-section" aria-labelledby="register-visit-heading">
+              <header className="register-section__head">
+                <span className="register-section__icon" aria-hidden>
+                  <Stethoscope size={15} />
+                </span>
+                <div>
+                  <h3 id="register-visit-heading" className="register-section__title">Department & doctor</h3>
+                  <p className="register-section__hint">The visit is booked when registration is completed.</p>
+                </div>
+              </header>
+              <div className="register-section__body">
+                <div className="form-grid">
+                  <Select
+                    id="register-dept"
+                    label="Department *"
+                    value={form.deptId}
+                    onChange={(v) => {
+                      set('deptId', v);
+                      set('doctorId', '');
+                      resetAppointmentSlot();
+                    }}
+                    error={errors.deptId}
+                    placeholder="Select department"
+                    required
+                    options={departments.map((d) => ({ value: d.id, label: d.name }))}
+                  />
+                  <Select
+                    id="register-doctor"
+                    label="Doctor *"
+                    value={form.doctorId}
+                    onChange={handleDoctorChange}
+                    disabled={!form.deptId}
+                    error={errors.doctorId}
+                    placeholder={form.deptId ? 'Select doctor' : 'Choose a department first'}
+                    required
+                    options={doctors.map((d) => ({
+                      value: d.id,
+                      label: `Dr. ${d.name} — ${formatCurrency(d.fee)}`,
+                    }))}
+                  />
+                </div>
+
+                {selectedDoctor && (
+                  <div className="register-booking">
+                    <div className="fee-box fee-box--compact">
+                      <p className="fee-box__line">
+                        Registration: {formatCurrency(billedRegistrationFee)} + Consultation:{' '}
+                        {formatCurrency(selectedDoctor.fee)}
+                      </p>
+                      <p className="fee-box__total">
+                        Total: <MoneyAmount amount={feeTotal} strong />
+                      </p>
+                    </div>
+
+                    <section className="register-appointment" aria-labelledby="register-appointment-title">
+                      <div className="register-appointment__header">
+                        <CalendarDays size={18} className="register-appointment__icon" aria-hidden />
+                        <div className="register-appointment__header-text">
+                          <h3 id="register-appointment-title">Appointment with Dr. {selectedDoctor.name}</h3>
+                        </div>
+                      </div>
+
+                      <div className="register-appointment__controls">
+                        <Input
+                          id="register-appointment-date"
+                          type="date"
+                          label="Appointment Date *"
+                          value={appointmentDateStr}
+                          onChange={(e) => {
+                            setAppointmentDateStr(e.target.value);
+                            setAppointmentTime('');
+                          }}
+                          min={todayIso()}
+                          error={errors.appointmentDate}
+                          className="register-appointment__date"
+                        />
+                        {appointmentTime && (
+                          <p className="register-appointment__selected">
+                            <Clock size={14} aria-hidden />
+                            Selected: <strong>{appointmentTime}</strong>
+                          </p>
+                        )}
+                      </div>
+
+                      {appointmentDateStr && (
+                        <div
+                          id="register-appointment-slots"
+                          className="register-appointment__slots"
+                          data-field="appointmentTime"
+                        >
+                          <div className="register-appointment__slots-head">
+                            <Label>Available Time Slots *</Label>
+                            <span className="register-appointment__date-label text-muted">
+                              {formatAppointmentDisplay(appointmentDateStr)}
+                            </span>
+                          </div>
+                          <TimeSlotGrid
+                            date={appointmentDateObj}
+                            doctorId={form.doctorId}
+                            departmentId={form.deptId}
+                            selectedTime={appointmentTime}
+                            onSelectTime={setAppointmentTime}
+                            apiSlots={apiSlots}
+                            useApiSlots
+                            slotsLoading={slotsLoading}
+                            slotsError={slotsError}
+                          />
+                          {errors.appointmentTime ? (
+                            <p className="field__error" role="alert">
+                              {errors.appointmentTime}
+                            </p>
+                          ) : null}
+                        </div>
+                      )}
+                    </section>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            <footer className="register-form__footer">
+              <p className="register-form__footer-note">Fields marked * are required. Payment is collected on the next step.</p>
+              <Button
+                type="submit"
+                disabled={isSaving}
+                className="register-form__submit"
+                size="lg"
+              >
+                <FileText size={18} /> {isSaving ? 'Saving...' : 'Generate Bill'}
+              </Button>
+            </footer>
           </form>
         </div>
 
