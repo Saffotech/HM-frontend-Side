@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { LogOut, Menu, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import logo from "../assets/images/logo.svg";
 import { portalSessionIsAuthenticated } from "../api/platformSession";
 import { usePlatform } from "../context/PlatformContext";
@@ -63,6 +63,7 @@ export default function PortalLayout({
         <strong>{session.name}</strong>
         <span>{session.role}</span>
       </span>
+      {profilePath ? <ChevronDown size={16} aria-hidden="true" className="portal-user-chevron" /> : null}
     </>
   );
 

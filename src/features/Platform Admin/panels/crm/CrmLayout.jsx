@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Search,
   TrendingUp,
   UserRound,
   Users,
@@ -21,10 +20,8 @@ import { CRM_BASE, crmPath } from "../../shared/paths";
 import PortalEntryFallback from "../../shared/portal/PortalEntryFallback";
 import { formatDate } from "../../shared/utils/formatDate";
 import { localDay, shiftDays } from "../../shared/utils/periods";
-import { includesQuery } from "../../shared/utils/table";
 import useLogoutConfirmation from "@/shared/hooks/useLogoutConfirmation";
 import AvatarImage from "../../shared/portal/profile/AvatarImage";
-import { StatusMark } from "./components/CrmMarks";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { followBucket, plural } from "./utils/crmLeads";
 import CrmWorkspace from "./workspace/CrmWorkspace";
@@ -61,9 +58,7 @@ function CrmShell({ session }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [seenPath, setSeenPath] = useState(pathname);
   const [menu, setMenu] = useState("");
-  const [query, setQuery] = useState("");
   const menusRef = useRef(null);
-  const searchRef = useRef(null);
 
   if (seenPath !== pathname) {
     setSeenPath(pathname);
@@ -77,11 +72,6 @@ function CrmShell({ session }) {
     };
     const onKey = (event) => {
       if (event.key === "Escape") setMenu("");
-      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
-      if (event.key === "/" && !typing && !document.querySelector(".modal-backdrop")) {
-        event.preventDefault();
-        searchRef.current?.focus();
-      }
     };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", onKey);
@@ -100,21 +90,9 @@ function CrmShell({ session }) {
     return { overdue, dueToday, registered, due, count: due + pool.length };
   }, [leads, pool, today]);
 
-  const results = useMemo(() => {
-    if (!query.trim()) return [];
-    return leads
-      .filter((lead) => includesQuery([lead.hospitalName, lead.contactPerson, lead.contactPhone, lead.contactEmail, lead.city], query))
-      .slice(0, 8);
-  }, [leads, query]);
-
   const current = [...NAV].reverse().find((item) => (item.end ? pathname.replace(/\/$/, "") === item.to : pathname.startsWith(item.to))) || NAV[0];
   const leadPage = pathname.startsWith(crmPath("/leads/"));
   const title = leadPage ? "Lead details" : current.label;
-  const openResult = (lead) => {
-    setQuery("");
-    setMenu("");
-    actions.openLead(lead.id);
-  };
 
   return (
     <div className={`crm-app${mobileOpen ? " is-mobile-open" : ""}`}>
@@ -166,38 +144,6 @@ function CrmShell({ session }) {
             <h1>{title}</h1>
           </div>
           <div className="crm-top-tools" ref={menusRef}>
-            <div className="crm-global-search">
-              <Search size={16} aria-hidden="true" />
-              <input
-                ref={searchRef}
-                value={query}
-                placeholder="Search my leads…"
-                aria-label="Search my leads"
-                onChange={(event) => { setQuery(event.target.value); setMenu("search"); }}
-                onFocus={() => setMenu("search")}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && results[0]) openResult(results[0]);
-                  if (event.key === "Escape") { setQuery(""); setMenu(""); }
-                }}
-              />
-              <kbd aria-hidden="true">/</kbd>
-              {menu === "search" && query.trim() && (
-                <div className="crm-pop crm-search-pop" role="listbox" aria-label="Search results">
-                  {results.length === 0 ? (
-                    <p className="crm-pop-empty">No leads match “{query.trim()}”.</p>
-                  ) : results.map((lead) => (
-                    <button key={lead.id} type="button" role="option" aria-selected="false" className="crm-pop-item" onClick={() => openResult(lead)}>
-                      <span>
-                        <strong>{lead.hospitalName}</strong>
-                        <small>{lead.contactPerson} · {lead.city || "—"}</small>
-                      </span>
-                      <StatusMark status={lead.status} />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-
             <div className="crm-anchor">
               <button
                 type="button"
@@ -207,7 +153,7 @@ function CrmShell({ session }) {
                 aria-label={`Reminders, ${reminders.count} need attention`}
                 onClick={() => setMenu(menu === "bell" ? "" : "bell")}
               >
-                <Bell size={19} />
+                <Bell size={22} />
                 {reminders.count > 0 && <span className="crm-bell-count">{reminders.count > 99 ? "99+" : reminders.count}</span>}
               </button>
               {menu === "bell" && (
@@ -254,16 +200,8 @@ function CrmShell({ session }) {
               </button>
               {menu === "profile" && (
                 <div className="crm-pop crm-profile-pop" role="menu">
-                  <div className="crm-profile-card">
-                    <span className="crm-avatar"><AvatarImage photo={photo} name={session.name} /></span>
-                    <div>
-                      <strong>{session.name}</strong>
-                      <span>{session.role || "CRM Executive"}</span>
-                      <span>{session.email}</span>
-                    </div>
-                  </div>
                   <Link role="menuitem" className="crm-pop-item" to={crmPath("/profile")} onClick={() => setMenu("")}><UserRound size={15} aria-hidden="true" />Open Profile</Link>
-                  <button role="menuitem" type="button" className="crm-pop-item crm-danger-text" onClick={() => { setMenu(""); logoutConfirmation.requestLogout(); }}><LogOut size={15} aria-hidden="true" />Logout</button>
+                  <button role="menuitem" type="button" className="crm-pop-item crm-profile-pop__logout" onClick={() => { setMenu(""); logoutConfirmation.requestLogout(); }}><LogOut size={15} aria-hidden="true" />Logout</button>
                 </div>
               )}
             </div>
