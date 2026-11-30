@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { APP_NAME, ROUTES } from '@/shared/constants';
+import { ROUTES } from '@/shared/constants';
 import { BrandLogo, BrandName } from '@/shared/components/common';
 import './Footer.css';
 
@@ -36,7 +36,7 @@ export default function Footer() {
         </div>
         <div className="landing-footer__row landing-footer__row--copyright">
           <p>
-            © {new Date().getFullYear()} {APP_NAME}. All rights reserved.
+            Copyright © 2026 Saffo Solution Technology. All rights reserved
             <span className="landing-footer__sep" aria-hidden>·</span>
             Navi Mumbai, India
             <span className="landing-footer__sep" aria-hidden>·</span>

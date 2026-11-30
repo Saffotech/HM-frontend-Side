@@ -293,7 +293,7 @@
   right: auto;
   bottom: calc(100% + 0.5rem);
   top: auto;
-  width: min(17rem, calc(100vw - 1.5rem));
+  width: min(13.5rem, calc(100vw - 1.5rem));
 }
 
 .layout-sidebar__user-name {

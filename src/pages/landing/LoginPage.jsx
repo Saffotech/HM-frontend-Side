@@ -418,7 +418,7 @@ export default function LoginPage() {
           </div>
 
           <footer className="hlogin-foot">
-            <p>© 2026 Saffocare Hospital</p>
+            <p>Copyright © 2026 Saffo Solution Technology. All rights reserved</p>
           </footer>
         </section>
 

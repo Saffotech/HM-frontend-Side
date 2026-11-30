@@ -11,8 +11,8 @@ import './UserProfileMenu.css';
 
 /**
  * Header and sidebar account control for hospital shells.
- * The trigger always opens Open Profile and Logout. Profile navigation and
- * logout keep the caller's existing route and session cleanup.
+ * The menu is only Open Profile and Logout. Profile navigation and logout
+ * keep the caller's existing route and session cleanup.
  * `logoutMenuOnly` is still accepted from existing shells and ignored.
  */
 export default function UserProfileMenu({
@@ -31,13 +31,10 @@ export default function UserProfileMenu({
   });
 
   const displayName = toTitleCase(user?.full_name) || user?.email || 'User';
-  const email = user?.email || '';
   const avatarSrc = useMemo(
     () => resolveMediaUrl(user?.profile_image_url),
     [user?.profile_image_url]
   );
-  // The chip identifies the module the user is signed in as; the person's own
-  // name and email stay in the dropdown.
   const roleLabel = getRoleLabel(user);
 
   useEffect(() => {
@@ -90,21 +87,6 @@ export default function UserProfileMenu({
 
       {open && (
         <div className="user-profile-menu__dropdown" role="menu">
-          <div className="user-profile-menu__info">
-            <div className="user-profile-menu__info-top">
-              <Avatar
-                name={displayName}
-                src={avatarSrc}
-                size={44}
-                className="avatar--primary user-profile-menu__info-avatar"
-              />
-              <div className="user-profile-menu__info-text">
-                <p className="user-profile-menu__info-name">{displayName}</p>
-                {email ? <p className="user-profile-menu__info-email">{email}</p> : null}
-              </div>
-            </div>
-            <span className="user-profile-menu__info-role">{roleLabel}</span>
-          </div>
           <div className="user-profile-menu__footer">
             {profileHref ? (
               <Link
