@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Lock, Mail, UserRound } from 'lucide-react';
+import PasswordRevealButton from '@/shared/components/PasswordRevealButton';
 import { ROUTES } from '@/shared/constants';
 import { BrandLogo, BrandName } from '@/shared/components/common';
 import { register as authRegister } from '@/shared/api/auth';
@@ -24,6 +25,7 @@ const EMPTY_FORM = {
 export default function ReceptionistRegisterPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY_FORM);
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -159,12 +161,16 @@ export default function ReceptionistRegisterPage() {
                   <Lock size={16} aria-hidden />
                   <input
                     id="rec-reg-password"
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     value={form.password}
                     onChange={handleChange('password')}
                     autoComplete="new-password"
                     required
                     minLength={8}
+                  />
+                  <PasswordRevealButton
+                    visible={showPassword}
+                    onToggle={() => setShowPassword((current) => !current)}
                   />
                 </div>
               </div>

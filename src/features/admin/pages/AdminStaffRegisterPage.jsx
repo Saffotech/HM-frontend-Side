@@ -211,7 +211,7 @@ export default function AdminStaffRegisterPage() {
                         id="sa_first_name"
                         value={form.first_name}
                         onChange={handleChange('first_name')}
-                        placeholder="Priya"
+                        placeholder="Enter first name"
                         required
                       />
                     </RegisterField>
@@ -220,7 +220,7 @@ export default function AdminStaffRegisterPage() {
                         id="sa_last_name"
                         value={form.last_name}
                         onChange={handleChange('last_name')}
-                        placeholder="Sharma"
+                        placeholder="Enter last name"
                       />
                     </RegisterField>
                   </div>
@@ -235,7 +235,7 @@ export default function AdminStaffRegisterPage() {
                         type="email"
                         value={form.email}
                         onChange={handleChange('email')}
-                        placeholder="name@saffocare.com"
+                        placeholder="Enter official email address"
                         autoCapitalize="none"
                         spellCheck={false}
                         required
@@ -248,10 +248,13 @@ export default function AdminStaffRegisterPage() {
                         autoComplete="new-password"
                         value={form.password}
                         onChange={handleChange('password')}
-                        placeholder="Min. 8 characters"
+                        placeholder="Enter temporary password"
                         minLength={8}
                         required
                       />
+                      <p className="admin-panel-register-field__hint">
+                        Minimum 8 characters
+                      </p>
                     </RegisterField>
                   </div>
                 </section>
@@ -264,7 +267,7 @@ export default function AdminStaffRegisterPage() {
                         value={form.role_id}
                         onChange={handleRoleChange}
                         options={roleOptions}
-                        placeholder={rolesLoading ? 'Loading…' : 'Select role'}
+                        placeholder={rolesLoading ? 'Loading…' : 'Select staff role'}
                         disabled={rolesLoading || rolesError}
                       />
                     </RegisterField>
@@ -289,18 +292,19 @@ export default function AdminStaffRegisterPage() {
                         }
                         options={departmentOptions}
                         placeholder={
-                          !departmentEnabled
-                            ? 'Only for doctor / lab technician'
-                            : departmentsLoading
-                              ? 'Loading…'
-                              : isLabTech
-                                ? 'Laboratory or Radiology'
-                                : 'Select department'
+                          departmentEnabled && departmentsLoading
+                            ? 'Loading…'
+                            : 'Select department'
                         }
                         disabled={
                           !departmentEnabled || departmentsLoading || departmentsError
                         }
                       />
+                      {!departmentEnabled ? (
+                        <p className="admin-panel-register-field__hint">
+                          Required only for applicable roles
+                        </p>
+                      ) : null}
                     </RegisterField>
                   </div>
                 </section>

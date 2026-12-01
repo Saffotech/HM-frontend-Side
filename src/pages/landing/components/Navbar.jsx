@@ -11,12 +11,16 @@ function getLinks() {
     { to: `${ROUTES.HOME}#features`, label: 'Features' },
     { to: `${ROUTES.HOME}#modules`, label: 'Modules' },
     { to: ROUTES.ABOUT, label: 'About Us', end: true },
-    { to: `${ROUTES.HOME}#testimonials`, label: 'Roles' },
+    { to: `${ROUTES.HOME}#testimonials`, label: 'Roles', paths: ['/roles'] },
     { to: `${ROUTES.HOME}#contact`, label: 'Contact Us' },
   ];
 }
 
+/** Homepage sections, in page order. Roles is the testimonials block. */
 const SECTION_IDS = ['home', 'features', 'modules', 'testimonials', 'contact'];
+
+/** Section hashes that represent a nav item other than Home. */
+const SECTION_HASHES = new Set(['features', 'modules', 'testimonials', 'contact']);
 
 function sectionId(item) {
   if (item.to.includes('#')) return item.to.split('#')[1];
@@ -30,6 +34,8 @@ function useActiveSection(enabled) {
   useEffect(() => {
     if (!enabled) return undefined;
 
+    let frame = 0;
+
     const update = () => {
       const marker = 88;
       let current = 'home';
@@ -39,19 +45,56 @@ function useActiveSection(enabled) {
       });
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8;
       if (atBottom) current = SECTION_IDS[SECTION_IDS.length - 1];
-      setActive(current);
+      setActive((prev) => (prev === current ? prev : current));
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
     };
 
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('hashchange', update);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('hashchange', update);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [enabled]);
 
   return active;
+}
+
+function normalizePath(pathname) {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
+
+/**
+ * One nav item is active, taken only from the React Router location so
+ * refresh, direct URLs, and back/forward stay in sync.
+ * `/#features` and `/features` both select Features (not Home).
+ */
+function isNavActive(item, location) {
+  const pathname = normalizePath(location.pathname);
+  const hash = (location.hash || '').replace(/^#/, '');
+
+  if (item.to.includes('#')) {
+    const [rawPath, hashId] = item.to.split('#');
+    const targetPath = normalizePath(rawPath || ROUTES.HOME);
+    const onSection = pathname === targetPath && hash === hashId;
+    const onPath = pathname === `/${hashId}` || item.paths?.includes(pathname);
+    return onSection || onPath;
+  }
+
+  if (pathname !== normalizePath(item.to)) return false;
+
+  if (item.to === ROUTES.HOME) {
+    return !SECTION_HASHES.has(hash);
+  }
+
+  return true;
 }
 
 function NavItem({ item, className, onClick, active }) {
@@ -70,17 +113,10 @@ function NavItem({ item, className, onClick, active }) {
         className={itemClass}
         aria-current={active ? 'true' : undefined}
         onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
           e.preventDefault();
           onClick?.();
-          if (location.pathname === targetPath) {
-            const el = document.getElementById(hash);
-            if (el) {
-              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              window.history.replaceState(null, '', `${targetPath}#${hash}`);
-              return;
-            }
-          }
-          navigate(`${targetPath}#${hash}`);
+          navigate({ pathname: targetPath, hash: `#${hash}` });
         }}
       >
         {item.label}
@@ -93,7 +129,12 @@ function NavItem({ item, className, onClick, active }) {
       to={item.to}
       className={itemClass}
       aria-current={active ? 'page' : undefined}
-      onClick={onClick}
+      onClick={() => {
+        onClick?.();
+        if (item.to === ROUTES.HOME) {
+          window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
+        }
+      }}
     >
       {item.label}
     </Link>
@@ -104,13 +145,12 @@ export default function Navbar() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const links = getLinks();
-  const onHome = location.pathname === ROUTES.HOME;
+  const onHome = normalizePath(location.pathname) === ROUTES.HOME;
   const activeSection = useActiveSection(onHome);
 
   const linkIsActive = (item) => {
-    if (item.to === ROUTES.ABOUT) return location.pathname === ROUTES.ABOUT;
-    if (!onHome) return false;
-    return sectionId(item) === activeSection;
+    if (onHome) return sectionId(item) === activeSection;
+    return isNavActive(item, location);
   };
 
   return (
@@ -123,7 +163,12 @@ export default function Navbar() {
 
         <nav className="landing-nav__desktop" aria-label="Main">
           {links.map((l) => (
-            <NavItem key={l.label} item={l} className="landing-nav__link" active={linkIsActive(l)} />
+            <NavItem
+              key={l.label}
+              item={l}
+              className="landing-nav__link"
+              active={linkIsActive(l)}
+            />
           ))}
         </nav>
 
@@ -137,7 +182,10 @@ export default function Navbar() {
           >
             <HeartPulse size={16} aria-hidden /> Patient Login
           </button>
-          <Link to={`${ROUTES.LOGIN}?switch=1`} className="landing-btn landing-btn--outline landing-btn--sm">
+          <Link
+            to={`${ROUTES.LOGIN}?switch=1`}
+            className="landing-btn landing-btn--outline landing-btn--sm landing-nav__staff"
+          >
             Staff Login
           </Link>
         </div>

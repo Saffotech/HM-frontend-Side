@@ -1,4 +1,6 @@
 .landing-nav {
+  --landing-nav-active: #087443;
+  --landing-nav-active-pressed: #066038;
   position: sticky;
   top: 0;
   z-index: 50;
@@ -42,11 +44,26 @@ a.landing-nav__brand:focus-visible {
 }
 
 .landing-nav__link {
+  position: relative;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-text-muted);
   text-decoration: none;
-  transition: color 0.15s;
+  transition: color 0.25s ease;
+}
+
+.landing-nav__link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.4rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--landing-nav-active);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
 }
 
 a.landing-nav__link:hover,
@@ -57,9 +74,15 @@ a.landing-nav__link:focus-visible {
 }
 
 .landing-nav__link--active,
-.landing-nav__mobile-link--active {
-  color: var(--color-primary);
-  font-weight: 600;
+a.landing-nav__link--active:hover,
+a.landing-nav__link--active:focus,
+a.landing-nav__link--active:focus-visible {
+  color: var(--landing-nav-active);
+}
+
+.landing-nav__link--active::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 .landing-nav__actions {
@@ -101,6 +124,7 @@ a.landing-nav__link:focus-visible {
   font-weight: 500;
   color: var(--color-text-muted);
   text-decoration: none;
+  transition: color 0.25s ease, background-color 0.25s ease;
 }
 
 a.landing-nav__mobile-link:hover,
@@ -109,6 +133,63 @@ a.landing-nav__mobile-link:focus-visible {
   background: var(--color-bg);
   color: var(--color-text);
   text-decoration: none;
+}
+
+.landing-nav__mobile-link--active,
+a.landing-nav__mobile-link--active:hover,
+a.landing-nav__mobile-link--active:focus,
+a.landing-nav__mobile-link--active:focus-visible {
+  color: var(--landing-nav-active);
+  box-shadow: inset 3px 0 0 var(--landing-nav-active);
+}
+
+/* Desktop Staff Login — outlined by default, green fill on hover. */
+.landing-nav__actions .landing-nav__staff {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.landing-nav__actions .landing-nav__staff:hover {
+  background: var(--landing-nav-active);
+  border-color: var(--landing-nav-active);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(8, 116, 67, 0.22);
+  transform: translateY(-1px);
+}
+
+.landing-nav__actions .landing-nav__staff:hover svg {
+  color: #fff;
+}
+
+.landing-nav__actions .landing-nav__staff:focus-visible {
+  outline: 2px solid var(--landing-nav-active);
+  outline-offset: 3px;
+}
+
+.landing-nav__actions .landing-nav__staff:active {
+  background: var(--landing-nav-active-pressed);
+  border-color: var(--landing-nav-active-pressed);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(8, 116, 67, 0.2);
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-nav__link,
+  .landing-nav__link::after,
+  .landing-nav__mobile-link,
+  .landing-nav__actions .landing-nav__staff {
+    transition: none;
+  }
+
+  .landing-nav__actions .landing-nav__staff:hover,
+  .landing-nav__actions .landing-nav__staff:active {
+    transform: none;
+  }
 }
 
 .landing-nav__mobile-btns {

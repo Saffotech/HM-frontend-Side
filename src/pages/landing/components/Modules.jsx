@@ -1,11 +1,13 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  BedDouble,
   Building2,
   ClipboardList,
   FlaskConical,
   HeartPulse,
   Pill,
+  Shield,
   Stethoscope,
   UserCog,
   UserRound,
@@ -14,6 +16,13 @@ import { ROUTES } from '@/shared/constants';
 import './Modules.css';
 
 const MODULES = [
+  {
+    icon: Shield,
+    title: 'Admin Module',
+    items: ['Staff management', 'Roles & permissions', 'Departments', 'Reports & audit'],
+    to: ROUTES.LOGIN,
+    cta: 'Admin Login',
+  },
   {
     icon: UserCog,
     title: 'Manager Module',
@@ -55,6 +64,13 @@ const MODULES = [
     items: ['Patient registration', 'Appointments', 'Billing & payments', 'Bed management'],
     to: ROUTES.LOGIN,
     cta: 'OPD Login',
+  },
+  {
+    icon: BedDouble,
+    title: 'IPD Module',
+    items: ['Admissions', 'Bed management', 'Stay billing', 'Discharge'],
+    to: ROUTES.LOGIN,
+    cta: 'IPD Login',
   },
   {
     icon: HeartPulse,

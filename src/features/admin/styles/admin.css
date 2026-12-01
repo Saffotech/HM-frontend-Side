@@ -2547,6 +2547,13 @@
   color: #dc2626;
 }
 
+.admin-panel-register-field__hint {
+  margin: 0.3rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #94a3b8;
+}
+
 .admin-panel-register-field input {
   padding: 0.62rem 0.75rem;
   font-size: 0.9rem;

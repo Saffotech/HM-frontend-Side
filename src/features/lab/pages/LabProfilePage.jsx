@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   Briefcase,
   Edit3,
+  Lock,
   Phone,
   Shield,
   Trash2,
@@ -30,6 +31,7 @@ import {
 import { useLabPermissionSet } from '@/features/lab/hooks/useLabPermission';
 import { ROUTES } from '@/shared/constants';
 import { Button, ConfirmDialog, DateInput, EmptyState, ProfilePhoneField, ProfilePhotoCropDialog } from '@/shared/components/common';
+import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
 import PageSpinner from '@/shared/components/PageSpinner';
 import { toast } from '@/shared/utils/toast';
 import {
@@ -62,7 +64,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const TEN_DIGIT_PHONE = /^\d{10}$/;
 const VALID_GENDER_VALUES = GENDER_OPTIONS.map((o) => o.value);
-const PROFILE_TABS = new Set(['account', 'professional', 'contact']);
+const PROFILE_TABS = new Set(['account', 'professional', 'contact', 'security']);
 
 /** Nurse Phase 2 by Atharva — phone / emergency phone must be exactly 10 digits */
 function isStrictTenDigitPhone(value) {
@@ -684,6 +686,7 @@ export default function LabProfilePage() {
                 { id: 'account', label: 'Account', icon: Shield },
                 { id: 'professional', label: 'Professional', icon: Briefcase },
                 { id: 'contact', label: 'Contact', icon: Phone },
+                { id: 'security', label: 'Security', icon: Lock },
               ].map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -701,7 +704,7 @@ export default function LabProfilePage() {
                 );
               })}
             </div>
-            <div className="lab-profile-page__actions">
+            <div className="lab-profile-page__actions" style={activeTab === 'security' ? { display: 'none' } : undefined}>
               {editing ? (
                 <>
                   <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving}>
@@ -740,6 +743,7 @@ export default function LabProfilePage() {
             </div>
           </div>
 
+          {activeTab === 'security' ? <ChangePasswordSection /> : (
           <form id="lab-profile-form" className="lab-profile-body" onSubmit={handleSave}>
             {activeTab === 'account' && (
               <section
@@ -1009,6 +1013,7 @@ export default function LabProfilePage() {
               </section>
             )}
           </form>
+          )}
         </div>
       </div>
 

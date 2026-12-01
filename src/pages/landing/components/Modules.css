@@ -116,5 +116,24 @@
 }
 
 @media (min-width: 1100px) {
-  .landing-modules__grid { grid-template-columns: repeat(4, 1fr); }
+  .landing-modules__grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+  }
+
+  .landing-modules__card {
+    padding: 1rem;
+  }
+
+  .landing-modules__icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .landing-modules__card h3 {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
 }

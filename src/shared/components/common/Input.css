@@ -50,6 +50,21 @@
   border-color: var(--color-danger);
 }
 
+.field__password {
+  position: relative;
+}
+
+.field__password .field__input {
+  padding-right: 2.5rem;
+}
+
+.field__password .pw-reveal {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+}
+
 .field__input[type='number'] {
   -moz-appearance: textfield;
   appearance: textfield;

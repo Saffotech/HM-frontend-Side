@@ -11,7 +11,6 @@ export default function PricingPage() {
   return (
     <PricingView
       title="Pricing"
-      subtitle="Hospital OPD charges — current configured pricing"
       tabs={TABS}
     />
   );

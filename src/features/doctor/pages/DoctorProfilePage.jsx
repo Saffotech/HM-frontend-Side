@@ -13,6 +13,7 @@ import {
   Edit3,
   FlaskConical,
   LayoutDashboard,
+  Lock,
   Phone,
   Shield,
   Trash2,
@@ -36,6 +37,7 @@ import { useDoctorPermissionSet } from '@/features/doctor/hooks/useDoctorPermiss
 import { withDoctorSection } from '@/features/doctor/utils/doctorSection';
 import { ROUTES } from '@/shared/constants';
 import { Button, ConfirmDialog, DateInput, EmptyState, ProfilePhoneField, ProfilePhotoCropDialog } from '@/shared/components/common';
+import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
 import PageSpinner from '@/shared/components/PageSpinner';
 import { toast } from '@/shared/utils/toast';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
@@ -698,6 +700,7 @@ export default function DoctorProfilePage() {
                 { id: 'account', label: 'Account', icon: Shield },
                 { id: 'professional', label: 'Professional', icon: Briefcase },
                 { id: 'contact', label: 'Contact', icon: Phone },
+                { id: 'security', label: 'Security', icon: Lock },
               ].map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -715,7 +718,7 @@ export default function DoctorProfilePage() {
                 );
               })}
             </div>
-            <div className="doc-profile-page__actions">
+            <div className="doc-profile-page__actions" style={activeTab === 'security' ? { display: 'none' } : undefined}>
               {editing ? (
                 <>
                   <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving}>
@@ -754,6 +757,7 @@ export default function DoctorProfilePage() {
             </div>
           </div>
 
+          {activeTab === 'security' ? <ChangePasswordSection /> : (
           <form id="doctor-profile-form" className="doc-profile-body" onSubmit={handleSave}>
             {activeTab === 'account' && (
             <section
@@ -1017,6 +1021,7 @@ export default function DoctorProfilePage() {
             </section>
             )}
           </form>
+          )}
         </div>
       </div>
 

@@ -63,3 +63,55 @@ export async function refreshAccessToken(refreshToken) {
     skipSessionLogout: true,
   });
 }
+
+/** Public. The server answers with the same message whether or not the email exists. */
+export async function forgotPassword(email) {
+  const trimmed = trimCredentials({ email, password: '' });
+  return apiClient('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email: trimmed.email }),
+    skipSessionLogout: true,
+  });
+}
+
+/** Public. Checks the emailed 6-digit code and returns a single-use verification token. */
+export async function verifyForgotPassword(email, otp) {
+  const trimmed = trimCredentials({ email, password: '' });
+  return apiClient('/auth/forgot-password/verify', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: trimmed.email,
+      otp: String(otp || '').trim(),
+    }),
+    skipSessionLogout: true,
+  });
+}
+
+/** Public. Sets a new password with the verification token from the OTP step. */
+export async function confirmForgotPassword({ verificationToken, password, confirmPassword }) {
+  return apiClient('/auth/forgot-password/confirm', {
+    method: 'POST',
+    body: JSON.stringify({
+      verification_token: verificationToken,
+      password,
+      confirm_password: confirmPassword,
+    }),
+    skipSessionLogout: true,
+  });
+}
+
+/**
+ * Signed-in user changes their own password.
+ * A wrong current password is a 401 and must not end the hospital session.
+ * The token stays in the existing request header and is never rewritten here.
+ */
+export async function changePassword({ currentPassword, newPassword }) {
+  return apiClient('/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+    skipSessionLogout: true,
+  });
+}

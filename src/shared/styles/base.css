@@ -69,6 +69,38 @@ input[type='number']::-webkit-inner-spin-button {
   width: 0;
 }
 
+/* The browser draws its own eye inside password inputs. Fields already have one toggle. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none !important;
+  visibility: hidden;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+
+.pw-reveal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #98a2b3;
+  cursor: pointer;
+}
+
+.pw-reveal:hover {
+  color: var(--color-text);
+}
+
+.pw-reveal:disabled {
+  cursor: not-allowed;
+}
+
 /* Hide classic scrollbar arrow buttons app-wide */
 ::-webkit-scrollbar-button {
   display: none;

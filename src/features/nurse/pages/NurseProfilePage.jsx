@@ -10,6 +10,7 @@ import {
   ArrowLeft,
   Briefcase,
   Edit3,
+  Lock,
   Phone,
   Shield,
   Trash2,
@@ -31,6 +32,7 @@ import {
 import { useNursePermissionSet } from '@/features/nurse/hooks/useNursePermission';
 import { ROUTES } from '@/shared/constants';
 import { Button, ConfirmDialog, DateInput, EmptyState, ProfilePhoneField, ProfilePhotoCropDialog } from '@/shared/components/common';
+import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
 import PageSpinner from '@/shared/components/PageSpinner';
 import { toast } from '@/shared/utils/toast';
 import { formatPhoneInput } from '@/shared/utils/validators';
@@ -59,7 +61,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const TEN_DIGIT_PHONE = /^\d{10}$/;
 const VALID_GENDER_VALUES = GENDER_OPTIONS.map((o) => o.value);
-const PROFILE_TABS = new Set(['account', 'professional', 'contact']);
+const PROFILE_TABS = new Set(['account', 'professional', 'contact', 'security']);
 
 /** Nurse Phase 2 by Atharva — phone / emergency phone must be exactly 10 digits */
 function isStrictTenDigitPhone(value) {
@@ -666,6 +668,7 @@ export default function NurseProfilePage() {
                 { id: 'account', label: 'Account', icon: Shield },
                 { id: 'professional', label: 'Professional', icon: Briefcase },
                 { id: 'contact', label: 'Contact', icon: Phone },
+                { id: 'security', label: 'Security', icon: Lock },
               ].map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -683,7 +686,7 @@ export default function NurseProfilePage() {
                 );
               })}
             </div>
-            <div className="nurse-profile-page__actions">
+            <div className="nurse-profile-page__actions" style={activeTab === 'security' ? { display: 'none' } : undefined}>
               {editing ? (
                 <>
                   <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving}>
@@ -711,6 +714,7 @@ export default function NurseProfilePage() {
             </div>
           </div>
 
+          {activeTab === 'security' ? <ChangePasswordSection /> : (
           <form id="nurse-profile-form" className="nurse-profile-body" onSubmit={handleSave}>
             {activeTab === 'account' && (
               <section
@@ -983,6 +987,7 @@ export default function NurseProfilePage() {
               </section>
             )}
           </form>
+          )}
         </div>
       </div>
 

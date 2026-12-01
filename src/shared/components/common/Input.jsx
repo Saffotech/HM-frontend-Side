@@ -1,5 +1,6 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import DateInput from './DateInput';
+import PasswordRevealButton from '@/shared/components/PasswordRevealButton';
 import './Input.css';
 
 export default function Input({
@@ -22,6 +23,8 @@ export default function Input({
   readOnly = false,
 }) {
   const autoId = useId();
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === 'password';
 
   if (type === 'date') {
     return (
@@ -45,6 +48,27 @@ export default function Input({
     id ||
     (typeof label === 'string' ? label.toLowerCase().replace(/\s/g, '-') : autoId);
   const errorId = `${inputId}-error`;
+  const control = (
+    <input
+      id={inputId}
+      type={isPassword && showPassword ? 'text' : type}
+      className={`field__input${error ? ' field__input--error' : ''}`}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      required={required}
+      disabled={disabled}
+      readOnly={readOnly}
+      min={min}
+      max={max}
+      step={step}
+      maxLength={maxLength}
+      inputMode={inputMode}
+      autoComplete={autoComplete}
+      aria-invalid={!!error}
+      aria-describedby={error ? errorId : undefined}
+    />
+  );
 
   return (
     <div className={`field ${className}`}>
@@ -53,25 +77,18 @@ export default function Input({
           {label}
         </label>
       )}
-      <input
-        id={inputId}
-        type={type}
-        className={`field__input${error ? ' field__input--error' : ''}`}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        required={required}
-        disabled={disabled}
-        readOnly={readOnly}
-        min={min}
-        max={max}
-        step={step}
-        maxLength={maxLength}
-        inputMode={inputMode}
-        autoComplete={autoComplete}
-        aria-invalid={!!error}
-        aria-describedby={error ? errorId : undefined}
-      />
+      {isPassword ? (
+        <div className="field__password">
+          {control}
+          <PasswordRevealButton
+            visible={showPassword}
+            onToggle={() => setShowPassword((current) => !current)}
+            disabled={disabled}
+          />
+        </div>
+      ) : (
+        control
+      )}
       {error && (
         <span id={errorId} className="field__error">
           {error}

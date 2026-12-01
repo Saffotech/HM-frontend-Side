@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   Briefcase,
   Edit3,
+  Lock,
   Phone,
   Shield,
   Trash2,
@@ -37,6 +38,7 @@ import {
   ProfilePhoneField,
   ProfilePhotoCropDialog,
 } from '@/shared/components/common';
+import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
 import PageSpinner from '@/shared/components/PageSpinner';
 import { formatRoleLabel } from '@/features/manager/utils/formatRoleLabel';
 import { toast } from '@/shared/utils/toast';
@@ -61,7 +63,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const TEN_DIGIT_PHONE = /^\d{10}$/;
 const VALID_GENDER_VALUES = GENDER_OPTIONS.map((o) => o.value);
-const PROFILE_TABS = new Set(['account', 'professional', 'contact']);
+const PROFILE_TABS = new Set(['account', 'professional', 'contact', 'security']);
 
 function isStrictTenDigitPhone(value) {
   return TEN_DIGIT_PHONE.test(String(value ?? '').trim());
@@ -554,6 +556,7 @@ export default function AdminProfilePage() {
                 { id: 'account', label: 'Account', icon: Shield },
                 { id: 'professional', label: 'Professional', icon: Briefcase },
                 { id: 'contact', label: 'Contact', icon: Phone },
+                { id: 'security', label: 'Security', icon: Lock },
               ].map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -571,7 +574,7 @@ export default function AdminProfilePage() {
                 );
               })}
             </div>
-            <div className="admin-panel-profile-page__actions">
+            <div className="admin-panel-profile-page__actions" style={activeTab === 'security' ? { display: 'none' } : undefined}>
               {editing ? (
                 <>
                   <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving}>
@@ -594,6 +597,7 @@ export default function AdminProfilePage() {
             </div>
           </div>
 
+          {activeTab === 'security' ? <ChangePasswordSection /> : (
           <form id="admin-panel-profile-form" className="admin-panel-profile-body" onSubmit={handleSave}>
             {activeTab === 'account' && (
               <section
@@ -789,6 +793,7 @@ export default function AdminProfilePage() {
               </section>
             )}
           </form>
+          )}
         </div>
       </div>
 

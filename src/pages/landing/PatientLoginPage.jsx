@@ -359,11 +359,18 @@ export default function PatientLoginPage() {
 
                   {mode === 'signin' && (
 
-                    <a href="#forgot" className="patient-login-page__forgot">
+                    <Link
+                      to={ROUTES.LOGIN}
+                      state={{
+                        forgot: true,
+                        email: values.identifier.includes('@') ? values.identifier : undefined,
+                      }}
+                      className="patient-login-page__forgot"
+                    >
 
                       Forgot password?
 
-                    </a>
+                    </Link>
 
                   )}
 

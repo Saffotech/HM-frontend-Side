@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Activity,
   ArrowLeft,
@@ -19,6 +19,18 @@ import { useAuthStore } from '@/shared/store/useAuthStore';
 import { isSupersededSessionError } from '@/components/security/httpSessionPolicy';
 import { getAppEntryForUser } from '@/shared/utils/authRedirect';
 import { useUniversalSignIn } from '@/shared/auth/useUniversalSignIn';
+import { confirmForgotPassword, forgotPassword, verifyForgotPassword } from '@/shared/api/auth';
+import {
+  confirmPasswordError,
+  confirmRecoveryError,
+  forgotPasswordFailure,
+  maskEmail,
+  normalizeOtp,
+  OTP_LENGTH,
+  otpVerifyError,
+  passwordLengthError,
+  GENERIC_FORGOT_MESSAGE,
+} from '@/shared/auth/passwordReset';
 import { trimCredentials, hasCredentials, normalizeEmailInput } from '@/shared/utils/credentials';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { toast } from '@/shared/utils/toast';
@@ -56,15 +68,115 @@ const COPY = {
   },
   forgot: {
     title: 'Reset your password',
-    subtitle: "Enter your email and we'll send a secure reset link.",
-    cta: 'Send reset link',
+    subtitle: "Enter your email and we'll send a verification code.",
+    cta: 'Send verification code',
+  },
+  otp: {
+    title: 'Verify your email',
+    subtitle: GENERIC_FORGOT_MESSAGE,
+    cta: 'Verify code',
+  },
+  password: {
+    title: 'Create new password',
+    subtitle: 'Use 8 to 72 characters.',
+    cta: 'Update password',
   },
 };
 
-const MODE_ORDER = { signin: 0, forgot: 1, sent: 2 };
+const MODE_ORDER = { signin: 0, forgot: 1, otp: 2, password: 3 };
+const RECOVERY_MODES = new Set(['forgot', 'otp', 'password']);
 
 function isValidEmail(value) {
   return /^\S+@\S+\.\S+$/.test(value);
+}
+
+function OtpBoxes({ id, value, onChange, disabled, error }) {
+  const refs = useRef([]);
+  const digits = Array.from({ length: OTP_LENGTH }, (_, index) => value[index] || '');
+
+  function commit(nextDigits, focusIndex) {
+    onChange(normalizeOtp(nextDigits.join('')));
+    if (focusIndex != null) {
+      window.requestAnimationFrame(() => refs.current[focusIndex]?.focus());
+    }
+  }
+
+  function onPaste(event) {
+    const pasted = normalizeOtp(event.clipboardData?.getData('text') || '');
+    if (!pasted) return;
+    event.preventDefault();
+    const next = Array.from({ length: OTP_LENGTH }, (_, index) => pasted[index] || '');
+    commit(next, Math.min(pasted.length, OTP_LENGTH - 1));
+  }
+
+  function onKeyDown(index, event) {
+    if (event.key === 'ArrowLeft' && index > 0) {
+      event.preventDefault();
+      refs.current[index - 1]?.focus();
+      return;
+    }
+    if (event.key === 'ArrowRight' && index < OTP_LENGTH - 1) {
+      event.preventDefault();
+      refs.current[index + 1]?.focus();
+      return;
+    }
+    if (event.key === 'Backspace' && !digits[index] && index > 0) {
+      event.preventDefault();
+      const next = [...digits];
+      next[index - 1] = '';
+      commit(next, index - 1);
+    }
+  }
+
+  function onDigit(index, event) {
+    const raw = event.target.value.replace(/\D/g, '');
+    if (!raw) {
+      const next = [...digits];
+      next[index] = '';
+      commit(next, index);
+      return;
+    }
+    const next = [...digits];
+    raw.slice(0, OTP_LENGTH - index).split('').forEach((char, offset) => {
+      next[index + offset] = char;
+    });
+    commit(next, Math.min(index + raw.length, OTP_LENGTH - 1));
+  }
+
+  return (
+    <div className="hlogin-field">
+      <label id={`${id}-label`}>Verification code</label>
+      <div
+        className="hlogin-otp"
+        role="group"
+        aria-labelledby={`${id}-label`}
+        onPaste={onPaste}
+      >
+        {digits.map((digit, index) => (
+          <input
+            key={index}
+            ref={(node) => {
+              refs.current[index] = node;
+            }}
+            inputMode="numeric"
+            autoComplete={index === 0 ? 'one-time-code' : 'off'}
+            aria-label={`Digit ${index + 1} of ${OTP_LENGTH}`}
+            aria-invalid={Boolean(error)}
+            maxLength={1}
+            value={digit}
+            disabled={disabled}
+            onChange={(event) => onDigit(index, event)}
+            onKeyDown={(event) => onKeyDown(index, event)}
+          />
+        ))}
+      </div>
+      {error ? (
+        <p id={`${id}-error`} className="hlogin-field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 function LoginField({
@@ -123,20 +235,50 @@ export default function LoginPage() {
   const { error, isAuthenticated, user, authReady } = useAuthStore();
   const { signIn, signOutEverywhere } = useUniversalSignIn();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
-  const [mode, setMode] = useState('signin');
+  const [mode, setMode] = useState(() => (location.state?.forgot ? 'forgot' : 'signin'));
   const [direction, setDirection] = useState('forward');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => (
+    location.state?.forgot ? normalizeEmailInput(location.state.email || '').trim() : ''
+  ));
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [nextPassword, setNextPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [hasVerificationToken, setHasVerificationToken] = useState(false);
+  const [resendNote, setResendNote] = useState('');
+  const [holdLogin, setHoldLogin] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [forgotBusy, setForgotBusy] = useState(false);
+  const verificationTokenRef = useRef('');
+  const recoveryLock = useRef(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [passwordNotice, setPasswordNotice] = useState(() => readPasswordChangedNotice());
   const passwordNoticeRef = useRef(null);
 
   const slide = SLIDES[slideIndex];
   const SlideIcon = slide.icon;
+  const recovery = RECOVERY_MODES.has(mode);
+
+  useEffect(() => () => {
+    verificationTokenRef.current = '';
+  }, []);
+
+  function clearVerificationToken() {
+    verificationTokenRef.current = '';
+    setHasVerificationToken(false);
+  }
+
+  function clearRecoverySecrets() {
+    clearVerificationToken();
+    setOtp('');
+    setNextPassword('');
+    setConfirmPassword('');
+    setResendNote('');
+  }
 
   useEffect(() => {
     if (!passwordNotice) return undefined;
@@ -157,6 +299,13 @@ export default function LoginPage() {
   }
 
   useEffect(() => {
+    if (!location.state?.forgot) return;
+    const nextEmail = normalizeEmailInput(location.state.email || '').trim();
+    setMode('forgot');
+    if (nextEmail) setEmail(nextEmail);
+  }, [location.state]);
+
+  useEffect(() => {
     if (searchParams.get('switch') === '1') {
       signOutEverywhere();
       navigate(ROUTES.LOGIN, { replace: true });
@@ -165,8 +314,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!authReady || !isAuthenticated || !user) return;
+    if (RECOVERY_MODES.has(mode) || holdLogin) return;
     navigate(getAppEntryForUser(user), { replace: true });
-  }, [authReady, isAuthenticated, user, navigate]);
+  }, [authReady, isAuthenticated, user, navigate, mode, holdLogin]);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -188,24 +338,136 @@ export default function LoginPage() {
     setMode(next);
   }
 
+  function leaveToSignIn() {
+    clearRecoverySecrets();
+    goTo('signin');
+  }
+
+  async function runRecovery(task) {
+    if (recoveryLock.current) return;
+    recoveryLock.current = true;
+    setForgotBusy(true);
+    setFormError('');
+    try {
+      await task();
+    } finally {
+      recoveryLock.current = false;
+      setForgotBusy(false);
+    }
+  }
+
+  async function requestCode(trimmedEmail, { advance }) {
+    await runRecovery(async () => {
+      try {
+        await forgotPassword(trimmedEmail);
+        setOtp('');
+        setResendNote(advance ? '' : 'A new code has been sent.');
+        if (advance) goTo('otp');
+      } catch (err) {
+        if (isSupersededSessionError(err)) return;
+        const failure = forgotPasswordFailure(err);
+        if (failure.concealAccount) {
+          setOtp('');
+          setResendNote('');
+          if (advance) goTo('otp');
+          return;
+        }
+        setFormError(failure.message);
+      }
+    });
+  }
+
+  async function verifyCode(trimmedEmail) {
+    const code = normalizeOtp(otp);
+    if (code.length !== OTP_LENGTH) return;
+    await runRecovery(async () => {
+      try {
+        const body = await verifyForgotPassword(trimmedEmail, code);
+        const token = typeof body?.verification_token === 'string' ? body.verification_token : '';
+        if (!token) {
+          setFormError('The code could not be verified. Request a new one.');
+          return;
+        }
+        verificationTokenRef.current = token;
+        setHasVerificationToken(true);
+        setNextPassword('');
+        setConfirmPassword('');
+        goTo('password');
+      } catch (err) {
+        if (isSupersededSessionError(err)) return;
+        setFormError(otpVerifyError(err));
+      }
+    });
+  }
+
+  async function saveNewPassword() {
+    const lengthProblem = passwordLengthError(nextPassword);
+    const confirmProblem = confirmPasswordError(nextPassword, confirmPassword);
+    if (lengthProblem || confirmProblem) {
+      setFieldErrors({
+        nextPassword: lengthProblem,
+        confirmPassword: confirmProblem,
+      });
+      return;
+    }
+    const token = verificationTokenRef.current;
+    if (!token) {
+      setFormError('Request a new code before choosing a password.');
+      return;
+    }
+    await runRecovery(async () => {
+      try {
+        const body = await confirmForgotPassword({
+          verificationToken: token,
+          password: nextPassword,
+          confirmPassword,
+        });
+        clearRecoverySecrets();
+        setPassword('');
+        setHoldLogin(true);
+        goTo('signin');
+        const message = typeof body?.message === 'string' && body.message.trim()
+          ? body.message.trim()
+          : 'Password updated. Sign in with the new password.';
+        toast.success(message);
+        setPasswordNotice(true);
+      } catch (err) {
+        if (isSupersededSessionError(err)) return;
+        if (err?.status === 400) clearVerificationToken();
+        const message = confirmRecoveryError(err);
+        if (/do not match/i.test(message)) {
+          setFieldErrors({ confirmPassword: message });
+          return;
+        }
+        setFormError(message);
+      }
+    });
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
 
     const nextErrors = {};
-    const trimmedEmail = normalizeEmailInput(email);
-    if (!trimmedEmail) nextErrors.email = 'Email is required.';
-    else if (!isValidEmail(trimmedEmail)) nextErrors.email = 'Enter a valid email address.';
+    const trimmedEmail = normalizeEmailInput(email).trim();
+    if (mode === 'signin' || mode === 'forgot') {
+      if (!trimmedEmail) nextErrors.email = 'Email is required.';
+      else if (!isValidEmail(trimmedEmail)) nextErrors.email = 'Enter a valid email address.';
+    }
     if (mode === 'signin' && !password) nextErrors.password = 'Password is required.';
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     if (mode === 'forgot') {
-      setSubmitting(true);
-      window.setTimeout(() => {
-        setSubmitting(false);
-        goTo('sent');
-      }, 800);
+      await requestCode(trimmedEmail, { advance: true });
+      return;
+    }
+    if (mode === 'otp') {
+      await verifyCode(trimmedEmail);
+      return;
+    }
+    if (mode === 'password') {
+      await saveNewPassword();
       return;
     }
 
@@ -237,8 +499,12 @@ export default function LoginPage() {
     }
   };
 
-  const displayError = formError || error;
-  const copy = mode === 'sent' ? null : COPY[mode];
+  const displayError = mode === 'signin' ? (formError || error) : formError;
+  const copy = COPY[mode];
+  const passwordReady = !passwordLengthError(nextPassword) && !confirmPasswordError(nextPassword, confirmPassword);
+  const submitDisabled = submitting || forgotBusy
+    || (mode === 'otp' && otp.length !== OTP_LENGTH)
+    || (mode === 'password' && (!passwordReady || !hasVerificationToken));
 
   return (
     <main className="hlogin">
@@ -283,26 +549,9 @@ export default function LoginPage() {
               key={mode}
               className={`hlogin-card hlogin-card--${direction}`}
             >
-              {mode === 'sent' ? (
-                <div className="hlogin-sent" role="status">
-                  <div className="hlogin-sent-icon">
-                    <span>
-                      <CheckCircle2 size={40} aria-hidden />
-                    </span>
-                  </div>
-                  <h1 className="hlogin-title">Check your inbox</h1>
-                  <p className="hlogin-subtitle">
-                    If an account exists for that email, a reset link is on its way.
-                  </p>
-                  <button type="button" className="hlogin-sent-back" onClick={() => goTo('signin')}>
-                    <ArrowLeft size={16} aria-hidden />
-                    Back to sign in
-                  </button>
-                </div>
-              ) : (
-                <>
-                  {mode === 'forgot' && (
-                    <button type="button" className="hlogin-back" onClick={() => goTo('signin')}>
+              <>
+                  {recovery && (
+                    <button type="button" className="hlogin-back" onClick={leaveToSignIn}>
                       <ArrowLeft size={16} aria-hidden />
                       Back to sign in
                     </button>
@@ -319,9 +568,14 @@ export default function LoginPage() {
                       {copy.title}
                     </h1>
                     <p className="hlogin-subtitle">{copy.subtitle}</p>
+                    {mode === 'otp' ? (
+                      <p className="hlogin-hint">
+                        Code sent to <strong>{maskEmail(email)}</strong>
+                      </p>
+                    ) : null}
                   </header>
 
-                  {mode === 'signin' && isAuthenticated && user && (
+                  {mode === 'signin' && isAuthenticated && user && !holdLogin && (
                     <div className="hlogin-session" role="status">
                       <p>
                         Signed in as <strong>{formatPersonName(user.full_name)}</strong>
@@ -346,19 +600,102 @@ export default function LoginPage() {
                   )}
 
                   <form className="hlogin-form" onSubmit={handleSubmit} autoComplete="off" noValidate>
-                    <LoginField
-                      id="staff-email"
-                      label="Email address"
-                      icon={Mail}
-                      type="email"
-                      placeholder="you@saffocare.com"
-                      value={email}
-                      onChange={(event) => setEmail(normalizeEmailInput(event.target.value))}
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      error={fieldErrors.email}
-                    />
+                    {(mode === 'signin' || mode === 'forgot') && (
+                      <LoginField
+                        id="staff-email"
+                        label="Email address"
+                        icon={Mail}
+                        type="email"
+                        placeholder={mode === 'forgot' ? 'Enter registered email address' : 'you@saffocare.com'}
+                        value={email}
+                        onChange={(event) => setEmail(normalizeEmailInput(event.target.value))}
+                        autoComplete="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        error={fieldErrors.email}
+                        disabled={forgotBusy}
+                      />
+                    )}
+
+                    {mode === 'otp' && (
+                      <>
+                        <OtpBoxes
+                          id="recovery-otp"
+                          value={otp}
+                          onChange={(next) => {
+                            setOtp(next);
+                            setFormError('');
+                          }}
+                          disabled={forgotBusy}
+                          error=""
+                        />
+                        {resendNote ? <p className="hlogin-hint" role="status">{resendNote}</p> : null}
+                        <div className="hlogin-recovery-actions">
+                          <button
+                            type="button"
+                            className="hlogin-link"
+                            disabled={forgotBusy}
+                            onClick={() => {
+                              clearVerificationToken();
+                              setOtp('');
+                              setResendNote('');
+                              goTo('forgot');
+                            }}
+                          >
+                            Use a different email
+                          </button>
+                          <button
+                            type="button"
+                            className="hlogin-link"
+                            disabled={forgotBusy}
+                            onClick={() => requestCode(normalizeEmailInput(email).trim(), { advance: false })}
+                          >
+                            Send a new code
+                          </button>
+                        </div>
+                      </>
+                    )}
+
+                    {mode === 'password' && (
+                      <>
+                        <LoginField
+                          id="recovery-password"
+                          label="New password"
+                          icon={Lock}
+                          type="password"
+                          placeholder="At least 8 characters"
+                          value={nextPassword}
+                          onChange={(event) => setNextPassword(event.target.value)}
+                          autoComplete="new-password"
+                          error={fieldErrors.nextPassword}
+                          disabled={forgotBusy || !hasVerificationToken}
+                        />
+                        <LoginField
+                          id="recovery-confirm"
+                          label="Confirm password"
+                          icon={Lock}
+                          type="password"
+                          placeholder="Re-enter password"
+                          value={confirmPassword}
+                          onChange={(event) => setConfirmPassword(event.target.value)}
+                          autoComplete="new-password"
+                          error={fieldErrors.confirmPassword}
+                          disabled={forgotBusy || !hasVerificationToken}
+                        />
+                        {!hasVerificationToken ? (
+                          <button
+                            type="button"
+                            className="hlogin-link"
+                            onClick={() => {
+                              clearRecoverySecrets();
+                              goTo('forgot');
+                            }}
+                          >
+                            Request a new code
+                          </button>
+                        ) : null}
+                      </>
+                    )}
 
                     {mode === 'signin' && (
                       <>
@@ -391,8 +728,8 @@ export default function LoginPage() {
                       </p>
                     ) : null}
 
-                    <button type="submit" className="hlogin-submit" disabled={submitting}>
-                      {submitting ? (
+                    <button type="submit" className="hlogin-submit" disabled={submitDisabled}>
+                      {submitting || forgotBusy ? (
                         <>
                           <Loader2 size={16} className="hlogin-spin" aria-hidden />
                           Please wait…
@@ -413,7 +750,6 @@ export default function LoginPage() {
                     </p>
                   )}
                 </>
-              )}
             </div>
           </div>
 

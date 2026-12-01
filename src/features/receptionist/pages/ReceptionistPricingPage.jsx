@@ -11,7 +11,6 @@ export default function ReceptionistPricingPage() {
   return (
     <PricingView
       title="Pricing"
-      subtitle="Hospital OPD charges — current configured pricing"
       tabs={TABS}
       dataSource="receptionist"
     />

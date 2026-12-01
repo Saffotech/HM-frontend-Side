@@ -4,6 +4,7 @@ import { signInPlatformPortal } from "../api/platformAuth";
 import { portalSessionIsAuthenticated } from "../api/platformSession";
 import Button from "../components/Button";
 import Input from "../components/Input";
+import PasswordField from "../components/PasswordField";
 import { usePlatform } from "../context/PlatformContext";
 import "../layout/AppShell.css";
 import "./PortalLogin.css";
@@ -40,7 +41,7 @@ export default function PortalLogin({ portal, title, lead, home, other }) {
         <h1>{title}</h1>
         <p>{lead}</p>
         <Input label="Email" type="email" value={email} autoComplete="username" onChange={(event) => setEmail(event.target.value)} />
-        <Input label="Password" type="password" value={password} autoComplete="current-password" error={error} onChange={(event) => { setPassword(event.target.value); setError(""); }} />
+        <PasswordField label="Password" value={password} autoComplete="current-password" error={error} onChange={(event) => { setPassword(event.target.value); setError(""); }} />
         <Button type="submit" disabled={submitting}>{submitting ? "Signing in…" : "Sign in"}</Button>
         <p className="portal-demo">Sign in with your platform account. A password stored in this browser is not a backend session.</p>
         {other && <Link to={other.to}>{other.label}</Link>}
