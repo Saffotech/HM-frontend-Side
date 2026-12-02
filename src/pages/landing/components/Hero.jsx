@@ -12,7 +12,7 @@ import heroDashboard from '@/assets/hero-dashboard.png';
 import './Hero.css';
 
 const TRUST_ITEMS = [
-  { icon: Users, label: '9 Staff Roles' },
+  { icon: Users, label: '10 Staff Roles' },
   { icon: ClipboardList, label: 'OPD to Pharmacy' },
   { icon: ShieldCheck, label: 'Role-Based Access' },
 ];
@@ -67,22 +67,22 @@ export default function Hero() {
 
         <div className="landing-hero__visual">
           <div className="landing-hero__glow" aria-hidden />
-          <div className="landing-hero__mockup landing-card">
+          <div className="landing-hero__mockup">
             <img
               src={heroDashboard}
               alt="Hospital management dashboard preview"
-              width={1280}
-              height={960}
+              width={1312}
+              height={1199}
               className="landing-hero__image"
             />
             <div className="landing-hero__float landing-glass-card landing-animate-float">
               <div className="landing-hero__float-row">
                 <span className="landing-hero__float-icon landing-hero__float-icon--success">
-                  <Stethoscope size={20} aria-hidden />
+                  <Stethoscope size={16} aria-hidden />
                 </span>
                 <div>
                   <p className="landing-hero__float-label">Staff Roles</p>
-                  <p className="landing-hero__float-value">9 Modules</p>
+                  <p className="landing-hero__float-value">10 Modules</p>
                 </div>
               </div>
             </div>

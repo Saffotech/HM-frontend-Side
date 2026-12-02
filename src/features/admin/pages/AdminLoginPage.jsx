@@ -122,7 +122,7 @@ export default function AdminLoginPage() {
                     autoComplete="username"
                     value={email}
                     onChange={(e) => setEmail(normalizeEmailInput(e.target.value))}
-                    placeholder="you@saffocare.com"
+                    placeholder="Enter email address"
                     autoCapitalize="none"
                     spellCheck={false}
                     required

@@ -124,7 +124,7 @@ export default function ReceptionistLoginPage() {
                   <input
                     id="receptionist-email"
                     type="email"
-                    placeholder="you@saffocare.com"
+                    placeholder="Enter email address"
                     value={email}
                     onChange={(e) => setEmail(normalizeEmailInput(e.target.value))}
                     autoComplete="email"

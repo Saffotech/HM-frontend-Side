@@ -65,11 +65,11 @@ export default function Contact() {
   return (
     <section id="contact" className="landing-contact">
       <div className="landing-container landing-contact__grid">
-        <div>
+        <div className="landing-contact__intro">
           <h2 className="landing-section-title">Contact Us</h2>
-          <p className="landing-section-sub">
-            Interested in deploying SaffoCare HMS for your hospital? Ask about modules,
-            roles (OPD, Doctor, Nurse, Lab, Pharmacy, and more), or a walkthrough with our team.
+          <p className="landing-contact__lead">
+            Reach us for setup, pricing, or a product walkthrough.
+            <span>Use the form, or contact us directly during support hours.</span>
           </p>
           <ul className="landing-contact__info">
             {CONTACT_INFO.map((c) => (
@@ -90,22 +90,22 @@ export default function Contact() {
 
         <form className="landing-contact__form landing-card" onSubmit={handleSubmit}>
           <div className="landing-contact__fields">
-            <div className="landing-contact__field landing-contact__field--full">
+            <div className="landing-contact__field">
               <label htmlFor="contact-name">Full Name</label>
               <input
                 id="contact-name"
                 required
-                placeholder="Your name"
+                placeholder="Enter full name"
                 value={form.name}
                 onChange={update('name')}
               />
             </div>
-            <div className="landing-contact__field landing-contact__field--full">
+            <div className="landing-contact__field">
               <label htmlFor="contact-hospital">Hospital / Clinic Name</label>
               <input
                 id="contact-hospital"
                 required
-                placeholder="Your hospital or clinic"
+                placeholder="Enter hospital name"
                 value={form.hospital}
                 onChange={update('hospital')}
               />
@@ -115,12 +115,12 @@ export default function Contact() {
               <select
                 id="contact-role"
                 required
-                className="landing-contact__select"
+                className={`landing-contact__select${form.role ? '' : ' is-placeholder'}`}
                 value={form.role}
                 onChange={update('role')}
               >
                 <option value="" disabled>
-                  Select your role
+                  Select role
                 </option>
                 {ROLE_OPTIONS.map((role) => (
                   <option key={role} value={role}>
@@ -135,7 +135,7 @@ export default function Contact() {
                 id="contact-email"
                 type="email"
                 required
-                placeholder="you@hospital.com"
+                placeholder="Enter work email"
                 value={form.email}
                 onChange={update('email')}
               />
@@ -145,7 +145,7 @@ export default function Contact() {
               <input
                 id="contact-phone"
                 required
-                placeholder="+91 98765 43210"
+                placeholder="Enter phone number"
                 value={form.phone}
                 onChange={update('phone')}
               />
@@ -155,8 +155,8 @@ export default function Contact() {
               <textarea
                 id="contact-message"
                 required
-                placeholder="Tell us about your hospital size, modules you need (OPD, Nurse, Lab, Pharmacy…), or schedule a product walkthrough."
-                rows={5}
+                placeholder="Enter your message"
+                rows={3}
                 value={form.message}
                 onChange={update('message')}
               />

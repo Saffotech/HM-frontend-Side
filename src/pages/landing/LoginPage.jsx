@@ -63,7 +63,7 @@ const SLIDES = [
 const COPY = {
   signin: {
     title: 'Welcome back',
-    subtitle: 'Sign in with your work email to open your SaffoCare portal.',
+    subtitle: '',
     cta: 'Sign in',
   },
   forgot: {
@@ -567,7 +567,7 @@ export default function LoginPage() {
                     <h1 className="hlogin-title" id="staff-sign-in-title">
                       {copy.title}
                     </h1>
-                    <p className="hlogin-subtitle">{copy.subtitle}</p>
+                    {copy.subtitle ? <p className="hlogin-subtitle">{copy.subtitle}</p> : null}
                     {mode === 'otp' ? (
                       <p className="hlogin-hint">
                         Code sent to <strong>{maskEmail(email)}</strong>
@@ -606,7 +606,7 @@ export default function LoginPage() {
                         label="Email address"
                         icon={Mail}
                         type="email"
-                        placeholder={mode === 'forgot' ? 'Enter registered email address' : 'you@saffocare.com'}
+                        placeholder={mode === 'forgot' ? 'Enter registered email address' : 'Enter email address'}
                         value={email}
                         onChange={(event) => setEmail(normalizeEmailInput(event.target.value))}
                         autoComplete="off"

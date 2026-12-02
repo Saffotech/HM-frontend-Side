@@ -135,7 +135,7 @@ export default function PharmacyLoginPage() {
                   <input
                     id="pharmacy-email"
                     type="email"
-                    placeholder="you@saffocare.com"
+                    placeholder="Enter email address"
                     value={email}
                     onChange={(e) => setEmail(normalizeEmailInput(e.target.value))}
                     autoComplete="email"
