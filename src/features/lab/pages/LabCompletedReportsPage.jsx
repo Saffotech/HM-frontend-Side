@@ -11,6 +11,7 @@ import LabEncounterBadge from '@/features/lab/components/LabEncounterBadge';
 import { visitLocationLabel, normalizeEncounterType, reportMatchesArchiveSearch } from '@/features/lab/utils/visitLocation';
 import { formatOrderPrice } from '@/shared/api/mappers/labCatalogMapper';
 import '../styles/lab.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 
@@ -36,7 +37,7 @@ export default function LabCompletedReportsPage() {
   const total = reportsQuery.data?.total ?? reports.length;
 
   const doctors = useMemo(
-    () => [...new Set(reports.map((r) => r.doctorName).filter((d) => d && d !== '—'))].sort(),
+    () => [...new Set(reports.map((r) => formatPersonName(r.doctorName)).filter((d) => d && d !== '—'))].sort(),
     [reports]
   );
 
@@ -50,7 +51,7 @@ export default function LabCompletedReportsPage() {
   const filtered = useMemo(() => {
     return reports.filter((r) => {
       if (!reportMatchesArchiveSearch(r, debouncedSearch)) return false;
-      if (filterDoctor !== 'all' && r.doctorName !== filterDoctor) return false;
+      if (filterDoctor !== 'all' && formatPersonName(r.doctorName) !== filterDoctor) return false;
       if (filterSource !== 'all' && normalizeEncounterType(r.encounterType) !== filterSource) {
         return false;
       }
@@ -102,7 +103,7 @@ export default function LabCompletedReportsPage() {
             <input
               id="reports-search"
               type="search"
-              placeholder="Patient, report ID, test, ward, bed, source..."
+              placeholder="Patient, Report ID, Test, Ward, Bed, Source..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -198,7 +199,7 @@ export default function LabCompletedReportsPage() {
                           {report.reportId}
                         </td>
                         <td className="lab-archive-col lab-archive-col--patient lab-archive-patient" data-label="Patient Name">
-                          <span className="lab-archive-patient__name">{report.patientName}</span>
+                          <span className="lab-archive-patient__name">{formatPersonName(report.patientName)}</span>
                           <span className="lab-archive-meta lab-archive-patient__id">{report.patientId}</span>
                         </td>
                         <td className="lab-archive-col lab-archive-col--source" data-label="Source">
@@ -218,7 +219,7 @@ export default function LabCompletedReportsPage() {
                         <td className="lab-archive-col lab-archive-col--price" data-label="Price">
                           {formatOrderPrice(report.price)}
                         </td>
-                        <td className="lab-archive-col lab-archive-col--doctor" data-label="Doctor">{report.doctorName}</td>
+                        <td className="lab-archive-col lab-archive-col--doctor" data-label="Doctor">{formatPersonName(report.doctorName)}</td>
                         <td className="lab-archive-col lab-archive-col--date" data-label="Uploaded Date">{report.uploadedDate}</td>
                         <td className="lab-archive-col lab-archive-col--status" data-label="Status">
                           <span className="lab-badge completed">Completed</span>

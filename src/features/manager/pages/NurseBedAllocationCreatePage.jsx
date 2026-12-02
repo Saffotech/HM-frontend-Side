@@ -23,6 +23,7 @@ import {
   todayIsoDate,
 } from '@/shared/api/mappers/adminBedAllocationMapper';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import '@/features/manager/styles/nurseBedAllocation.css';
 
 export default function NurseBedAllocationCreatePage() {
@@ -232,17 +233,12 @@ export default function NurseBedAllocationCreatePage() {
                   ...confirmedNurses.map((n) => ({
                     value: String(n.id),
                     label:
-                      `${n.first_name || ''} ${n.last_name || ''}`.trim() ||
+                      formatPersonName(`${n.first_name || ''} ${n.last_name || ''}`) ||
                       n.email ||
                       `Nurse #${n.id}`,
                   })),
                 ]}
               />
-              {!rosterLoading && !confirmedNurses.length ? (
-                <p className="nba-muted">
-                  No nurse is rostered for these dates. Add the shift on the roster first.
-                </p>
-              ) : null}
               {nurseId && rosterShifts.length === 1 ? (
                 <span
                   className="nba-shift-pill"

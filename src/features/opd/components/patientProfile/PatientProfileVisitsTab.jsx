@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { Button, StatusBadge, MoneyAmount, TablePagination } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
 import { BILLS_PAGE_SIZE } from '@/shared/hooks/queries/useBillingQuery';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function PatientProfileVisitsTab({
   opdVisits,
@@ -30,7 +31,7 @@ export default function PatientProfileVisitsTab({
             <li key={v.visitId ?? v.billNumber} className="pp-visit-card">
               <div className="pp-visit-card__main">
                 <strong>{v.department ?? 'OPD Visit'}</strong>
-                <span className="pp-visit-card__doctor">{v.doctorName ?? '—'}</span>
+                <span className="pp-visit-card__doctor">{formatPersonName(v.doctorName) ?? '—'}</span>
               </div>
               <div className="pp-visit-card__meta">
                 <span>
@@ -67,7 +68,7 @@ export default function PatientProfileVisitsTab({
               <li key={a.id} className="pp-visit-card pp-visit-card--appt">
                 <div className="pp-visit-card__main">
                   <strong>{a.deptName ?? 'Appointment'}</strong>
-                  <span className="pp-visit-card__doctor">{a.doctorName}</span>
+                  <span className="pp-visit-card__doctor">{formatPersonName(a.doctorName)}</span>
                 </div>
                 <div className="pp-visit-card__meta">
                   <span>

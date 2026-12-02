@@ -1,4 +1,5 @@
 import { formatBillDate, getBillStatus } from '@/shared/utils/billHelpers';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function getTodayDateString() {
   return formatBillDate();
@@ -68,7 +69,7 @@ export function resolveServiceFromAppointment(appointment, patient, refs = {}) {
     doctorId,
     deptId,
     doctorName:
-      appointment?.doctorName || (doctor ? `Dr. ${doctor.name}` : undefined),
+      formatPersonName(appointment?.doctorName) || (doctor ? `Dr. ${formatPersonName(doctor.name)}` : undefined),
     deptName: appointment?.deptName || dept?.name,
     doctor,
   };

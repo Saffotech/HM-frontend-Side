@@ -37,6 +37,7 @@ import { Button, ConfirmDialog, Input, Label, QueryFeedback, SearchableSelect } 
 import { toast } from '@/shared/utils/toast';
 import { getCurrencySymbol } from '@/shared/utils/formatCurrency';
 import '@/features/manager/styles/managerOpdSettings.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const SECTION_TABS = [
   { id: 'delete', label: 'Delete controls', icon: ShieldAlert },
@@ -832,7 +833,7 @@ export default function ManagerOpdSettingsPanel({ manageAdminEditLocks = false }
                             })
                             .map((doc) => {
                               const dept = slotDepartments.find((d) => d.id === doc.department_id);
-                              const name = [doc.first_name, doc.last_name].filter(Boolean).join(' ');
+                              const name = formatPersonName([doc.first_name, doc.last_name].filter(Boolean).join(' '));
                               return {
                                 value: String(doc.id),
                                 label: `Dr. ${name}`,
@@ -900,7 +901,7 @@ export default function ManagerOpdSettingsPanel({ manageAdminEditLocks = false }
                           <details key={slot.doctor_id} className="aos-dslot">
                             <summary className="aos-dslot__summary">
                               <div className="aos-dslot__info">
-                                <strong className="aos-dslot__name">{slot.doctor_name}</strong>
+                                <strong className="aos-dslot__name">{formatPersonName(slot.doctor_name)}</strong>
                                 {slot.department_name ? (
                                   <span className="aos-dslot__dept">{slot.department_name}</span>
                                 ) : null}
@@ -924,7 +925,7 @@ export default function ManagerOpdSettingsPanel({ manageAdminEditLocks = false }
                                       ),
                                     );
                                   }}
-                                  aria-label={`Remove ${slot.doctor_name}`}
+                                  aria-label={`Remove ${formatPersonName(slot.doctor_name)}`}
                                 >
                                   <Trash2 size={14} />
                                 </Button>

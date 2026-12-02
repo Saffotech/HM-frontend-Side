@@ -209,6 +209,8 @@ export function mapQueueItem(row) {
     id: appointmentId,
     appointment_id: appointmentId,
     phone: row.patient_phone ?? row.phone ?? '',
+    patient_name: formatPersonName(row.patient_name ?? ''),
+    doctor_name: formatPersonName(row.doctor_name ?? ''),
     bed_number: row.bed_number ?? '',
     ward_name: row.ward_name ?? '',
     status: mapQueueStatusToUi(row.status),
@@ -249,10 +251,11 @@ export function mapBedPatientItem(row) {
   return attachPatientUid({
     ...row,
     phone: row.patient_phone ?? row.phone ?? '',
+    patient_name: formatPersonName(row.patient_name ?? ''),
     bed_number: row.bed_number ?? '',
     ward_name: row.ward_name ?? '',
     doctor_id: row.doctor_id ?? null,
-    doctor_name: row.doctor_name ?? '',
+    doctor_name: formatPersonName(row.doctor_name ?? ''),
     department: row.department_name ?? row.department ?? '',
     pending_medications: row.pending_medication_count ?? 0,
     has_vitals: Boolean(row.last_vitals),
@@ -480,7 +483,7 @@ export function dedupeMedicationPatientsByPatientId(rows = []) {
       medicine_count: (Number(existing.medicine_count) || 0) + count,
       bed_number: existing.bed_number || row.bed_number,
       ward_name: existing.ward_name || row.ward_name,
-      doctor_name: existing.doctor_name || row.doctor_name,
+      doctor_name: formatPersonName(existing.doctor_name || row.doctor_name),
       patient_name: formatPersonName(existing.patient_name || row.patient_name),
       patient_uid: existing.patient_uid || row.patient_uid,
       patientUid: existing.patientUid || row.patientUid,
@@ -519,9 +522,10 @@ export function mapAdministrationFromHistory(row) {
     remarks: row.remarks ?? null,
     scheduled_time: row.scheduled_time ?? null,
     administered_at: row.administered_at ?? null,
-    administered_by_name:
+    administered_by_name: formatPersonName(
       row.administered_by_name ??
-      (row.administered_by != null ? String(row.administered_by) : null),
+      (row.administered_by != null ? String(row.administered_by) : ''),
+    ) || null,
   };
 }
 
@@ -576,11 +580,11 @@ export function resolveMedicationSource(item) {
 
 /** Prescribing doctor for this medicine — not the ward attending on the page header. */
 export function prescribedByName(item) {
-  return (
+  return formatPersonName(
     item?.doctor_name
     || item?.prescribed_by_name
     || item?.prescribed_by
-    || ''
+    || '',
   );
 }
 
@@ -761,7 +765,7 @@ export function mapPatientMedicationsResponse(raw, historyRows = []) {
   return attachPatientUid({
     ...payload,
     ward_name: payload.ward_name ?? payload.ward ?? '',
-    doctor_name: patientMeta.doctor_name,
+    doctor_name: formatPersonName(patientMeta.doctor_name),
     department_name: patientMeta.department_name,
     patient_uid: payload.patient_uid ?? payload.patient_uhid ?? uidFromHistory ?? '',
     prescriptions,
@@ -783,10 +787,11 @@ export function mapMedicationHistoryRow(row) {
     timing: row.timing ?? null,
     duration: row.duration ?? null,
     patient_name: formatPersonName(row.patient_name ?? ''),
-    administered_by_name:
+    administered_by_name: formatPersonName(
       row.administered_by_name ??
       row.nurse_name ??
-      null,
+      '',
+    ) || null,
   });
 }
 
@@ -795,7 +800,7 @@ export function mapHandoverListItem(row) {
   return {
     ...row,
     id: row.id ?? row.handover_id,
-    outgoing_nurse_name: row.outgoing_nurse_name ?? row.outgoing_nurse ?? '',
+    outgoing_nurse_name: formatPersonName(row.outgoing_nurse_name ?? row.outgoing_nurse ?? ''),
     patient_count: row.patient_count ?? 0,
   };
 }
@@ -812,7 +817,7 @@ export function mapHandoverDetail(raw) {
   return {
     ...raw,
     id: raw.id ?? raw.handover_id,
-    outgoing_nurse_name: raw.outgoing_nurse_name ?? raw.outgoing_nurse ?? '',
+    outgoing_nurse_name: formatPersonName(raw.outgoing_nurse_name ?? raw.outgoing_nurse ?? ''),
     patients,
     patient_count: raw.patient_count ?? patients.length,
   };
@@ -958,9 +963,9 @@ export function mapDoctorVisitItem(row) {
     ...row,
     id: row.id ?? row.visit_id,
     patient_name: formatPersonName(row.patient_name ?? ''),
-    doctor_name: row.doctor_name ?? '',
-    recorded_by_name: row.recorded_by_name ?? '',
-    updated_by_name: row.updated_by_name ?? '',
+    doctor_name: formatPersonName(row.doctor_name ?? ''),
+    recorded_by_name: formatPersonName(row.recorded_by_name ?? ''),
+    updated_by_name: formatPersonName(row.updated_by_name ?? ''),
     notes: row.notes ?? null,
     is_voided: Boolean(row.is_voided),
   });
@@ -988,7 +993,7 @@ export function mapDoctorOption(row) {
     ?? null;
   return {
     id: Number(row.id),
-    name: row.name ?? '',
+    name: formatPersonName(row.name ?? ''),
     specialization: row.specialization ?? departmentName,
     department: departmentName,
     department_name: departmentName,
@@ -1057,7 +1062,7 @@ export function mapLabReportItem(row) {
     patient_name: formatPersonName(row.patient_name ?? ''),
     ward_name: row.ward_name ?? null,
     bed_number: row.bed_number ?? null,
-    doctor_name: row.doctor_name ?? null,
+    doctor_name: formatPersonName(row.doctor_name) || null,
     department_name: row.department_name ?? row.department ?? null,
     department: row.department_name ?? row.department ?? null,
     test_name: row.test_name ?? '',
@@ -1086,7 +1091,7 @@ export function mapLabReportDetail(row) {
     patient_uid: order.patient_uid ?? row.patient_uid,
     ward_name: order.ward_name ?? row.ward_name ?? null,
     bed_number: order.bed_number ?? row.bed_number ?? null,
-    doctor_name: order.doctor_name ?? row.doctor_name ?? null,
+    doctor_name: formatPersonName(order.doctor_name ?? row.doctor_name) || null,
     doctor_id: order.doctor_id ?? row.doctor_id ?? null,
     department_id: order.department_id ?? row.department_id ?? null,
     department_name: order.department_name ?? row.department_name ?? order.department ?? row.department ?? null,
@@ -1099,7 +1104,7 @@ export function mapLabReportDetail(row) {
     report_file: row.report_file ?? null,
     has_file: Boolean(row.report_file),
     uploaded_at: row.created_at ?? row.uploaded_at ?? null,
-    uploaded_by_name: row.uploaded_by_name ?? null,
+    uploaded_by_name: formatPersonName(row.uploaded_by_name) || null,
     sample_collected_at: row.sample_collected_at ?? null,
     test_performed_at: row.test_performed_at ?? null,
     remarks: row.remarks ?? null,

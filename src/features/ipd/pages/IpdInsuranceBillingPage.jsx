@@ -28,6 +28,7 @@ import { buildInsuranceIpdBillPrintModel } from '@/features/ipd/utils/buildInsur
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { initDailyCharges } from '@/features/ipd/utils/insuranceDailyCharges';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function Fact({ label, value }) {
   return (
@@ -100,7 +101,7 @@ const IpdInsuranceLinkedCard = memo(function IpdInsuranceLinkedCard({ claim }) {
         <dl className="ipd-claim-ins-grid">
           <Fact label="Insurance Company" value={claim.insurer} />
           <Fact label="Policy Number" value={claim.policyNo} />
-          <Fact label="Policy Holder" value={claim.policyHolder} />
+          <Fact label="Policy Holder" value={formatPersonName(claim.policyHolder)} />
           <Fact label="Relationship" value={claim.relationship} />
           <Fact label="Claimed Amount" value={money(claim.claimed)} />
           <Fact label="Estimate Amount" value={money(claim.estimateAmount)} />
@@ -332,7 +333,7 @@ export default function IpdInsuranceBillingPage() {
           <div>
             <h1 className="ipd-page__title">IPD Billing — {claim.ipdId}</h1>
             <p className="ipd-page__subtitle">
-              {claim.patientName} · Patient ID {claim.uhid} · {claim.doctor} ·{' '}
+              {formatPersonName(claim.patientName)} · Patient ID {claim.uhid} · {formatPersonName(claim.doctor)} ·{' '}
               {claim.wardRoom}
             </p>
             {!admissionIsActive ? (

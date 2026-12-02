@@ -165,16 +165,23 @@
   outline-offset: 2px;
 }
 
-.doc-stat--selected{
-  border-color: var(--color-primary);
-  background: rgba(29, 111, 164, 0.04);
-  box-shadow: 0 0 0 2px rgba(29, 111, 164, 0.12);
+.doc-stat--selected {
+  border-color: #1d6fa4;
+  background: #eaf4fa;
+  box-shadow:
+    0 0 0 1px rgba(29, 111, 164, 0.18),
+    0 4px 12px rgba(29, 111, 164, 0.1);
 }
 
-.doc-stat--selected .doc-stat__value{
-  color: var(--color-primary);
+.doc-stat--selected .doc-stat__value {
+  color: #15577f;
 }
 
+.doc-stat--clickable.doc-stat--selected:hover {
+  border-color: #15577f;
+  background: #dceefa;
+  box-shadow: 0 5px 14px rgba(29, 111, 164, 0.16);
+}
 .doc-stat__value--dashboard{
   min-height: 1.5rem;
   display: flex;

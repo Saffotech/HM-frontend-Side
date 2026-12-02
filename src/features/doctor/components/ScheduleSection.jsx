@@ -21,6 +21,7 @@ import PatientHistoryProfile from './PatientHistoryProfile';
 import DoctorIpdPatientsTable from './DoctorIpdPatientsTable';
 import StatusPill from './StatusPill';
 import '../styles/doctor-ui.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function dedupeAppointments(items) {
   const seen = new Set();
@@ -268,7 +269,7 @@ function ApptTable({ items, loading, onOpenPatient, onView }) {
               className="doc-schedule-row"
               tabIndex={0}
               role="button"
-              aria-label={`Open profile for ${a.patientName}`}
+              aria-label={`Open profile for ${formatPersonName(a.patientName)}`}
               onClick={() => onOpenPatient?.(appointmentToPatientSummary(a))}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -281,7 +282,7 @@ function ApptTable({ items, loading, onOpenPatient, onView }) {
                 <span>{a.date} {a.time}</span>
               </td>
               <td data-label="Patient">
-                <strong>{a.patientName}</strong>
+                <strong>{formatPersonName(a.patientName)}</strong>
               </td>
               <td data-label="Status">
                 <StatusPill status={getDoctorDisplayStatus(a)} />

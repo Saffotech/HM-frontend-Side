@@ -10,6 +10,7 @@ import { ACTIONS, canAccessAction } from '@/hooks/permissions';
 import { toast } from '@/shared/utils/toast';
 import StatusPill from './StatusPill';
 import '../styles/doctor-ui.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function AppointmentDetailView({ detail, doctorLabel }) {
   return (
@@ -21,11 +22,11 @@ function AppointmentDetailView({ detail, doctorLabel }) {
         </div>
         <div>
           <dt>Patient</dt>
-          <dd>{detail.patientName || '—'}</dd>
+          <dd>{formatPersonName(detail.patientName) || '—'}</dd>
         </div>
         <div>
           <dt>Doctor</dt>
-          <dd>{detail.doctorName || doctorLabel || '—'}</dd>
+          <dd>{formatPersonName(detail.doctorName) || doctorLabel || '—'}</dd>
         </div>
         <div>
           <dt>Status</dt>
@@ -47,7 +48,7 @@ function AppointmentDetailView({ detail, doctorLabel }) {
 export default function AppointmentDetailModal({ appointmentDbId, open, onClose }) {
   const { user } = useAuth();
   const canUpdateStatus = canAccessAction(user, ACTIONS.CONSULT);
-  const doctorLabel = user?.full_name || user?.name || null;
+  const doctorLabel = formatPersonName(user?.full_name || user?.name) || null;
 
   const {
     data: detail,
@@ -82,8 +83,8 @@ export default function AppointmentDetailModal({ appointmentDbId, open, onClose 
     }
   };
 
-  const title = detail?.patientName
-    ? `Appointment · ${detail.patientName}`
+  const title = formatPersonName(detail?.patientName)
+    ? `Appointment · ${formatPersonName(detail.patientName)}`
     : `Appointment #${appointmentDbId ?? ''}`;
 
   return (

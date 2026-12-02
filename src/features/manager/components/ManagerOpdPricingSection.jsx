@@ -20,7 +20,7 @@ import {
   currencyPerDayLabel,
   getCurrencySymbol,
 } from '@/shared/utils/formatCurrency';
-
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import {
   coerceBedType,
   doubleWardStorageKey,
@@ -370,7 +370,7 @@ export default function ManagerOpdPricingSection({
         .sort(
           (a, b) =>
             a.department_name.localeCompare(b.department_name) ||
-            a.doctor_name.localeCompare(b.doctor_name),
+            formatPersonName(a.doctor_name).localeCompare(formatPersonName(b.doctor_name)),
         ),
     [departments, doctors, form.pricing.doctor_consultation_fees, hospitalDefaultAmount],
   );
@@ -1134,7 +1134,7 @@ export default function ManagerOpdPricingSection({
               ) : (
                 doctorsInDept.map((doc) => (
                   <option key={doc.id} value={String(doc.id)}>
-                    {doctorDisplayName(doc)}
+                    {formatPersonName(doctorDisplayName(doc))}
                   </option>
                 ))
               )}
@@ -1199,7 +1199,7 @@ export default function ManagerOpdPricingSection({
               <option value="">All doctors</option>
               {doctorFeeRowsForFilter.map((row) => (
                 <option key={row.doctor_id} value={String(row.doctor_id)}>
-                  {row.doctor_name}
+                  {formatPersonName(row.doctor_name)}
                 </option>
               ))}
             </select>
@@ -1235,7 +1235,7 @@ export default function ManagerOpdPricingSection({
                     className={row.usesDefault ? undefined : 'aos-table__row--custom'}
                   >
                     <td data-label="Doctor">
-                      <span className="aos-table__primary">{row.doctor_name}</span>
+                      <span className="aos-table__primary">{formatPersonName(row.doctor_name)}</span>
                     </td>
                     <td data-label="Department">
                       <span>{row.department_name}</span>
@@ -1259,7 +1259,7 @@ export default function ManagerOpdPricingSection({
                         size="sm"
                         onClick={() => handleEditDoctorFee(row)}
                         disabled={!row.is_editable}
-                        aria-label={`Edit consultation fee for ${row.doctor_name}`}
+                        aria-label={`Edit consultation fee for ${formatPersonName(row.doctor_name)}`}
                         title={
                           row.is_editable
                             ? 'Edit this doctor’s consultation fee'

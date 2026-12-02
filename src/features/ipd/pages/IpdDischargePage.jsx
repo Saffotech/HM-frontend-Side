@@ -17,6 +17,7 @@ import { useIpdPermissionSet } from '@/features/ipd/hooks/useIpdPermission';
 import { useIpdPatientsQuery } from '@/features/ipd/hooks/useIpdQuery';
 import { IPD_ADMISSION_STATUS } from '@/features/ipd/utils/constants';
 import { formatIpdDateTime } from '@/features/ipd/utils/ipdFormat';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function IpdDischargePage() {
   const { admissionId } = useParams();
@@ -64,7 +65,7 @@ export default function IpdDischargePage() {
         subtitle={
           showingDischarged
             ? 'Previously discharged IPD stays'
-            : 'Select an admitted patient to review charges and close the stay'
+            : ''
         }
       />
 
@@ -93,7 +94,7 @@ export default function IpdDischargePage() {
                 className="ipd-input"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Patient, admission, Patient ID…"
+                placeholder="Patient, Admission, Patient ID…"
               />
             </div>
             <div className="ipd-toolbar__field ipd-toolbar__field--sm">
@@ -107,10 +108,10 @@ export default function IpdDischargePage() {
                 onChange={(e) => setListStatus(e.target.value)}
               >
                 <option value={IPD_ADMISSION_STATUS.ADMITTED}>
-                  Ready to discharge
+                  Ready To Discharge
                 </option>
                 <option value={IPD_ADMISSION_STATUS.DISCHARGED}>
-                  Discharged patients
+                  Discharged Patients
                 </option>
               </select>
             </div>
@@ -175,7 +176,7 @@ export default function IpdDischargePage() {
                           </Link>
                         </td>
                         <td data-label="Patient">
-                          <strong>{row.patient_name || '—'}</strong>
+                          <strong>{formatPersonName(row.patient_name) || '—'}</strong>
                           {row.patient_uid ? (
                             <div className="ipd-page__subtitle">
                               {row.patient_uid}
@@ -185,7 +186,7 @@ export default function IpdDischargePage() {
                         <td data-label="Ward / Bed">
                           {row.ward_name || '—'} / {row.bed_number || '—'}
                         </td>
-                        <td data-label="Doctor">{row.doctor_name || '—'}</td>
+                        <td data-label="Doctor">{formatPersonName(row.doctor_name) || '—'}</td>
                         <td data-label="Status">
                           <IpdStatusBadge status={row.status} />
                         </td>

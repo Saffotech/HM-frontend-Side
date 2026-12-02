@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 import { AlertCircle, Camera, CheckCircle2, Loader2, LogOut, Mail, Phone, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { platformAuth } from "../../api/platformSession";
 import { platformCallMessage, shouldEndPlatformSession } from "../../api/platformErrors";
@@ -252,7 +253,7 @@ export default function PortalProfile({
             onClick={() => setPhotoActionsOpen((open) => !open)}
           >
             <span className="pp-avatar pp-avatar-xl" aria-hidden="true">
-              <AvatarImage photo={shownPhoto} name={identity.name} />
+              <AvatarImage photo={shownPhoto} name={formatPersonName(identity.name)} />
             </span>
             <span className="pp-avatar-btn" aria-hidden="true">
               {photoBusy ? <Loader2 size={14} className="pp-spin" /> : <Camera size={14} />}
@@ -290,7 +291,7 @@ export default function PortalProfile({
         </div>
         <div className="pp-hero-text">
           <div className="pp-hero-name">
-            <h2>{identity.name || "Your profile"}</h2>
+            <h2>{formatPersonName(identity.name) || "Your profile"}</h2>
             {identity.role ? <span className="pp-role-badge">{identity.role}</span> : null}
           </div>
           <ul className="pp-hero-contact">
@@ -349,7 +350,7 @@ export default function PortalProfile({
           <section className="pp-card" aria-labelledby="pp-personal">
             <CardHead icon={UserRound} id="pp-personal" title="Personal information">Contact details from your profile</CardHead>
             <dl className="pp-facts">
-              <Fact label="Full name" value={account?.name || identity.name} />
+              <Fact label="Full name" value={formatPersonName(account?.name || identity.name)} />
               <Fact label="Email address" value={account?.email || identity.email} />
               <Fact label="Phone number" value={account ? displayPhone(account) : ""} />
               <Fact label="Job title" value={account?.jobTitle} />

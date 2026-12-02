@@ -1,4 +1,4 @@
-import { formatPersonName } from "@/shared/utils/formatPersonName";
+import { formatPersonName } from "../../../../shared/utils/formatPersonName.js";
 import { interpretPlatformError, shouldEndPlatformSession } from "./platformErrors.js";
 
 /** Roles the platform staff endpoint accepts. Hospital and platform admin are excluded. */

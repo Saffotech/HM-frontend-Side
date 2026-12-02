@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Modal, Select, Textarea } from '@/shared/components/common';
+import { Button, DateInput, Modal, Select, Textarea } from '@/shared/components/common';
 import { toast } from '@/shared/utils/toast';
 import NursePatientPicker from '@/features/nurse/components/NursePatientPicker';
 import { useNurseActiveDoctorsQuery, useNurseDepartmentsQuery, useCreateDoctorVisitMutation } from '@/shared/hooks/queries/useNurseQuery';
 import { filterClinicalDepartments } from '@/shared/utils/labDepartments';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function toLocalDatetimeValue(date) {
   if (!date) return '';
@@ -57,7 +58,7 @@ export default function NurseLogVisitModal({ open, onClose, initialPatient = nul
   const doctorOptions = useMemo(() => {
     const all = (doctorsData?.doctors ?? []).map((doc) => ({
       value: String(doc.id),
-      label: doc.specialization ? `${doc.name} · ${doc.specialization}` : doc.name,
+      label: doc.specialization ? `${formatPersonName(doc.name)} · ${doc.specialization}` : formatPersonName(doc.name),
       department: String(doc.specialization || '').trim(),
     }));
     if (!department) return all;
@@ -134,7 +135,7 @@ export default function NurseLogVisitModal({ open, onClose, initialPatient = nul
           <div className="nurse-field">
             <label>Patient</label>
             <div className="nurse-input nurse-edit-visit__patient">
-              {initialPatient.patient_name || '—'}
+              {formatPersonName(initialPatient.patient_name) || '—'}
             </div>
           </div>
         ) : (
@@ -164,19 +165,17 @@ export default function NurseLogVisitModal({ open, onClose, initialPatient = nul
           disabled={createVisit.isPending}
         />
 
-        <div className="nurse-field">
-          <label htmlFor="nurse-log-visit-datetime">Visited at *</label>
-          <input
-            id="nurse-log-visit-datetime"
-            type="datetime-local"
-            className="nurse-input"
-            value={visitedAt}
-            onChange={(e) => setVisitedAt(e.target.value)}
-            min={minVisitedAt || undefined}
-            max={maxVisitedAt}
-            disabled={createVisit.isPending}
-          />
-        </div>
+        <DateInput
+          id="nurse-log-visit-datetime"
+          label="Visited at *"
+          withTime
+          required
+          value={visitedAt}
+          onChange={(e) => setVisitedAt(e.target.value)}
+          min={minVisitedAt || undefined}
+          max={maxVisitedAt}
+          disabled={createVisit.isPending}
+        />
 
         <Textarea
           label="Notes"

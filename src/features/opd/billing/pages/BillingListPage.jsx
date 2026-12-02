@@ -22,6 +22,7 @@ import { formatBillDate } from '@/shared/utils/billHelpers';
 import { getLocalDayRangeIso } from '@/shared/utils/opdDates';
 import { ROUTES } from '@/shared/constants';
 import './BillingListPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const STATUS_TO_API = { Unpaid: 'pending', Partial: 'partial', Paid: 'paid' };
 const STATUS_FILTERS = ['All', 'Paid', 'Unpaid', 'Partial'];
@@ -29,12 +30,12 @@ const STATUS_FILTERS = ['All', 'Paid', 'Unpaid', 'Partial'];
 function groupBillsByPatient(bills) {
   const map = new Map();
   for (const bill of bills) {
-    const key = bill.patientId ?? bill.patientUid ?? bill.patientName ?? bill.id;
+    const key = bill.patientId ?? bill.patientUid ?? formatPersonName(bill.patientName) ?? bill.id;
     if (!map.has(key)) {
       map.set(key, {
         key,
         patientId: bill.patientId ?? bill.patientUid,
-        patientName: bill.patientName,
+        patientName: formatPersonName(bill.patientName),
         bills: [],
         total: 0,
         paid: 0,
@@ -202,7 +203,7 @@ export default function BillingListPage() {
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search patient"
+            placeholder="Search Patient"
             className="billing-list-toolbar__search"
           />
           <select
@@ -302,7 +303,7 @@ export default function BillingListPage() {
                   >
                     <td className="billing-table__cell-patient" data-label="Patient">
                       <div className="billing-table__patient">
-                        <strong>{group.patientName}</strong>
+                        <strong>{formatPersonName(group.patientName)}</strong>
                         {group.patientId && <span className="text-muted">{group.patientId}</span>}
                       </div>
                     </td>
@@ -403,7 +404,7 @@ export default function BillingListPage() {
         onClose={() => setBillsModalGroup(null)}
         title={
           billsModalGroup
-            ? `Bills — ${billsModalGroup.patientName}${billsModalGroup.patientId ? ` (${billsModalGroup.patientId})` : ''}`
+            ? `Bills — ${formatPersonName(billsModalGroup.patientName)}${billsModalGroup.patientId ? ` (${billsModalGroup.patientId})` : ''}`
             : 'Bills'
         }
         size="lg"

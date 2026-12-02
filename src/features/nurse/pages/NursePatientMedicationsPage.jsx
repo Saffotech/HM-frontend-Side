@@ -21,6 +21,7 @@ import NurseMedicineCell from '@/features/nurse/components/NurseMedicineCell';
 import NurseQueueStatusBadge from '@/features/nurse/components/NurseQueueStatusBadge';
 import { toast } from '@/shared/utils/toast';
 import './NursePatientMedicationsPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 const ACTIONABLE_STATUSES = new Set(['missed', 'delayed']);
@@ -258,7 +259,7 @@ export default function NursePatientMedicationsPage() {
       ? {
           ...location.state?.patient,
           patient_id: Number(patientId),
-          patient_name: location.state?.patient?.patient_name || 'Patient',
+          patient_name: formatPersonName(location.state?.patient?.patient_name) || 'Patient',
           prescriptions: [],
         }
       : null
@@ -515,7 +516,7 @@ export default function NursePatientMedicationsPage() {
                     <Pill size={22} />
                   </div>
                   <div>
-                    <h1 className="nurse-vital-detail__name">{patientDataForDisplay.patient_name || '—'}</h1>
+                    <h1 className="nurse-vital-detail__name">{formatPersonName(patientDataForDisplay.patient_name) || '—'}</h1>
                     <p className="nurse-vital-detail__meta-line nurse-patient-meds-page__meta">
                       <span className="nurse-patient-meds-page__meta-chip">
                         ID: <strong>{formatPatientIdDisplay(patientDataForDisplay)}</strong>

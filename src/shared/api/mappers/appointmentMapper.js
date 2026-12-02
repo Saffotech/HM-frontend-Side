@@ -179,7 +179,7 @@ export function apiToUiAppointment(apiAppt) {
       ?? null,
     patientGender: apiAppt.patient_gender ?? apiAppt.patientGender ?? null,
     doctorId: apiAppt.doctor_id ?? apiAppt.doctorId,
-    doctorName: apiAppt.doctor_name ?? apiAppt.doctorName,
+    doctorName: formatPersonName(apiAppt.doctor_name ?? apiAppt.doctorName),
     deptId: apiAppt.department_id ?? apiAppt.dept_id ?? apiAppt.deptId,
     deptName: apiAppt.department_name ?? apiAppt.dept_name ?? apiAppt.deptName,
     date: formatAppointmentDate(dateRaw),
@@ -209,7 +209,7 @@ export function apiToUiAppointment(apiAppt) {
     admittedAt: apiAppt.admitted_at ?? apiAppt.admittedAt ?? null,
     dischargedAt: apiAppt.discharged_at ?? apiAppt.dischargedAt ?? null,
     nurseId: apiAppt.nurse_id ?? apiAppt.nurseId ?? null,
-    nurseName: apiAppt.nurse_name ?? apiAppt.nurseName ?? null,
+    nurseName: formatPersonName(apiAppt.nurse_name ?? apiAppt.nurseName) || null,
   };
 }
 

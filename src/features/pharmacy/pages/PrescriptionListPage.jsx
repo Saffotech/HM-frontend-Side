@@ -15,6 +15,7 @@ import {
 } from '@/shared/components/common';
 import { formatPharmacyPatientIdDisplay } from '@/shared/api/mappers/pharmacyMapper';
 import './PrescriptionListPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatDate(d) {
   return new Date(d).toLocaleDateString('en-GB', {
@@ -99,7 +100,7 @@ export default function PrescriptionListPage() {
               <SearchBar
                 value={search}
                 onChange={setSearch}
-                placeholder="Search patient"
+                placeholder="Search Patient"
                 className="pharmacy-rx-card__search"
               />
               <span className="pharmacy-rx-toolbar-strip__divider" aria-hidden />
@@ -201,13 +202,13 @@ export default function PrescriptionListPage() {
                         </td>
                         <td className="pharmacy-rx-table__patient-cell" data-label="Patient">
                           <span className="pharmacy-rx-table__patient">
-                            {rx.patient_name || '—'}
+                            {formatPersonName(rx.patient_name) || '—'}
                           </span>
                           {rx.patient_allergies && (
                             <span className="pharmacy-allergy-tag">Allergies</span>
                           )}
                         </td>
-                        <td className="pharmacy-rx-table__doctor" data-label="Doctor">{rx.doctor_name}</td>
+                        <td className="pharmacy-rx-table__doctor" data-label="Doctor">{formatPersonName(rx.doctor_name)}</td>
                         <td className="pharmacy-rx-table__diagnosis" data-label="Diagnosis">{rx.diagnosis}</td>
                         <td data-label="Status">
                           <PharmacyStatusBadge status={rx.status} />

@@ -7,6 +7,7 @@ import { QueryFeedback } from '@/shared/components/common';
 import { formatPatientIdDisplay } from '@/shared/api/mappers/nurseMapper';
 import { useNurseNoteQuery } from '@/shared/hooks/queries/useNurseQuery';
 import NursePermissionButton from '@/features/nurse/components/NursePermissionButton';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function NurseNoteDetailPage() {
   const { noteId } = useParams();
@@ -28,7 +29,7 @@ export default function NurseNoteDetailPage() {
                     <User size={28} />
                   </div>
                   <div>
-                    <h1 className="nurse-vital-detail__name">{note.patient_name || 'Unknown Patient'}</h1>
+                    <h1 className="nurse-vital-detail__name">{formatPersonName(note.patient_name) || 'Unknown Patient'}</h1>
                     <p className="nurse-vital-detail__meta-line">
                       <span>Patient ID: <strong>{formatPatientIdDisplay(note)}</strong></span>
                       <span className="nurse-vital-detail__dot" aria-hidden>·</span>

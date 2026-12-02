@@ -18,6 +18,7 @@ import {
 import PharmacyTruncatedText from '@/features/pharmacy/components/PharmacyTruncatedText';
 import { formatPharmacyPatientIdDisplay } from '@/shared/api/mappers/pharmacyMapper';
 import './DispenseHistoryPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const MEDICINES_TEXT_MAX = 48;
 
@@ -39,10 +40,10 @@ function matchesHistorySearch(row, search) {
   return (
     String(row.patient_uid ?? '').toLowerCase().includes(term) ||
     String(row.prescription_id ?? '').includes(term) ||
-    (row.patient_name ?? '').toLowerCase().includes(term) ||
+    (formatPersonName(row.patient_name) ?? '').toLowerCase().includes(term) ||
     (row.medicines_summary ?? '').toLowerCase().includes(term) ||
     (row.medicine_name ?? '').toLowerCase().includes(term) ||
-    (row.pharmacist_name ?? '').toLowerCase().includes(term) ||
+    (formatPersonName(row.pharmacist_name) ?? '').toLowerCase().includes(term) ||
     String(row.quantity_dispensed ?? '').includes(term)
   );
 }
@@ -114,7 +115,7 @@ export default function DispenseHistoryPage() {
                 <SearchBar
                   value={search}
                   onChange={setSearch}
-                  placeholder="Search patient"
+                  placeholder="Search Patient"
                   className="pharmacy-history-card__search"
                 />
                 <span className="pharmacy-history-toolbar-strip__divider" aria-hidden />
@@ -237,7 +238,7 @@ export default function DispenseHistoryPage() {
                         </td>
                         <td className="pharmacy-history-table__patient-cell" data-label="Patient">
                           <span className="pharmacy-history-table__patient">
-                            {row.patient_name || '—'}
+                            {formatPersonName(row.patient_name) || '—'}
                           </span>
                         </td>
                         <td className="pharmacy-history-table__meds" data-label="Medicines">

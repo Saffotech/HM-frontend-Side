@@ -8,6 +8,7 @@ import PaginationBar from '../components/PaginationBar';
 import StatusBadge from '../components/StatusBadge';
 import { PAGE_SIZE_LIST } from '../utils/params';
 import { buildQueueHistoryDateParams } from '../utils/queueStatus';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function QueueHistoryPage() {
   const [patients, setPatients] = useState([]);
@@ -71,7 +72,7 @@ export default function QueueHistoryPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch, deptId, docId, historyFilter, dateFrom, dateTo, currentPage]);
 
-  const getDoctorName = (p) => p.doctor_name || (p.doctor_id ? `Doctor #${p.doctor_id}` : '—');
+  const getDoctorName = (p) => formatPersonName(p.doctor_name) || (p.doctor_id ? `Doctor #${p.doctor_id}` : '—');
 
   const getConsultationTime = (p) => {
     if (p.status === 'cancelled') return p.cancelled_at || '—';
@@ -95,7 +96,7 @@ export default function QueueHistoryPage() {
           <div className="rec-search rec-queue-history__search">
             <input
               type="text"
-              placeholder="Search patient"
+              placeholder="Search Patient"
               className="rec-input"
               value={search}
               onChange={(e) => {
@@ -217,7 +218,7 @@ export default function QueueHistoryPage() {
                     <span>{patient.patient_uid}</span>
                   </td>
                   <td className="rec-font-medium" data-label="Patient Name">
-                    <span>{patient.name}</span>
+                    <span>{formatPersonName(patient.name)}</span>
                   </td>
                   <td data-label="Doctor">
                     <span>{getDoctorName(patient)}</span>

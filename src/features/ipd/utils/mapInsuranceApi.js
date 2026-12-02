@@ -3,6 +3,13 @@
  * Field names accept snake_case or camelCase until the backend contract is frozen.
  */
 
+import { formatPersonName } from '@/shared/utils/formatPersonName';
+
+function displayPerson(value, fallback = '—') {
+  if (value == null || value === '') return fallback;
+  return formatPersonName(value) || fallback;
+}
+
 function pick(row, ...keys) {
   for (const key of keys) {
     if (row?.[key] != null && row[key] !== '') return row[key];
@@ -25,7 +32,7 @@ export function mapInsurancePatientRow(row = {}) {
     patientId: pick(row, 'patient_id', 'patientId') ?? null,
     admissionId: pick(row, 'admission_id', 'admissionId') ?? null,
     claimId: pick(row, 'claim_id', 'claimId') ?? null,
-    patientName: pick(row, 'patient_name', 'patientName') ?? '—',
+    patientName: displayPerson(pick(row, 'patient_name', 'patientName')),
     ageGender: pick(row, 'age_gender', 'ageGender') ?? '—',
     uhid: pick(row, 'uhid', 'patient_uid', 'patientUid') ?? '—',
     coverage: pick(row, 'coverage') ?? 'Cashless Insurance',
@@ -86,11 +93,11 @@ export function mapInsuranceBillRow(row = {}) {
     id: pick(row, 'id', 'claim_id', 'claimId'),
     patientId: pick(row, 'patient_id', 'patientId'),
     ipdId: pick(row, 'ipd_id', 'ipdId', 'admission_no') ?? '—',
-    patientName: pick(row, 'patient_name', 'patientName') ?? '—',
+    patientName: displayPerson(pick(row, 'patient_name', 'patientName')),
     uhid: pick(row, 'uhid', 'patient_uid') ?? '—',
     ageGender: pick(row, 'age_gender', 'ageGender') ?? '—',
     admitted: pick(row, 'admitted', 'admission_date', 'admissionDate') ?? '—',
-    doctor: pick(row, 'doctor', 'doctor_name') ?? '—',
+    doctor: displayPerson(pick(row, 'doctor', 'doctor_name')),
     wardRoom: pick(row, 'ward_room', 'wardRoom') ?? '—',
     coverage: pick(row, 'coverage') ?? 'Cashless Insurance',
     totalBill,
@@ -114,12 +121,12 @@ export function mapInsuranceClaim(row = {}) {
     patientId: pick(row, 'patient_id', 'patientId') ?? null,
     admissionId: pick(row, 'admission_id', 'admissionId') ?? null,
     ipdId: pick(row, 'ipd_id', 'ipdId', 'admission_no') ?? '—',
-    patientName: pick(row, 'patient_name', 'patientName') ?? '—',
+    patientName: displayPerson(pick(row, 'patient_name', 'patientName')),
     uhid: pick(row, 'uhid', 'patient_uid') ?? '—',
     ageGender: pick(row, 'age_gender', 'ageGender') ?? '—',
     admissionDate: pick(row, 'admission_date', 'admissionDate') ?? '—',
     dischargeDate: pick(row, 'discharge_date', 'dischargeDate') ?? '—',
-    doctor: pick(row, 'doctor', 'doctor_name') ?? '—',
+    doctor: displayPerson(pick(row, 'doctor', 'doctor_name')),
     wardRoom: pick(row, 'ward_room', 'wardRoom') ?? '—',
     insurer: pick(row, 'insurer', 'insurance_company') ?? '—',
     policyNo: pick(row, 'policy_no', 'policyNo') ?? '—',

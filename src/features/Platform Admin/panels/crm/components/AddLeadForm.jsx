@@ -33,7 +33,7 @@ function leadErrors(form) {
   const errors = {};
   if (!required(form.hospitalName)) errors.hospitalName = "Enter the hospital name.";
   else if (form.hospitalName.length < 3) errors.hospitalName = "Use at least 3 characters.";
-  if (!required(form.contactPerson)) errors.contactPerson = "Enter the contact person.";
+  if (!required(formatPersonName(form.contactPerson))) errors.contactPerson = "Enter the contact person.";
   if (!validPhoneForCode(form.phone, form.phoneCode)) errors.phone = form.phoneCode === DEFAULT_PHONE_CODE
     ? "Enter a 10-digit phone number."
     : "Enter a valid phone number for the selected country code.";
@@ -57,7 +57,7 @@ export default function AddLeadForm({ leads, me, planOptions, onClose, onCreate,
   const [shared, setShared] = useState(false);
   const creatingRef = useRef(false);
   const set = (key) => (event) => {
-    const value = key === "contactPerson" ? formatPersonName(event.target.value) : event.target.value;
+    const value = event.target.value;
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: "" }));
     setFormError("");

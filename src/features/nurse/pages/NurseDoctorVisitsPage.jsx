@@ -19,6 +19,7 @@ import {
 } from '@/shared/hooks/queries/useNurseQuery';
 import NursePatientAllocationTags from '@/features/nurse/components/NursePatientAllocationTags';
 import './NurseMedicationPatientsPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 const FETCH_PAGE_SIZE = 100;
@@ -123,7 +124,7 @@ export default function NurseDoctorVisitsPage() {
         header: 'Patient name',
         render: (row) => (
           <span className="nurse-patient-name-with-tags">
-            <span className="nurse-notes-registry__name">{row.patient_name?.trim() || '—'}</span>
+            <span className="nurse-notes-registry__name">{formatPersonName(row.patient_name)?.trim() || '—'}</span>
             <NursePatientAllocationTags patientId={row.patient_id} />
           </span>
         ),
@@ -167,11 +168,11 @@ export default function NurseDoctorVisitsPage() {
               onClick={() =>
                 setLogPatient({
                   patient_id: row.patient_id,
-                  patient_name: row.patient_name,
+                  patient_name: formatPersonName(row.patient_name),
                   admitted_at: row.admitted_at,
                 })
               }
-              aria-label={`Log visit for ${row.patient_name || 'patient'}`}
+              aria-label={`Log visit for ${formatPersonName(row.patient_name) || 'patient'}`}
             >
               <Plus size={15} />
               Log Visit
@@ -222,7 +223,7 @@ export default function NurseDoctorVisitsPage() {
                     className="nurse-input nurse-notes-registry__search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by name or patient ID…"
+                    placeholder="Search by Name or Patient ID…"
                     aria-label="Search IPD patients"
                     autoComplete="off"
                   />

@@ -1,6 +1,6 @@
 import { forwardRef, useState, useRef, useEffect, useCallback, useId, useMemo, useImperativeHandle } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import './DateInput.css';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -10,8 +10,9 @@ const MONTHS = [
 ];
 
 function parseYmd(value) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-  const [y, m, d] = value.split('-').map(Number);
+  const ymd = String(value ?? '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+  const [y, m, d] = ymd.split('-').map(Number);
   const date = new Date(y, m - 1, d);
   if (
     date.getFullYear() !== y
@@ -42,6 +43,34 @@ function formatDisplay(ymd) {
 
 function pad2(n) {
   return String(n).padStart(2, '0');
+}
+
+function clockFromBound(bound) {
+  if (typeof bound !== 'string' || bound.length < 16) return null;
+  const [hour, minute] = bound.slice(11, 16).split(':').map(Number);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null;
+  return { hour, minute };
+}
+
+function clampClock(ymd, hour, minute, min, max) {
+  let nextHour = hour;
+  let nextMinute = minute;
+  const stamp = () => `${ymd}T${pad2(nextHour)}:${pad2(nextMinute)}`;
+  if (typeof max === 'string' && max.length >= 16 && ymd === max.slice(0, 10) && stamp() > max.slice(0, 16)) {
+    const bound = clockFromBound(max);
+    if (bound) {
+      nextHour = bound.hour;
+      nextMinute = bound.minute;
+    }
+  }
+  if (typeof min === 'string' && min.length >= 16 && ymd === min.slice(0, 10) && stamp() < min.slice(0, 16)) {
+    const bound = clockFromBound(min);
+    if (bound) {
+      nextHour = bound.hour;
+      nextMinute = bound.minute;
+    }
+  }
+  return { hour: nextHour, minute: nextMinute };
 }
 
 function daysInMonth(month, year) {
@@ -422,7 +451,7 @@ const DateInput = forwardRef(function DateInput({
     const wrap = wrapRef.current;
     if (!wrap) return;
     const rect = wrap.getBoundingClientRect();
-    const popoverHeight = withTime ? 310 : 255;
+    const popoverHeight = withTime ? 390 : 255;
     const spaceBelow = window.innerHeight - rect.bottom - 8;
     const openUp = spaceBelow < popoverHeight && rect.top > spaceBelow;
 
@@ -493,8 +522,10 @@ const DateInput = forwardRef(function DateInput({
       skipBlurCommitRef.current = true;
       isTypingRef.current = false;
       if (withTime) {
-        const hm = `${pad2(pickerHour)}:${pad2(pickerMinute)}`;
-        emitDatetime(ymd, hm);
+        const clamped = clampClock(ymd, pickerHour, pickerMinute, min, max);
+        if (clamped.hour !== pickerHour) setPickerHour(clamped.hour);
+        if (clamped.minute !== pickerMinute) setPickerMinute(clamped.minute);
+        emitDatetime(ymd, `${pad2(clamped.hour)}:${pad2(clamped.minute)}`);
         return;
       }
       emitChange(ymd);
@@ -507,10 +538,13 @@ const DateInput = forwardRef(function DateInput({
   const applyPickerTime = useCallback(
     (hour, minute) => {
       const date = dateValue || toYmd(today);
-      emitDatetime(date, `${pad2(hour)}:${pad2(minute)}`);
+      const clamped = clampClock(date, hour, minute, min, max);
+      if (clamped.hour !== hour) setPickerHour(clamped.hour);
+      if (clamped.minute !== minute) setPickerMinute(clamped.minute);
+      emitDatetime(date, `${pad2(clamped.hour)}:${pad2(clamped.minute)}`);
       isTypingRef.current = false;
     },
-    [dateValue, emitDatetime, today],
+    [dateValue, emitDatetime, max, min, today],
   );
 
   const commitText = useCallback(() => {
@@ -670,8 +704,13 @@ const DateInput = forwardRef(function DateInput({
     setOpen(false);
   };
 
-  const hourOptions = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
-  const minuteOptions = useMemo(() => Array.from({ length: 60 }, (_, i) => i), []);
+  const stepTime = (part, delta) => {
+    const hour = part === 'hour' ? (pickerHour + delta + 24) % 24 : pickerHour;
+    const minute = part === 'minute' ? (pickerMinute + delta + 60) % 60 : pickerMinute;
+    setPickerHour(hour);
+    setPickerMinute(minute);
+    applyPickerTime(hour, minute);
+  };
 
   return (
     <div className={`field date-input${showCalendarButton ? '' : ' date-input--no-calendar-button'} ${className}`}>
@@ -723,9 +762,9 @@ const DateInput = forwardRef(function DateInput({
       {open && !disabled && popoverStyle && createPortal(
         <div
           ref={popoverRef}
-          className="date-picker"
+          className={`date-picker${withTime ? ' date-picker--with-time' : ''}`}
           role="dialog"
-          aria-label="Choose date"
+          aria-label={withTime ? 'Choose date and time' : 'Choose date'}
           style={popoverStyle}
         >
           <div className="date-picker__head">
@@ -805,42 +844,55 @@ const DateInput = forwardRef(function DateInput({
 
           {withTime && (
             <div className="date-picker__time">
-              <span className="date-picker__time-label">Time</span>
-              <select
-                className="date-picker__time-select"
-                value={pickerHour}
-                aria-label="Hour"
-                onMouseDown={(e) => e.stopPropagation()}
-                onChange={(e) => {
-                  const hour = Number(e.target.value);
-                  setPickerHour(hour);
-                  applyPickerTime(hour, pickerMinute);
-                }}
-              >
-                {hourOptions.map((hour) => (
-                  <option key={hour} value={hour}>
-                    {pad2(hour)}
-                  </option>
-                ))}
-              </select>
-              <span className="date-picker__time-sep">:</span>
-              <select
-                className="date-picker__time-select"
-                value={pickerMinute}
-                aria-label="Minute"
-                onMouseDown={(e) => e.stopPropagation()}
-                onChange={(e) => {
-                  const minute = Number(e.target.value);
-                  setPickerMinute(minute);
-                  applyPickerTime(pickerHour, minute);
-                }}
-              >
-                {minuteOptions.map((minute) => (
-                  <option key={minute} value={minute}>
-                    {pad2(minute)}
-                  </option>
-                ))}
-              </select>
+              <div className="date-picker__time-field">
+                <span className="date-picker__time-label">Hour</span>
+                <div className="date-picker__time-stepper">
+                  <button
+                    type="button"
+                    className="date-picker__time-btn"
+                    aria-label="Next hour"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => stepTime('hour', 1)}
+                  >
+                    <ChevronUp size={14} aria-hidden />
+                  </button>
+                  <span className="date-picker__time-value">{pad2(pickerHour)}</span>
+                  <button
+                    type="button"
+                    className="date-picker__time-btn"
+                    aria-label="Previous hour"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => stepTime('hour', -1)}
+                  >
+                    <ChevronDown size={14} aria-hidden />
+                  </button>
+                </div>
+              </div>
+              <span className="date-picker__time-sep" aria-hidden>:</span>
+              <div className="date-picker__time-field">
+                <span className="date-picker__time-label">Minute</span>
+                <div className="date-picker__time-stepper">
+                  <button
+                    type="button"
+                    className="date-picker__time-btn"
+                    aria-label="Next minute"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => stepTime('minute', 1)}
+                  >
+                    <ChevronUp size={14} aria-hidden />
+                  </button>
+                  <span className="date-picker__time-value">{pad2(pickerMinute)}</span>
+                  <button
+                    type="button"
+                    className="date-picker__time-btn"
+                    aria-label="Previous minute"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => stepTime('minute', -1)}
+                  >
+                    <ChevronDown size={14} aria-hidden />
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 

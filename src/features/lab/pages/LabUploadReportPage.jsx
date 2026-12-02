@@ -19,6 +19,7 @@ import LabLocalFilePreviewModal from '@/features/lab/components/LabLocalFilePrev
 import LabEncounterBadge from '@/features/lab/components/LabEncounterBadge';
 import { visitLocationLabel } from '@/features/lab/utils/visitLocation';
 import '../styles/lab.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function makeId() {
   return Math.random().toString(36).slice(2, 8);
@@ -380,7 +381,7 @@ export default function LabUploadReportPage() {
         <div className="lab-info-grid">
           <div className="lab-info-item">
             <label>Patient Name</label>
-            <span>{order.patientName}</span>
+            <span>{formatPersonName(order.patientName)}</span>
           </div>
           <div className="lab-info-item">
             <label>Patient ID</label>
@@ -406,7 +407,7 @@ export default function LabUploadReportPage() {
           </div>
           <div className="lab-info-item">
             <label>Referring Doctor</label>
-            <span>{order.doctorName}</span>
+            <span>{formatPersonName(order.doctorName)}</span>
           </div>
           <div className="lab-info-item">
             <label>Category</label>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { receptionistApi } from '../api/receptionist';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function DepartmentDoctorFilter({
   selectedDepartmentId = 'all',
@@ -81,7 +82,7 @@ export default function DepartmentDoctorFilter({
           <option value="all">All Doctors</option>
           {filteredDoctors.map((doctor) => (
             <option key={doctor.id} value={String(doctor.id)}>
-              {doctor.name}
+              {formatPersonName(doctor.name)}
             </option>
           ))}
           {filteredDoctors.length === 0 && (

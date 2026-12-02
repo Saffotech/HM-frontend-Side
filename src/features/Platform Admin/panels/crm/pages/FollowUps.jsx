@@ -14,6 +14,7 @@ import { crmTabPanelProps, crmTabProps, onCrmTabKeyDown, useCrmTabIds } from "..
 import { FollowMark, PriorityMark } from "../components/CrmMarks";
 import { followBucket, followMeta, lastContact, plural, priorityRank } from "../utils/crmLeads";
 import { useCrm } from "../workspace/workspace-context";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 const VIEWS = [
   ["today", "Today"],
@@ -75,7 +76,7 @@ export default function FollowUps() {
   const rows = useMemo(() => groups[view].filter((row) => {
     const lead = row.lead || row;
     if (priority && (lead.priority || "Medium") !== priority) return false;
-    return includesQuery([lead.hospitalName, lead.contactPerson, lead.contactPhone, lead.nextAction], query);
+    return includesQuery([lead.hospitalName, formatPersonName(lead.contactPerson), lead.contactPhone, lead.nextAction], query);
   }), [groups, priority, query, view]);
   const pagination = usePagination(rows, LIST_PAGE_SIZE, `${view}|${query}|${priority}`);
   const [emptyTitle, emptyCopy] = EMPTY[view];
@@ -158,7 +159,7 @@ export default function FollowUps() {
                         <button type="button" className="crm-row-link" onClick={() => actions.openLead(lead.id)}>{lead.hospitalName}</button>
                         <span className="crm-sub">{lead.city || "—"}</span>
                       </td>
-                      <td>{lead.contactPerson}<span className="crm-sub">{formatPhoneDisplay(lead.contactPhone)}</span></td>
+                      <td>{formatPersonName(lead.contactPerson)}<span className="crm-sub">{formatPhoneDisplay(lead.contactPhone)}</span></td>
                       <td><PriorityMark value={lead.priority} /></td>
                       <td>
                         {view === "unscheduled" ? (

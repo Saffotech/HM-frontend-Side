@@ -15,13 +15,14 @@ import { useIpdWardOptions } from '@/features/ipd/hooks/useIpdWardOptions';
 import { useIpdBedRateLookup } from '@/features/ipd/hooks/useIpdBedRateLookup';
 import { IPD_ADMISSION_STATUS } from '@/features/ipd/utils/constants';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import {
   BED_TYPE_OPTIONS,
   filterBedsByType,
 } from '@/shared/utils/bedTypeOverlay';
 
 function patientLabel(row) {
-  const name = row.patient_name || 'Patient';
+  const name = formatPersonName(row.patient_name) || 'Patient';
   const uid = row.patient_uid || row.admission_no || (row.id != null ? `#${row.id}` : '');
   const bed = [row.ward_name, row.bed_number].filter(Boolean).join('/');
   return [name, uid, bed].filter(Boolean).join(' · ');

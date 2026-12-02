@@ -7,6 +7,7 @@
 
 
 import { memo } from 'react';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { BrandLogo, BrandName, HospitalName } from '@/shared/components/common';
 import { APP_NAME } from '@/shared/constants';
 import { formatCurrency, currencyAmountLabel } from '@/shared/utils/formatCurrency';
@@ -86,7 +87,7 @@ function IpdInsuranceBillPrintSheet({ model, className = '' }) {
 
   const patientRows = [
 
-    { label: 'Patient Name', value: textOrNa(patient.name) },
+    { label: 'Patient Name', value: textOrNa(formatPersonName(patient.name)) },
 
     { label: 'Patient ID', value: textOrNa(patient.patient_id) },
 
@@ -118,7 +119,7 @@ function IpdInsuranceBillPrintSheet({ model, className = '' }) {
 
     { label: 'Discharged', value: textOrNa(admission.discharge_date) },
 
-    { label: 'Doctor', value: textOrNa(admission.doctor) },
+    { label: 'Doctor', value: textOrNa(formatPersonName(admission.doctor)) },
 
     { label: 'Ward / Room', value: textOrNa(admission.ward_room) },
 

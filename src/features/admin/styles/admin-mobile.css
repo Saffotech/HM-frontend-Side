@@ -283,6 +283,11 @@
     align-items: stretch;
   }
 
+  .layout--admin .admin-panel-profile-logout {
+    align-self: flex-end;
+    width: auto;
+  }
+
   .layout--admin .ui-page-header__actions,
   .layout--admin .ui-page-header__actions .btn,
   .layout--admin .admin-panel-roles-create-btn,

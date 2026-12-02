@@ -6,6 +6,7 @@ import { Modal, Button, Textarea } from '@/shared/components/common';
 import { useFormValidation } from '@/shared/hooks/useFormValidation';
 import { trimForm } from '@/shared/utils/trimForm';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function validateQuickNote(values) {
   const errors = {};
@@ -15,7 +16,7 @@ function validateQuickNote(values) {
 
 export default function QuickNotesModal({ appointment, open, onClose }) {
   const { user } = useAuthStore();
-  const doctorName = user?.full_name || 'Doctor';
+  const doctorName = formatPersonName(user?.full_name) || 'Doctor';
   const updateRecords = useUpdateRecordsMutation();
   const { values, errors, handleChange, handleSubmit, setValues } = useFormValidation(
     { note: '' },
@@ -50,7 +51,7 @@ export default function QuickNotesModal({ appointment, open, onClose }) {
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={`Notes · ${appointment.patientName}`}
+      title={`Notes · ${formatPersonName(appointment.patientName)}`}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>Cancel</Button>

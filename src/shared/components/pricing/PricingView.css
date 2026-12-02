@@ -297,26 +297,28 @@
   font-weight: 600;
 }
 
-.pricing-table__department {
+.pricing-table th.pricing-table__department,
+.pricing-table td.pricing-table__department {
   width: 35%;
   text-align: left;
   color: var(--color-text);
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  padding-right: 0.25rem;
+  padding-left: 0.75rem;
+  padding-right: 0.5rem;
 }
 
-.pricing-table__amount {
+.pricing-table th.pricing-table__amount,
+.pricing-table td.pricing-table__amount {
   width: 25%;
   white-space: nowrap;
   text-align: right;
-  padding-left: 0.25rem;
-  padding-right: 1rem;
+  padding-left: 0.5rem;
+  padding-right: 1.25rem;
   font-weight: 700;
   color: var(--color-success, #16a34a);
 }
-
 .pricing-table__empty {
   text-align: center;
   color: var(--color-text-muted);

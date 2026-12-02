@@ -18,6 +18,7 @@ import { formatIpdDateTime } from '@/features/ipd/utils/ipdFormat';
 import { resolveIpdBillPreviewPayment } from '@/features/ipd/utils/resolveIpdBillPreviewPayment';
 import { resolveIpdBillingPath } from '@/features/ipd/utils/ipdPaymentTypes';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function Field({ label, children, wide = false }) {
   return (
@@ -76,7 +77,7 @@ export default function IpdPatientDetailPage() {
   return (
     <div className="ipd-page ipd-page--compact">
       <IpdPageHeader
-        title={admission?.patient_name || 'Patient Detail'}
+        title={formatPersonName(admission?.patient_name) || 'Patient Detail'}
         subtitle={
           admission
             ? [
@@ -211,7 +212,7 @@ export default function IpdPatientDetailPage() {
                 <dl className="ipd-claim-ins-grid">
                   <Field label="Insurance Company">{payClaimInsurance.insurer}</Field>
                   <Field label="Policy Number">{payClaimInsurance.policyNo}</Field>
-                  <Field label="Policy Holder">{payClaimInsurance.policyHolder}</Field>
+                  <Field label="Policy Holder">{formatPersonName(payClaimInsurance.policyHolder)}</Field>
                   <Field label="Relationship">{payClaimInsurance.relationship}</Field>
                   <Field label="Claimed Amount">
                     {formatCurrency(payClaimInsurance.claimedAmount, { empty: '—' })}
@@ -253,7 +254,7 @@ export default function IpdPatientDetailPage() {
                     <tbody>
                       {visits.map((visit) => (
                         <tr key={visit.id}>
-                          <td data-label="Doctor">{visit.doctor_name || '—'}</td>
+                          <td data-label="Doctor">{formatPersonName(visit.doctor_name) || '—'}</td>
                           <td data-label="Visited">{formatIpdDateTime(visit.visited_at)}</td>
                           <td data-label="Charge">{formatCurrency(visit.charge, { empty: '—' })}</td>
                         </tr>

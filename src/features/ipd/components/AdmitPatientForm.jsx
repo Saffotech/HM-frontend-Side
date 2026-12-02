@@ -362,7 +362,7 @@ export default function AdmitPatientForm() {
     try {
       const created = await admitMutation.mutateAsync(payload);
       toast.success(
-        `Admitted ${created?.patient_name || "patient"} successfully`,
+        `Admitted ${formatPersonName(created?.patient_name) || "patient"} successfully`,
       );
 
       if (values.paymentMode === "insurance") {
@@ -552,7 +552,7 @@ export default function AdmitPatientForm() {
                       className="ipd-input"
                       value={values.patientSearch}
                       onChange={(e) => set("patientSearch", e.target.value)}
-                      placeholder="Search patient by ID or Name"
+                      placeholder="Search Patient by ID or Name"
                     />
                     {show("patient") ? (
                       <span className="ipd-field-error">{errors.patient}</span>
@@ -591,7 +591,7 @@ export default function AdmitPatientForm() {
                               {patientOptions.map((patient) => (
                                 <tr key={patient.dbId ?? patient.id}>
                                   <td data-label="Patient ID">{patient.id || "—"}</td>
-                                  <td data-label="Name">{patient.name || "—"}</td>
+                                  <td data-label="Name">{formatPersonName(patient.name) || "—"}</td>
                                   <td data-label="Phone">{patient.phone || "—"}</td>
                                   <td data-label="Action">
                                     <Button
@@ -623,8 +623,8 @@ export default function AdmitPatientForm() {
                     id="ipd-reg-name"
                     className="ipd-input"
                     value={values.name}
-                    onChange={(e) => set("name", formatPersonName(e.target.value))}
-                    placeholder="Patient full name"
+                    onChange={(e) => set("name", e.target.value)}
+                    placeholder="Patient Full Name"
                   />
                   {errors.name ? (
                     <span className="ipd-field-error">{errors.name}</span>
@@ -753,7 +753,7 @@ export default function AdmitPatientForm() {
                     type="email"
                     value={values.email}
                     onChange={(e) => set("email", normalizeEmailInput(e.target.value))}
-                    placeholder="name@email.com"
+                    placeholder="Enter Your Email"
                     autoComplete="email"
                     inputMode="email"
                   />
@@ -868,7 +868,7 @@ export default function AdmitPatientForm() {
               >
                 <option value="">
                   {!values.ward
-                    ? "Select ward first…"
+                    ? "Select Ward First…"
                     : bedsQuery.isLoading
                       ? "Loading beds…"
                       : availableBeds.length === 0
@@ -941,7 +941,7 @@ export default function AdmitPatientForm() {
               >
                 <option value="">
                   {!values.departmentId
-                    ? "Select department first…"
+                    ? "Select Department First…"
                     : doctorsQuery.isLoading
                       ? "Loading doctors…"
                       : (doctorsQuery.data ?? []).length === 0
@@ -950,7 +950,7 @@ export default function AdmitPatientForm() {
                 </option>
                 {(doctorsQuery.data ?? []).map((doc) => (
                   <option key={doc.id} value={doc.id}>
-                    {doc.name}
+                    {formatPersonName(doc.name)}
                   </option>
                 ))}
               </select>
@@ -1104,7 +1104,7 @@ export default function AdmitPatientForm() {
                     id="ipd-admit-holder"
                     className="ipd-input"
                     value={values.policyHolderName}
-                    onChange={(e) => set("policyHolderName", formatPersonName(e.target.value))}
+                    onChange={(e) => set("policyHolderName", e.target.value)}
                     placeholder="Full name"
                   />
                   {show("policyHolderName") ? (

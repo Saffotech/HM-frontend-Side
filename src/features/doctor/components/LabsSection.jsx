@@ -37,6 +37,7 @@ import { toast } from '@/shared/utils/toast';
 import StatusPill from './StatusPill';
 import DoctorLabReportModal from './DoctorLabReportModal';
 import '../styles/doctor-ui.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const LABS_PAGE_SIZE = 10;
 
@@ -169,7 +170,7 @@ function LabTestsList({
     const q = String(search ?? '').trim().toLowerCase();
     if (!q) return tests;
     return tests.filter((t) => {
-      const name = String(t.patientName ?? '').toLowerCase();
+      const name = String(formatPersonName(t.patientName) ?? '').toLowerCase();
       const id = String(t.patientId ?? '').toLowerCase();
       return name.includes(q) || id.includes(q);
     });
@@ -204,7 +205,7 @@ function LabTestsList({
           >
             <Input
               className="doc-labs-search__field"
-              placeholder="Search patient by name or ID…"
+              placeholder="Search Patient by Name or ID…"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               aria-label="Search patient"
@@ -266,7 +267,7 @@ function LabTestsList({
                     className="doc-labs-row"
                     tabIndex={0}
                     role="button"
-                    aria-label={`View profile for ${t.patientName}`}
+                    aria-label={`View profile for ${formatPersonName(t.patientName)}`}
                     onClick={() => onRowClick(t)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
@@ -277,7 +278,7 @@ function LabTestsList({
                   >
                     <td data-label="Patient">
                       <div className="doc-labs-patient">
-                        <strong>{t.patientName}</strong>
+                        <strong>{formatPersonName(t.patientName)}</strong>
                         <span className="doc-labs-patient-id">{t.patientId}</span>
                       </div>
                     </td>
@@ -491,7 +492,7 @@ export default function LabsSection({
         search={search}
         onSearchChange={setSearch}
         onRowClick={(t) =>
-          setProfilePatient(resolveDoctorPatient(patientVisits, t.patientId, t.patientName))
+          setProfilePatient(resolveDoctorPatient(patientVisits, t.patientId, formatPersonName(t.patientName)))
         }
         onEdit={setEditTest}
         onCancel={handleCancel}

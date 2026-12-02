@@ -55,7 +55,7 @@ export function ContactDialog({ lead, mode, today, onCancel, onSubmit, initialOu
     <Modal
       open
       title={completing ? "Complete follow-up" : "Log contact"}
-      subtitle={`${lead.hospitalName} · ${lead.contactPerson}${lead.contactPhone ? ` · ${formatPhoneDisplay(lead.contactPhone)}` : ""}`}
+      subtitle={`${lead.hospitalName} · ${formatPersonName(lead.contactPerson)}${lead.contactPhone ? ` · ${formatPhoneDisplay(lead.contactPhone)}` : ""}`}
       onClose={onCancel}
       footer={(
         <>
@@ -129,7 +129,7 @@ export function ScheduleDialog({ lead, today, onCancel, onSubmit }) {
     <Modal
       open
       title={rescheduling ? "Reschedule follow-up" : "Schedule follow-up"}
-      subtitle={`${lead.hospitalName} · ${lead.contactPerson}`}
+      subtitle={`${lead.hospitalName} · ${formatPersonName(lead.contactPerson)}`}
       onClose={onCancel}
       footer={<><Button variant="secondary" onClick={onCancel}>Cancel</Button><Button onClick={submit}>{rescheduling ? "Reschedule" : "Schedule"}</Button></>}
     >
@@ -163,7 +163,7 @@ export function AgreeDialog({ lead, planOptions, onCancel, onSubmit }) {
     <Modal
       open
       title="Hospital agreed to register"
-      subtitle={`${lead.hospitalName} · ${lead.contactPerson}`}
+      subtitle={`${lead.hospitalName} · ${formatPersonName(lead.contactPerson)}`}
       onClose={onCancel}
       footer={<><Button variant="secondary" onClick={onCancel}>Cancel</Button><Button disabled={!form.plan} onClick={send}>Mark as agreed</Button></>}
     >
@@ -248,13 +248,13 @@ export function EditLeadDialog({ lead, planOptions, onCancel, onSubmit }) {
   });
   const [errors, setErrors] = useState({});
   const set = (key) => (event) => {
-    const value = key === "contactPerson" ? formatPersonName(event.target.value) : event.target.value;
+    const value = event.target.value;
     setForm((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: "" }));
   };
   const submit = () => {
     const next = {};
-    if (!required(form.contactPerson)) next.contactPerson = "Enter the contact person.";
+    if (!required(formatPersonName(form.contactPerson))) next.contactPerson = "Enter the contact person.";
     if (!validPhoneForCode(form.contactPhone, form.phoneCode || DEFAULT_PHONE_CODE)) next.contactPhone = (form.phoneCode || DEFAULT_PHONE_CODE) === DEFAULT_PHONE_CODE
       ? "Enter a 10-digit phone number."
       : "Enter a valid phone number for the selected country code.";

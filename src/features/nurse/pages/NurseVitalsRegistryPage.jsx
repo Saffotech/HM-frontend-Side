@@ -23,6 +23,7 @@ import NursePatientAllocationTags from '@/features/nurse/components/NursePatient
 import { useAuth } from '@/shared/hooks/useAuth';
 import { toast } from '@/shared/utils/toast';
 import './NurseMedicationPatientsPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 const FETCH_PAGE_SIZE = 100;
@@ -126,7 +127,7 @@ export default function NurseVitalsRegistryPage() {
         has_vitals: hasVitals,
         vitals_status: hasVitals ? 'done' : 'not_done',
         recorded_at: recordedAt,
-        patient_name: bedRow.patient_name || vitalRow?.patient_name || '',
+        patient_name: formatPersonName(bedRow.patient_name) || formatPersonName(vitalRow?.patient_name) || '',
         ward_name: bedRow.ward_name || vitalRow?.ward_name || '',
         bed_number: bedRow.bed_number || vitalRow?.bed_number || '',
       };
@@ -214,7 +215,7 @@ export default function NurseVitalsRegistryPage() {
       header: 'Patient Name',
       render: (row) => (
         <span className="nurse-patient-name-with-tags">
-          <span className="nurse-vitals-registry__name">{row.patient_name || '—'}</span>
+          <span className="nurse-vitals-registry__name">{formatPersonName(row.patient_name) || '—'}</span>
           <NursePatientAllocationTags patientId={row.patient_id} />
         </span>
       ),
@@ -320,7 +321,7 @@ export default function NurseVitalsRegistryPage() {
                     className="nurse-input nurse-vitals-registry__search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by name, patient ID, or bed number…"
+                    placeholder="Search by Name, Patient ID, or Bed Number…"
                     aria-label="Search vitals"
                   />
                   {search ? (

@@ -17,6 +17,7 @@ import { ACTIONS, canAccessAction } from '@/hooks/permissions';
 import { toast } from '@/shared/utils/toast';
 import PrescriptionMedicineCard from './PrescriptionMedicineCard';
 import '../styles/doctor-ui.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatDetailDate(dateStr) {
   if (!dateStr) return '—';
@@ -156,7 +157,7 @@ function PrescriptionDetailView({ detail, appointmentClinical, ipdPrescription =
         </div>
         <div className="doc-rx-detail__summary-item">
           <span className="doc-rx-detail__summary-label">Patient</span>
-          <strong>{detail.patientName || '—'}</strong>
+          <strong>{formatPersonName(detail.patientName) || '—'}</strong>
         </div>
         <div className="doc-rx-detail__summary-item">
           <span className="doc-rx-detail__summary-label">Doctor</span>
@@ -475,10 +476,10 @@ export default function PrescriptionDetailModal({
 
   const displayDetail = useMemo(() => {
     if (!detail) return null;
-    const doctorFallback = doctorNameProp || user?.full_name || user?.name;
+    const doctorFallback = formatPersonName(doctorNameProp || user?.full_name || user?.name);
     return {
       ...detail,
-      patientName: detail.patientName || patientNameProp,
+      patientName: formatPersonName(detail.patientName) || patientNameProp,
       doctor: detail.doctor || doctorFallback,
     };
   }, [detail, patientNameProp, doctorNameProp, user]);

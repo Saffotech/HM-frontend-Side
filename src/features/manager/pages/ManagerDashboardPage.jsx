@@ -125,7 +125,7 @@ function buildCardCopy({
   if (statusFilter === 'true') {
     return {
       title: 'Active staff by role',
-      desc: 'Role distribution for currently active hospital accounts. Click a role to preview staff.',
+      desc: '',
     };
   }
   if (statusFilter === 'false') {
@@ -142,7 +142,7 @@ function buildCardCopy({
   }
   return {
     title: 'Staff by role',
-    desc: 'Headcount distribution across assigned system roles. Click a KPI or role to update this card.',
+    desc: '',
   };
 }
 
@@ -606,7 +606,6 @@ export default function ManagerDashboardPage() {
                   <div className="admin-card admin-card--flat admin-dashboard-panel">
                     <div className="admin-card__header">
                       <h2 className="admin-card__title">Quick actions</h2>
-                      <p className="admin-card__desc">Common administration tasks.</p>
                     </div>
                     <div className="admin-card__body admin-quick-actions">
                       <ManagerQuickAction

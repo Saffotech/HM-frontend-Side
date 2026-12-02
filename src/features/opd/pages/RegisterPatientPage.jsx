@@ -110,7 +110,7 @@ export default function RegisterPatientPage() {
                     id="register-name"
                     label="Full Name *"
                     value={form.name}
-                    onChange={(e) => set('name', formatPersonName(e.target.value))}
+                    onChange={(e) => set('name', e.target.value)}
                     error={errors.name}
                     placeholder="Patient name"
                     autoComplete="name"
@@ -155,7 +155,7 @@ export default function RegisterPatientPage() {
                     label={isRevisitPatient ? 'Email' : 'Email *'}
                     value={form.email}
                     onChange={(e) => set('email', normalizeEmailInput(e.target.value))}
-                    placeholder="name@email.com"
+                    placeholder="Enter Your Email"
                     autoComplete="email"
                     error={errors.email}
                     required={!isRevisitPatient}
@@ -201,7 +201,7 @@ export default function RegisterPatientPage() {
                   <div className="register-revisit-hint">
                     <p>
                       A patient with this phone is on file:{' '}
-                      <strong>{existingPatient.patient.name}</strong> ({existingPatient.patient.id}).
+                      <strong>{formatPersonName(existingPatient.patient.name)}</strong> ({existingPatient.patient.id}).
                       Duplicate detection uses Aadhaar — you can still register a new patient with a
                       different Aadhaar.
                     </p>
@@ -212,7 +212,7 @@ export default function RegisterPatientPage() {
                 )}
                 {isRevisitPatient && existingPatient?.patient && (
                   <p className="register-revisit-hint register-revisit-hint--active">
-                    Revisit for <strong>{existingPatient.patient.name}</strong> (
+                    Revisit for <strong>{formatPersonName(existingPatient.patient.name)}</strong> (
                     {existingPatient.patient.id}) — registration fee waived.{' '}
                     <button
                       type="button"
@@ -263,7 +263,7 @@ export default function RegisterPatientPage() {
                     required
                     options={doctors.map((d) => ({
                       value: d.id,
-                      label: `Dr. ${d.name} — ${formatCurrency(d.fee)}`,
+                      label: `Dr. ${formatPersonName(d.name)} — ${formatCurrency(d.fee)}`,
                     }))}
                   />
                 </div>

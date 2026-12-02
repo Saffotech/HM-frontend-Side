@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { Button, MoneyAmount, StatusBadge } from '@/shared/components/common';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { OpdBillOutstandingBanner } from './OpdBillExistingBillAlert';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function billRowKey(bill) {
   return String(bill.visitId ?? bill.billNumber ?? bill.id ?? '');
@@ -23,7 +24,7 @@ function RecentBillRow({ bill, onOpenBill }) {
       >
         <span className="opd-bill-context__recent-date">{bill.date || '—'}</span>
         <span className="opd-bill-context__recent-doc">
-          {bill.doctorName || bill.billNumber || 'Bill'}
+          {formatPersonName(bill.doctorName) || bill.billNumber || 'Bill'}
         </span>
         <span className="opd-bill-context__recent-amt">
           <MoneyAmount amount={bill.total} />
@@ -51,10 +52,10 @@ function RecentBillRow({ bill, onOpenBill }) {
                 <dd>{bill.date}</dd>
               </div>
             ) : null}
-            {bill.doctorName ? (
+            {formatPersonName(bill.doctorName) ? (
               <div>
                 <dt>Doctor</dt>
-                <dd>{bill.doctorName}</dd>
+                <dd>{formatPersonName(bill.doctorName)}</dd>
               </div>
             ) : null}
             {bill.deptName ? (

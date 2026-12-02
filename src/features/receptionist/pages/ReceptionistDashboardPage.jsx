@@ -10,6 +10,7 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { derivePaymentDisplayStatus } from '../utils/queueStatus';
 import { PAGE_SIZE_LIST } from '../utils/params';
 import { cn } from '../utils/cn';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function tableQueryFromStatusFilter(statusFilter) {
   // Open today: appointment still scheduled (paid → Scheduled, unpaid → Pending in UI)
@@ -96,7 +97,7 @@ export default function ReceptionistDashboardPage() {
   }, [debouncedSearch, doctorId, departmentId, statusFilter, tablePage]);
 
   const doctorName = (patient) =>
-    patient.doctor_name || (patient.doctor_id ? `Doctor #${patient.doctor_id}` : '—');
+    formatPersonName(patient.doctor_name) || (patient.doctor_id ? `Doctor #${patient.doctor_id}` : '—');
 
   const toggleStatus = (id) => {
     setStatusFilter((prev) => (prev === id ? 'all' : id));
@@ -303,7 +304,7 @@ export default function ReceptionistDashboardPage() {
                       <span>{patient.patient_uid}</span>
                     </td>
                     <td className="rec-font-semibold" data-label="Patient Name">
-                      <span>{patient.name}</span>
+                      <span>{formatPersonName(patient.name)}</span>
                     </td>
                     <td className="rec-text-muted" data-label="Doctor">
                       <span>{doctorName(patient)}</span>

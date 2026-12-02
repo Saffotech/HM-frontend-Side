@@ -14,7 +14,6 @@ import {
   staffCreatedNotice,
   validatePlatformStaff,
 } from "../../../../shared/api/platformStaff";
-import { formatPersonName } from "@/shared/utils/formatPersonName";
 import Button from "../../../../shared/components/Button";
 import DataTable from "../../../../shared/components/DataTable";
 import Pagination from "../../../../shared/components/Pagination";
@@ -382,7 +381,7 @@ export default function PlatformStaff() {
               error={errors.firstName}
               maxLength={100}
               autoComplete="given-name"
-              onChange={(event) => setField("firstName", formatPersonName(event.target.value))}
+              onChange={(event) => setField("firstName", event.target.value)}
             />
             <Input
               label={<Label text="Last Name" optional />}
@@ -390,7 +389,7 @@ export default function PlatformStaff() {
               error={errors.lastName}
               maxLength={100}
               autoComplete="family-name"
-              onChange={(event) => setField("lastName", formatPersonName(event.target.value))}
+              onChange={(event) => setField("lastName", event.target.value)}
             />
             <Input
               label={<Label text="Email" />}

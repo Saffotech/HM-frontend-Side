@@ -247,7 +247,7 @@ export default function StaffListPage() {
 
               onChange={setSearch}
 
-              placeholder="Search by name or email…"
+              placeholder="Search by Name or Email…"
 
             />
 

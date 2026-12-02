@@ -13,6 +13,7 @@ import {
 } from '@/shared/hooks/queries/useNurseQuery';
 import { formatPatientIdDisplay } from '@/shared/api/mappers/nurseMapper';
 import { formatIpdDateTime } from '@/shared/utils/dateFormatter';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 
@@ -99,7 +100,7 @@ export default function NursePatientVisitHistoryPage() {
             </div>
             <div>
               <h1 className="nurse-visit-history-page__title">
-                Patient History · {patient?.patient_name || 'Patient'}
+                Patient History · {formatPersonName(patient?.patient_name) || 'Patient'}
               </h1>
               <p className="nurse-visit-history-page__meta">
                 {patient ? (
@@ -148,7 +149,7 @@ export default function NursePatientVisitHistoryPage() {
                 <div>
                   <span className="nurse-visit-history__label">Doctor</span>
                   <span className="nurse-visit-history__value">
-                    {lastVisit.doctor_name || '—'}
+                    {formatPersonName(lastVisit.doctor_name) || '—'}
                   </span>
                 </div>
                 <div>
@@ -160,7 +161,7 @@ export default function NursePatientVisitHistoryPage() {
                 <div>
                   <span className="nurse-visit-history__label">Logged by</span>
                   <span className="nurse-visit-history__value">
-                    {lastVisit.recorded_by_name || '—'}
+                    {formatPersonName(lastVisit.recorded_by_name) || '—'}
                   </span>
                 </div>
               </div>
@@ -207,9 +208,9 @@ export default function NursePatientVisitHistoryPage() {
                     {pagedVisits.map((visit) => (
                       <tr key={visit.id}>
                         <td data-label="Visited at">{formatVisitTime(visit.visited_at)}</td>
-                        <td data-label="Doctor">{visit.doctor_name || '—'}</td>
+                        <td data-label="Doctor">{formatPersonName(visit.doctor_name) || '—'}</td>
                         <td data-label="Doctor department">{doctorDepartmentMap.get(Number(visit.doctor_id)) || '—'}</td>
-                        <td data-label="Logged by">{visit.recorded_by_name || '—'}</td>
+                        <td data-label="Logged by">{formatPersonName(visit.recorded_by_name) || '—'}</td>
                         <td className="nurse-visit-history__notes" data-label="Notes">
                           {visit.notes ? (
                             <span className="nurse-visit-history__notes-cell">
@@ -225,7 +226,7 @@ export default function NursePatientVisitHistoryPage() {
                               type="button"
                               className="nurse-btn nurse-btn--ghost nurse-doctor-visits__action"
                               onClick={() => setEditingVisit(visit)}
-                              aria-label={`Edit visit for ${patient?.patient_name || 'patient'}`}
+                              aria-label={`Edit visit for ${formatPersonName(patient?.patient_name) || 'patient'}`}
                             >
                               <Pencil size={15} />
                               Edit
@@ -237,7 +238,7 @@ export default function NursePatientVisitHistoryPage() {
                                 setVoidingVisit(visit);
                                 setVoidReason('');
                               }}
-                              aria-label={`Delete visit for ${patient?.patient_name || 'patient'}`}
+                              aria-label={`Delete visit for ${formatPersonName(patient?.patient_name) || 'patient'}`}
                             >
                               <Trash2 size={15} />
                               Delete

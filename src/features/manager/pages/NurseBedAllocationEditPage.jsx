@@ -37,6 +37,7 @@ import {
 } from '@/shared/api/mappers/adminBedAllocationMapper';
 import { toast } from '@/shared/utils/toast';
 import '@/features/manager/styles/nurseBedAllocation.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function NurseBedAllocationEditPage() {
   const { id } = useParams();
@@ -242,12 +243,9 @@ export default function NurseBedAllocationEditPage() {
 
   const selectedNurseLabel = useMemo(() => {
     const nurse = nurses.find((n) => String(n.id) === String(nurseId));
-    if (!nurse) return allocation?.nurseName || 'Select a nurse';
-    return (
-      `${nurse.first_name || ''} ${nurse.last_name || ''}`.trim() ||
-      nurse.email ||
-      `Nurse #${nurse.id}`
-    );
+    if (!nurse) return formatPersonName(allocation?.nurseName) || 'Select a nurse';
+    const rawName = `${nurse.first_name || ''} ${nurse.last_name || ''}`.trim();
+    return formatPersonName(rawName) || nurse.email || `Nurse #${nurse.id}`;
   }, [nurses, nurseId, allocation?.nurseName]);
 
   const selectedBedsLabel = useMemo(() => {
@@ -487,17 +485,12 @@ export default function NurseBedAllocationEditPage() {
                           ...confirmedNurses.map((n) => ({
                             value: String(n.id),
                             label:
-                              `${n.first_name || ''} ${n.last_name || ''}`.trim() ||
+                              formatPersonName(`${n.first_name || ''} ${n.last_name || ''}`) ||
                               n.email ||
                               `Nurse #${n.id}`,
                           })),
                         ]}
                       />
-                      {!rosterLoading && shiftDate && !confirmedNurses.length ? (
-                        <p className="nba-muted">
-                          No nurse is rostered for these dates. Add the shift on the roster first.
-                        </p>
-                      ) : null}
                       {nurseId && rosterShifts.length === 1 ? (
                         <span
                           className="nba-shift-pill"

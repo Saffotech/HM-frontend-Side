@@ -136,8 +136,10 @@ function KpiCard({ label, value, hint, icon: Icon, tone = 'default' }) {
       </div>
       <div className="admin-panel-reports-kpi-card__body">
         <span className="admin-panel-reports-kpi-card__label">{label}</span>
-        <strong className="admin-panel-reports-kpi-card__value">{value}</strong>
-        {hint ? <span className="admin-panel-reports-kpi-card__hint">{hint}</span> : null}
+        <strong className="admin-panel-reports-kpi-card__value">
+          {value}
+          {hint ? <span className="admin-panel-reports-kpi-card__hint">{hint}</span> : null}
+        </strong>
       </div>
     </article>
   );

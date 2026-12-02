@@ -20,6 +20,7 @@ import { toast } from '@/shared/utils/toast';
 import { isSupersededSessionError } from '@/components/security/httpSessionPolicy';
 import { ROUTES } from '@/shared/constants';
 import './NurseMedicationPatientsPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 const FETCH_PAGE_SIZE = 100;
@@ -154,7 +155,7 @@ export default function NurseLabReportsRegistryPage() {
       header: 'Patient Name',
       render: (row) => (
         <span className="nurse-patient-name-with-tags">
-          <span className="nurse-notes-registry__name">{row.patient_name || '—'}</span>
+          <span className="nurse-notes-registry__name">{formatPersonName(row.patient_name) || '—'}</span>
           <NursePatientAllocationTags patientId={row.patient_id} />
         </span>
       ),
@@ -170,7 +171,7 @@ export default function NurseLabReportsRegistryPage() {
     },
     {
       header: 'Doctor',
-      render: (row) => <span>{row.doctor_name || '—'}</span>,
+      render: (row) => <span>{formatPersonName(row.doctor_name) || '—'}</span>,
     },
     {
       header: 'Department',
@@ -273,7 +274,7 @@ export default function NurseLabReportsRegistryPage() {
                     className="nurse-input nurse-notes-registry__search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by name, patient ID, or test…"
+                    placeholder="Search by Name, Patient ID, or Test…"
                     aria-label="Search lab reports"
                   />
                   {search ? (

@@ -45,20 +45,13 @@ import {
   staffDoctorFieldsFromUser,
 } from '@/features/manager/utils/staffDoctorFields';
 
-function titleCaseName(value) {
-  if (!value) return '';
-  return String(value)
-    .trim()
-    .split(/\s+/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-    .join(' ');
-}
-
 function staffName(u) {
   if (!u) return '';
-  if (u.full_name) return titleCaseName(u.full_name);
-  const raw = `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email;
-  return u.email && raw === u.email ? raw : titleCaseName(raw);
+  const raw = u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email;
+  if (!raw) return '';
+  if (u.email && raw === u.email) return raw;
+  if (String(raw).includes('@')) return raw;
+  return formatPersonName(raw);
 }
 
 function staffInitials(u) {
@@ -394,7 +387,7 @@ export default function AdminStaffDetailPage() {
                           <Input
                             id="sa_staff_first"
                             value={form.first_name}
-                            onChange={(e) => setForm((f) => ({ ...f, first_name: formatPersonName(e.target.value) }))}
+                            onChange={(e) => setForm((f) => ({ ...f, first_name: e.target.value }))}
                           />
                         </div>
                         <div>
@@ -402,7 +395,7 @@ export default function AdminStaffDetailPage() {
                           <Input
                             id="sa_staff_last"
                             value={form.last_name}
-                            onChange={(e) => setForm((f) => ({ ...f, last_name: formatPersonName(e.target.value) }))}
+                            onChange={(e) => setForm((f) => ({ ...f, last_name: e.target.value }))}
                           />
                         </div>
                         <div>

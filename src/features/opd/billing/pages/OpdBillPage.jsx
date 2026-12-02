@@ -42,6 +42,7 @@ import OpdBillPaymentFooter from '@/features/opd/billing/components/OpdBillPayme
 import OpdBillSuccessModal from '@/features/opd/billing/components/OpdBillSuccessModal';
 import OpdBillConfirmDialog from '@/features/opd/billing/components/OpdBillConfirmDialog';
 import './OpdBillPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PATIENT_PAGE_SIZE = 50;
 
@@ -213,7 +214,7 @@ export default function OpdBillPage() {
         todayBills,
         appointment: billAppointment,
         doctorId,
-        doctorName: service?.doctorName ?? billAppointment?.doctorName,
+        doctorName: formatPersonName(service?.doctorName) ?? formatPersonName(billAppointment?.doctorName),
         deptId,
         deptName: service?.deptName ?? billAppointment?.deptName,
       }),
@@ -222,7 +223,7 @@ export default function OpdBillPage() {
 
   const patientOptions = useMemo(() => {
     const opts = [
-      { value: '', label: 'Clear selection' },
+      { value: '', label: 'Choose patient' },
       ...patients.map((p) => ({
         value: p.id,
         label: p.name,
@@ -508,7 +509,7 @@ export default function OpdBillPage() {
     newBill.payLater = payLater;
     newBill.deptId = deptId;
     newBill.doctorId = doctorId;
-    newBill.doctorName = service?.doctorName;
+    newBill.doctorName = formatPersonName(service?.doctorName);
     newBill.deptName = service?.deptName;
     return { newBill, newBillId };
   };
@@ -573,7 +574,7 @@ export default function OpdBillPage() {
   const confirmSummary = {
     patientName: displayPatient?.name ?? selectedPatient?.name,
     uhid: displayPatient?.id ?? selectedPatient?.id,
-    doctorName: service?.doctorName,
+    doctorName: formatPersonName(service?.doctorName),
     deptName: service?.deptName,
     appointmentLabel:
       billAppointment?.date && billAppointment?.time

@@ -20,6 +20,7 @@ import {
 } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 const STATUS_FETCH_LIMIT = 100;
@@ -167,10 +168,6 @@ export default function VisitsReportPage() {
           )}
         />
 
-        <p className="admin-reports-toolbar__subtitle">
-          Detailed visit records with billing and payment status.
-        </p>
-
         <div className="admin-visits-filter-row">
           <ManagerReportFilters
             inline
@@ -263,8 +260,8 @@ export default function VisitsReportPage() {
                                     </span>
                                   </span>
                                 </td>
-                                <td data-label="Patient"><span>{visit.patient_name || '—'}</span></td>
-                                <td data-label="Doctor"><span>{visit.doctor_name || '—'}</span></td>
+                                <td data-label="Patient"><span>{formatPersonName(visit.patient_name) || '—'}</span></td>
+                                <td data-label="Doctor"><span>{formatPersonName(visit.doctor_name) || '—'}</span></td>
                                 <td data-label="Department"><span>{visit.department_name}</span></td>
                                 <td data-label="Visit date"><span>{formatReportDate(visit.visit_date)}</span></td>
                                 <td className="admin-table__num" data-label="Total">

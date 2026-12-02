@@ -23,6 +23,7 @@ import { UNIVERSAL_LOGIN, accountsPath } from "../../../shared/paths";
 import { canSubmitRegistration } from "../../../shared/utils/registrationGate";
 import { PASSWORD_HINT, isPostalCode, isTenantCode, passwordIssue, required } from "../../../shared/utils/validation";
 import "./RegisterHospital.css";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 const blank = {
   name: "",
@@ -56,7 +57,7 @@ function valuesFromRequest(request) {
     phoneCode: contact.phoneCode || DEFAULT_PHONE_CODE,
     city: request.city || "",
     state: request.state || "",
-    adminName: request.contactPerson || "",
+    adminName: formatPersonName(request.contactPerson) || "",
     adminEmail: request.contactEmail || "",
     adminPhone: contact.phone,
     adminPhoneCode: contact.phoneCode || DEFAULT_PHONE_CODE,

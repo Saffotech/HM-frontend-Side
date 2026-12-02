@@ -10,6 +10,7 @@ import { PAGE_SIZE_LIST } from '../utils/params';
 import { cn } from '../utils/cn';
 import { TimeSlotGrid } from '@/shared/components/common';
 import '@/shared/components/common/TimeSlotGrid.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function DoctorQueuesPage() {
   const navigate = useNavigate();
@@ -333,7 +334,7 @@ export default function DoctorQueuesPage() {
               <div className="rec-search rec-doctor-detail__search">
                 <input
                   type="text"
-                  placeholder="Search patient"
+                  placeholder="Search Patient"
                   className="rec-input"
                   value={queueSearch}
                   onChange={(e) => {
@@ -406,7 +407,7 @@ export default function DoctorQueuesPage() {
                         <span>{p.patient_uid}</span>
                       </td>
                       <td className="rec-font-medium" data-label="Patient Name">
-                        <span>{p.name}</span>
+                        <span>{formatPersonName(p.name)}</span>
                       </td>
                       <td className="rec-text-muted" data-label="Department">
                         <span>{p.department ?? '—'}</span>
@@ -490,7 +491,7 @@ export default function DoctorQueuesPage() {
                 <option value="all">All Doctors</option>
                 {dropdownDoctors.map((d) => (
                   <option key={d.id} value={String(d.id)}>
-                    {d.name}
+                    {formatPersonName(d.name)}
                   </option>
                 ))}
                 {dropdownDoctors.length === 0 && (
@@ -554,7 +555,7 @@ export default function DoctorQueuesPage() {
                           >
                             {initial || '?'}
                           </span>
-                          <span className="rec-font-medium">{doc.name}</span>
+                          <span className="rec-font-medium">{formatPersonName(doc.name)}</span>
                         </div>
                       </td>
                       <td data-label="Department">

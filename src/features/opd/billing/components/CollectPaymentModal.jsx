@@ -21,6 +21,7 @@ import {
   MoneyAmount,
 } from '@/shared/components/common';
 import './CollectPaymentModal.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const DEFAULT_COLLECT_PAYMENT_MODES = ['Cash', 'Card', 'UPI'];
 
@@ -297,7 +298,7 @@ export default function CollectPaymentModal({
               placeholder="Select a bill..."
               options={unpaidBills.map((b) => ({
                 value: b.id,
-                label: `${b.id} - ${b.patientName} (${b.patientId}) — Due: ${formatCurrency(b.balance)}`,
+                label: `${b.id} - ${formatPersonName(b.patientName)} (${b.patientId}) — Due: ${formatCurrency(b.balance)}`,
               }))}
             />
             {errors.selectedBillId && (
@@ -314,7 +315,7 @@ export default function CollectPaymentModal({
               <dl className="collect-payment__meta">
                 <div className="collect-payment__row">
                   <dt>Patient</dt>
-                  <dd>{bill.patientName}</dd>
+                  <dd>{formatPersonName(bill.patientName)}</dd>
                 </div>
                 <div className="collect-payment__row">
                   <dt>Patient ID</dt>

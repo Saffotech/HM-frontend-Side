@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useLegalFinance } from "../context/LegalFinanceContext";
 import { ModalFrame } from "./ModalHost";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 import {
   emailError,
   expectationFromDocumentType,
@@ -71,7 +72,7 @@ export default function RequestDocumentsModal({ caseId }) {
         <dl className="lf-request-facts lf-request-facts--modal">
           <div><dt>Hospital name</dt><dd>{current.crm?.hospitalName || current.h || "—"}</dd></div>
           <div><dt>Hospital email</dt><dd>{current.crm?.hospitalEmail || "—"}</dd></div>
-          <div><dt>Contact person</dt><dd>{current.crm?.contactPerson || "—"}</dd></div>
+          <div><dt>Contact person</dt><dd>{formatPersonName(current.crm?.contactPerson) || "—"}</dd></div>
           <div><dt>Contact email</dt><dd>{current.crm?.contactEmail || "—"}</dd></div>
         </dl>
         <label htmlFor="lf-request-email">Recipient email</label>

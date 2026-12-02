@@ -135,19 +135,6 @@ export default function ManagerBedMultiSelect({
     }
   };
 
-  const selectShown = () => {
-    if (disabled) return;
-    const ids = filteredBeds
-      .map(bedIdOf)
-      .filter((id) => Number.isFinite(id) && !isBedLocked(id));
-    onChange(Array.from(new Set([...selectedIds.map(Number), ...ids])));
-  };
-
-  const clearAll = () => {
-    if (disabled) return;
-    onChange([]);
-  };
-
   if (isLoading && !showSearch) {
     return <p className="nba-muted">Loading beds…</p>;
   }
@@ -163,17 +150,7 @@ export default function ManagerBedMultiSelect({
           <strong>{selectedIds.length}</strong>
           <span>selected</span>
           <span className="nba-bed-select__dot">·</span>
-          <span>{filteredBeds.length} shown</span>
-          <span className="nba-bed-select__dot">·</span>
           <span>{beds.length} total</span>
-        </div>
-        <div className="nba-bed-select__actions">
-          <button type="button" className="nba-link-btn" onClick={selectShown} disabled={disabled}>
-            Select shown
-          </button>
-          <button type="button" className="nba-link-btn" onClick={clearAll} disabled={disabled}>
-            Clear selected
-          </button>
         </div>
       </div>
 

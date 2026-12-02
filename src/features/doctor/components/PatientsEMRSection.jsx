@@ -20,6 +20,7 @@ import StatusPill from './StatusPill';
 import { prefetchPatientProfileData } from '@/features/doctor/utils/doctorPatientProfileCache';
 
 import { formatPatientAgeGender } from '@/features/doctor/utils/formatPatientAge';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 import { useQueryToken } from '@/shared/hooks/useQueryToken';
 
@@ -666,7 +667,7 @@ export default function PatientsEMRSection({
             >
               <Input
                 className="doc-patient-search__field"
-                placeholder="Search by name or patient ID…"
+                placeholder="Search by Name or Patient ID…"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 aria-label="Search patients"
@@ -769,11 +770,11 @@ export default function PatientsEMRSection({
                     }}
                     tabIndex={0}
                     role="button"
-                    aria-label={`Open profile for ${row.name}`}
+                    aria-label={`Open profile for ${formatPersonName(row.name)}`}
                   >
                     <td className="doc-patient-table__uid" data-label="Patient Id">{row.patientUid}</td>
                     <td className="doc-patient-table__name" data-label="Name">
-                      <strong>{row.name}</strong>
+                      <strong>{formatPersonName(row.name)}</strong>
                     </td>
                     <td className="doc-patient-table__meta" data-label="Age/Gender">{formatAgeGender(row)}</td>
                     <td className="doc-patient-table__date" data-label="Visit date">

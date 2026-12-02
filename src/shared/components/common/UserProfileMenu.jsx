@@ -4,7 +4,8 @@ import { LogOut, ChevronDown, UserRound } from 'lucide-react';
 import { useAuthStore } from '@/shared/store/useAuthStore';
 import { ROUTES } from '@/shared/constants';
 import { resolveMediaUrl } from '@/shared/utils/resolveMediaUrl';
-import { getRoleLabel, toTitleCase } from '@/shared/utils/roleUtils';
+import { getRoleLabel } from '@/shared/utils/roleUtils';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import useLogoutConfirmation from '@/shared/hooks/useLogoutConfirmation';
 import Avatar from './Avatar';
 import './UserProfileMenu.css';
@@ -30,7 +31,7 @@ export default function UserProfileMenu({
     navigate(ROUTES.LOGIN);
   });
 
-  const displayName = toTitleCase(user?.full_name) || user?.email || 'User';
+  const displayName = formatPersonName(user?.full_name) || user?.email || 'User';
   const avatarSrc = useMemo(
     () => resolveMediaUrl(user?.profile_image_url),
     [user?.profile_image_url]

@@ -11,6 +11,7 @@ import { ROUTES } from '@/shared/constants';
 import { TablePagination } from '@/shared/components/common';
 import LabEncounterBadge from '@/features/lab/components/LabEncounterBadge';
 import { visitLocationSummary, normalizeEncounterType } from '@/features/lab/utils/visitLocation';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 
@@ -18,7 +19,7 @@ const labUploadPath = (id) => `/lab/orders/${id}/upload`;
 
 function pendingTestsPath(order) {
   const params = new URLSearchParams({ view: 'ordered' });
-  const q = order?.patientName || order?.patientId || order?.id;
+  const q = formatPersonName(order?.patientName) || order?.patientId || order?.id;
   if (q) params.set('q', String(q));
   return `${ROUTES.LAB_ORDERS}?${params.toString()}`;
 }
@@ -145,13 +146,13 @@ export default function LabDashboardRemainingTests({ orders = [] }) {
                     type="button"
                     className="lab-dash-remaining__hit"
                     onClick={() => navigate(pendingTestsPath(order))}
-                    aria-label={`Open pending tests for ${order.patientName || order.id}`}
+                    aria-label={`Open pending tests for ${formatPersonName(order.patientName) || order.id}`}
                   >
                     <span className="lab-dash-remaining__index" aria-hidden>
                       {String(rowNumber).padStart(2, '0')}
                     </span>
                     <div className="lab-dash-remaining__main">
-                      <span className="lab-dash-remaining__patient">{order.patientName}</span>
+                      <span className="lab-dash-remaining__patient">{formatPersonName(order.patientName)}</span>
                       <span className="lab-dash-remaining__test">{order.testName}</span>
                       <span className="lab-dash-remaining__visit">
                         <LabEncounterBadge encounterType={order.encounterType} />

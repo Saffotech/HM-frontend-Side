@@ -8,6 +8,7 @@ import {
 } from '@/features/doctor/utils/medicineFields';
 import PrescriptionMedicineCard from './PrescriptionMedicineCard';
 import '../styles/doctor-ui.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function QuickPrescribeModal({
   patient,
@@ -69,7 +70,7 @@ export default function QuickPrescribeModal({
       await createPrescription.mutateAsync({
         appointmentDbId,
         patientId: patientDbId,
-        patientName: patient.name ?? appointment.patientName,
+        patientName: patient.name ?? formatPersonName(appointment.patientName),
         diagnosis: diagnosis.trim(),
         notes: notes.trim(),
         medicines: validMeds,
@@ -86,7 +87,7 @@ export default function QuickPrescribeModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={`Write Prescription · ${patient.name ?? appointment.patientName ?? 'Patient'}`}
+      title={`Write Prescription · ${formatPersonName(patient.name ?? appointment.patientName) || 'Patient'}`}
       size="lg"
       footer={
         <>

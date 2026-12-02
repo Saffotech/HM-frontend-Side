@@ -10,6 +10,12 @@ import {
   medicineRowFromApi,
 } from '@/features/doctor/utils/medicineFields';
 
+function displayDoctorName(api) {
+  const named = api?.doctor_name || (typeof api?.doctor === 'string' ? api.doctor : '');
+  if (named) return formatPersonName(named);
+  return api?.doctor ?? '';
+}
+
 function optionalTrim(value) {
   const s = String(value ?? '').trim();
   return s;
@@ -89,7 +95,7 @@ export function apiToUiPrescription(api) {
     patientId: api.patient_id ?? api.patientId,
     patientUid: api.patient_uhid ?? api.patientUid,
     patientName: formatPersonName(api.patient_name ?? api.patientName),
-    doctor: api.doctor_name ?? api.doctor,
+    doctor: displayDoctorName(api),
     diagnosis: api.diagnosis,
     notes: api.notes,
     status: api.status ?? null,
@@ -128,7 +134,7 @@ export function apiToUiRecord(api) {
     notes: api.notes,
     followUp: api.follow_up ?? api.followUp,
     date: api.created_at ?? api.date,
-    doctor: api.doctor_name ?? api.doctor,
+    doctor: displayDoctorName(api),
   };
 }
 
@@ -276,7 +282,7 @@ export function apiToUiDoctorLabReport(api) {
     fileName: api.file_name ?? null,
     fileType: api.file_type ?? null,
     fileSize: api.file_size ?? null,
-    uploadedByName: api.uploaded_by_name ?? '—',
+    uploadedByName: formatPersonName(api.uploaded_by_name) || '—',
     uploadedAt: api.uploaded_at ?? api.created_at ?? null,
     parameters: (api.parameters ?? []).map((p) => ({
       id: p.id,

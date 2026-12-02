@@ -155,6 +155,12 @@
   }
 }
 
+@media (min-width: 1200px) {
+  .admin-stats--reports {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr) minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  }
+}
+
 .admin-stat-card {
   position: relative;
   display: flex;
@@ -228,6 +234,34 @@
   white-space: nowrap;
   font-size: clamp(1.05rem, 3.4vw, 1.875rem) !important;
   line-height: 1.2 !important;
+}
+
+.admin-stats--reports > .ui-stat-card {
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.55rem;
+}
+
+.admin-stats--reports .ui-stat-card__icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.admin-stats--reports .ui-stat-card__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.admin-stats--reports .ui-stat-card__label {
+  white-space: nowrap;
+  font-size: 0.72rem;
+}
+
+.admin-stats--reports .ui-stat-card__value,
+.admin-stats--reports .admin-stat-card__value {
+  margin-top: 0;
+  font-size: 1.2rem !important;
+  line-height: 1.15 !important;
 }
 
 .admin-stat-card__subtitle {
@@ -690,7 +724,8 @@
 }
 
 .admin-table tbody tr:hover {
-  background: #f0fdfa;
+  background: #c8f5e8;
+  box-shadow: inset 4px 0 0 #0f766e;
 }
 
 .admin-table__primary {
@@ -1478,6 +1513,195 @@
 .manager-shell .admin-quick-action:focus-visible .admin-quick-action__arrow {
   color: var(--admin-primary);
   transform: translateX(2px);
+}
+
+/* Manager dashboard: shorter cards, visible selected filter, colored quick actions */
+.manager-layout .admin-page--dashboard .admin-stats--dashboard .ui-stat-card {
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s ease;
+}
+
+.manager-layout .admin-page--dashboard .admin-stats--dashboard .ui-stat-card__icon {
+  width: 1.85rem;
+  height: 1.85rem;
+}
+
+.manager-layout .admin-page--dashboard .admin-stats--dashboard .ui-stat-card__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.manager-layout .admin-page--dashboard .admin-stats--dashboard .ui-stat-card__value,
+.manager-layout .admin-page--dashboard .admin-stats--dashboard .admin-stat-card__value {
+  margin-top: 0;
+  font-size: 1.25rem !important;
+  line-height: 1.1 !important;
+}
+
+.manager-layout .admin-page--dashboard .admin-stats--dashboard .ui-stat-card__description {
+  line-height: 1.25;
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--clickable:not(.ui-stat-card--active):hover.ui-stat-card--success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success);
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.16);
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--clickable:not(.ui-stat-card--active):hover.ui-stat-card--default {
+  background: #f8fafc;
+  border-color: #64748b;
+  box-shadow: 0 6px 16px rgba(71, 85, 105, 0.16);
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--clickable:not(.ui-stat-card--active):hover.ui-stat-card--info {
+  background: var(--color-info-bg);
+  border-color: var(--color-info);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.16);
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--clickable:not(.ui-stat-card--active):hover.ui-stat-card--warning {
+  background: #fff8e6;
+  border-color: var(--color-brand-gold);
+  box-shadow: 0 6px 16px rgba(212, 175, 55, 0.22);
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--active.ui-stat-card--success {
+  background: var(--color-primary);
+  border-color: var(--color-primary-hover, #134228);
+  box-shadow: 0 8px 18px rgba(26, 92, 52, 0.24);
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--active.ui-stat-card--default {
+  background: #334155;
+  border-color: #1e293b;
+  box-shadow: 0 8px 18px rgba(51, 65, 85, 0.24);
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--active.ui-stat-card--info {
+  background: var(--color-info);
+  border-color: #1d4ed8;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.24);
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--active.ui-stat-card--warning {
+  background: var(--color-brand-gold-dark);
+  border-color: #8f7424;
+  box-shadow: 0 8px 18px rgba(184, 150, 46, 0.28);
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--active .ui-stat-card__label,
+.manager-layout .admin-page--dashboard .ui-stat-card--active .ui-stat-card__value,
+.manager-layout .admin-page--dashboard .ui-stat-card--active .ui-stat-card__description {
+  color: #fff;
+}
+
+.manager-layout .admin-page--dashboard .ui-stat-card--active .ui-stat-card__icon {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.manager-layout .admin-page--dashboard .admin-card__header {
+  padding: 0.7rem 1rem;
+}
+
+.manager-layout .admin-page--dashboard .admin-card__body {
+  padding: 0.7rem 1rem 0.85rem;
+}
+
+.manager-layout .admin-page--dashboard .ui-empty-state {
+  padding: 1.15rem 0.75rem;
+}
+
+.manager-layout .admin-page--dashboard .ui-empty-state__icon {
+  margin-bottom: 0.4rem;
+}
+
+.manager-layout .admin-page--dashboard .ui-empty-state__description {
+  margin-bottom: 0;
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action {
+  padding: 0.45rem 0.7rem;
+  gap: 0.55rem;
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action__icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action--neutral .admin-quick-action__icon {
+  background: #fff8e6;
+  color: var(--color-brand-gold-dark);
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action--primary:hover,
+.manager-layout .admin-page--dashboard .admin-quick-action--primary:focus-visible {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  box-shadow: 0 6px 14px rgba(26, 92, 52, 0.14);
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action--success:hover,
+.manager-layout .admin-page--dashboard .admin-quick-action--success:focus-visible {
+  background: var(--color-success-bg);
+  border-color: var(--color-success);
+  box-shadow: 0 6px 14px rgba(22, 163, 74, 0.14);
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action--neutral:hover,
+.manager-layout .admin-page--dashboard .admin-quick-action--neutral:focus-visible {
+  background: #fff8e6;
+  border-color: var(--color-brand-gold);
+  box-shadow: 0 6px 14px rgba(212, 175, 55, 0.2);
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action--primary:hover .admin-quick-action__title,
+.manager-layout .admin-page--dashboard .admin-quick-action--primary:focus-visible .admin-quick-action__title,
+.manager-layout .admin-page--dashboard .admin-quick-action--primary:hover .admin-quick-action__arrow,
+.manager-layout .admin-page--dashboard .admin-quick-action--primary:focus-visible .admin-quick-action__arrow {
+  color: var(--color-primary);
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action--success:hover .admin-quick-action__title,
+.manager-layout .admin-page--dashboard .admin-quick-action--success:focus-visible .admin-quick-action__title,
+.manager-layout .admin-page--dashboard .admin-quick-action--success:hover .admin-quick-action__arrow,
+.manager-layout .admin-page--dashboard .admin-quick-action--success:focus-visible .admin-quick-action__arrow {
+  color: #166534;
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action--neutral:hover .admin-quick-action__title,
+.manager-layout .admin-page--dashboard .admin-quick-action--neutral:focus-visible .admin-quick-action__title,
+.manager-layout .admin-page--dashboard .admin-quick-action--neutral:hover .admin-quick-action__arrow,
+.manager-layout .admin-page--dashboard .admin-quick-action--neutral:focus-visible .admin-quick-action__arrow {
+  color: var(--color-brand-gold-dark);
+}
+
+.manager-layout .admin-page--dashboard .admin-quick-action:active {
+  transform: translateX(2px) scale(0.985);
+}
+
+.manager-layout .admin-page--dashboard .admin-dashboard-summary__row--clickable {
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.manager-layout .admin-page--dashboard .admin-dashboard-summary__row--active,
+.manager-layout .admin-page--dashboard .admin-dashboard-summary__row--active:hover {
+  background: var(--color-primary-light);
+}
+
+.manager-layout .admin-page--dashboard .admin-dashboard-summary__row--active .admin-dashboard-summary__label,
+.manager-layout .admin-page--dashboard .admin-dashboard-summary__row--active .admin-dashboard-summary__value {
+  color: var(--color-primary);
 }
 
 .admin-role-breakdown {

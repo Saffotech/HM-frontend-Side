@@ -11,6 +11,7 @@ import {
 import { UPLOAD_RULES, formatRequestDate, previewUploadView } from "../../legalFinance/utils/documentRequest";
 import { uploadCategoryLabel } from "../../legalFinance/utils/checklistMap";
 import "@/shared/styles/publicDocumentUpload.css";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 function formatBytes(size) {
   if (!size) return "";
@@ -255,7 +256,7 @@ export default function PublicDocumentUpload() {
           <h2>Hospital information</h2>
           <dl className="public-doc-facts">
             <div><dt>Hospital name</dt><dd>{view.hospitalName || "—"}</dd></div>
-            {view.contactPerson ? <div><dt>Contact person</dt><dd>{view.contactPerson}</dd></div> : null}
+            {formatPersonName(view.contactPerson) ? <div><dt>Contact person</dt><dd>{formatPersonName(view.contactPerson)}</dd></div> : null}
             {view.recipientEmail ? <div><dt>Email</dt><dd>{view.recipientEmail}</dd></div> : null}
             <div><dt>Expires</dt><dd>{formatRequestDate(view.expiresAt || view.requestedAt)}</dd></div>
           </dl>

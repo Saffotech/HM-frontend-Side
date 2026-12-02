@@ -13,6 +13,7 @@ import HandoverSteps from "../components/HandoverSteps";
 import { crmTabPanelProps, crmTabProps, onCrmTabKeyDown, useCrmTabIds } from "../components/crmTabs";
 import { plural } from "../utils/crmLeads";
 import { useCrm } from "../workspace/workspace-context";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 function paidRevenue(attributed, hospitalId, loading, error) {
   if (loading && !attributed) return <span className="crm-sub">Loading</span>;
@@ -64,7 +65,7 @@ export default function Conversions() {
     registered: leads.filter((lead) => lead.status === "Registered").sort((a, b) => String(b.registeredAt).localeCompare(String(a.registeredAt))),
     lost: leads.filter((lead) => lead.status === "Not Interested").sort((a, b) => String(b.closedAt).localeCompare(String(a.closedAt))),
   }), [leads]);
-  const rows = useMemo(() => groups[tab].filter((lead) => includesQuery([lead.hospitalName, lead.contactPerson, lead.hospitalId, lead.city, lead.closeReason], query)), [groups, query, tab]);
+  const rows = useMemo(() => groups[tab].filter((lead) => includesQuery([lead.hospitalName, formatPersonName(lead.contactPerson), lead.hospitalId, lead.city, lead.closeReason], query)), [groups, query, tab]);
   const pagination = usePagination(rows, LIST_PAGE_SIZE, `${tab}|${query}`);
   const empty = {
     pending: ["Nothing waiting on Accounts", "When a hospital agrees, mark the lead as agreed to hand it over."],

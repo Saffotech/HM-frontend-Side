@@ -25,6 +25,7 @@ import {
   writeNurseHandoverPrefill,
 } from '@/components/security/hospitalBrowserStorage';
 import { currentSessionEpoch, isSessionCurrent } from '@/components/security/sessionEpoch';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PATIENT_FIELDS = [
   { key: 'patient_summary', label: 'Patient Summary' },
@@ -257,7 +258,7 @@ export default function NurseHandoverDetailPage() {
         const isAllocated = allocatedPatientIdSet.has(Number(row.patient_id));
         return (
           <span className="nurse-handover-patient-cell">
-            <span>{row.patient_name}</span>
+            <span>{formatPersonName(row.patient_name)}</span>
             {isAllocated && (
               <span className="nurse-badge nurse-badge--allocated">Allocated</span>
             )}
@@ -324,7 +325,7 @@ export default function NurseHandoverDetailPage() {
           </div>
           <div>
             <span className="nurse-detail-label">Outgoing Nurse</span>
-            <p>{handover.outgoing_nurse_name || handover.outgoing_nurse || '—'}</p>
+            <p>{formatPersonName(handover.outgoing_nurse_name) || handover.outgoing_nurse || '—'}</p>
           </div>
           {handover.general_notes && (
             <div className="nurse-detail-grid__full">

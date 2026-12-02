@@ -76,6 +76,7 @@ import { useCancelAppointmentMutation } from '@/shared/hooks/queries/useAppointm
 import '../styles/doctor-ui.css';
 
 import './DashboardSection.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 
 
@@ -532,7 +533,7 @@ const [dateRangeError, setDateRangeError] = useState('');
         toast.error('Appointment id missing — cannot cancel');
         return;
       }
-      if (!window.confirm(`Cancel appointment for ${appt.patientName}?`)) return;
+      if (!window.confirm(`Cancel appointment for ${formatPersonName(appt.patientName)}?`)) return;
 
       cancelAppointment.mutate(appointmentId, {
         onSuccess: () => {
@@ -862,11 +863,11 @@ const [dateRangeError, setDateRangeError] = useState('');
                       }
                     }}
                   >
-                    <Avatar name={p.name} size={40} />
+                    <Avatar name={formatPersonName(p.name)} size={40} />
 
                     <div className="doc-recent-card__info">
 
-                      <strong className="doc-recent-card__name">{p.name}</strong>
+                      <strong className="doc-recent-card__name">{formatPersonName(p.name)}</strong>
 
                       <span className="text-muted">
 

@@ -15,6 +15,7 @@ import {
   resolveLabDepartmentId,
 } from '@/shared/utils/labDepartments';
 import { findPatientLabOrderLink } from '@/features/doctor/utils/patientLabOrderLinks';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import {
   isLabRepeatRequired,
   isLabDuplicateOrderError,
@@ -162,7 +163,7 @@ export default function AddLabTestModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={`Add lab test${patientName ? ` · ${patientName}` : ''}`}
+      title={`Add lab test${patientName ? ` · ${formatPersonName(patientName)}` : ''}`}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={createLabTest.isPending}>

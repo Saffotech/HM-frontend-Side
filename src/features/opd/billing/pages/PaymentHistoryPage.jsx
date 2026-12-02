@@ -16,6 +16,7 @@ import {
   MoneyAmount,
 } from '@/shared/components/common';
 import './PaymentHistoryPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const MODE_CLASS = {
   Cash: 'mode-cash',
@@ -175,7 +176,7 @@ export default function PaymentHistoryPage() {
                     <tr key={r.id}>
                       <td className="col-patient" data-label="Patient">
                         <div>
-                          <strong>{r.patientName}</strong>
+                          <strong>{formatPersonName(r.patientName)}</strong>
                           <div className="text-muted">{r.patientId}</div>
                         </div>
                       </td>

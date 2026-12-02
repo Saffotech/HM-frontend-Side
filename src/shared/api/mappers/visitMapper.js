@@ -24,7 +24,7 @@ export function apiToUiOpdVisit(row) {
     billNumber: row.bill_number ?? row.billNumber,
     patientUid: row.patient_id ?? row.patient_uid ?? row.patientUid,
     patientName: formatPersonName(row.patient_name ?? row.patientName),
-    doctorName: row.doctor_name ?? row.doctorName,
+    doctorName: formatPersonName(row.doctor_name ?? row.doctorName),
     department: row.department ?? row.department_name ?? row.deptName,
     visitDate: formatOpdDisplayDate(visitDateRaw),
     visitTime: formatOpdDisplayTime(visitDateRaw),

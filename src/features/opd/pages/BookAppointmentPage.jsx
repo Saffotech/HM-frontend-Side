@@ -49,6 +49,7 @@ import {
   patientHasActiveBookedAppointment,
 } from '@/features/opd/utils/bookAppointmentPatientUtils';
 import './BookAppointmentPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function disabledPaymentModeMessage(mode) {
   const key = String(mode || '').trim().toLowerCase();
@@ -180,7 +181,7 @@ export default function BookAppointmentPage() {
   const patientOptions = useMemo(() => {
     const opts = bookablePatients.map((p) => ({
       value: p.id,
-      label: p.name,
+      label: formatPersonName(p.name),
       sublabel: p.phone,
       badge: p.id,
       searchText: `${p.id} ${p.name} ${p.phone}`.toLowerCase(),
@@ -209,7 +210,7 @@ export default function BookAppointmentPage() {
     const last = profileVisits[0];
     return {
       last: last
-        ? { date: last.visitDate, deptName: last.department, doctorName: last.doctorName }
+        ? { date: last.visitDate, deptName: last.department, doctorName: formatPersonName(last.doctorName) }
         : null,
     };
   }, [profileVisits, patientId]);
@@ -451,7 +452,7 @@ export default function BookAppointmentPage() {
                         <Stethoscope size={14} aria-hidden />
                         <span>
                           <em>Previous doctor</em>
-                          {patientHistory?.last?.doctorName || '—'}
+                          {formatPersonName(patientHistory?.last?.doctorName) || '—'}
                         </span>
                       </div>
                     </div>
@@ -488,7 +489,7 @@ export default function BookAppointmentPage() {
                           const specialization = String(d.specialization || '').trim();
                           return {
                             value: d.id,
-                            label: d.name.startsWith('Dr.') ? d.name : `Dr. ${d.name}`,
+                            label: formatPersonName(d.name).startsWith('Dr.') ? formatPersonName(d.name) : `Dr. ${formatPersonName(d.name)}`,
                             sublabel: specialization
                               ? `${specialization} — ${formatCurrency(consultFee)}`
                               : formatCurrency(consultFee),

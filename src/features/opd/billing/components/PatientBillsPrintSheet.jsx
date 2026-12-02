@@ -11,6 +11,7 @@ import { APP_NAME } from '@/shared/constants';
 import { calcBillTotals, getBillStatus, billItemsWithNonZeroAmount, billLineAmount } from '@/shared/utils/billHelpers';
 import '../pages/ViewBillPage.css';
 import './PatientBillsPrintSheet.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatQty(qty) {
   const n = Number(qty);
@@ -60,7 +61,7 @@ function BillPrintBlock({ bill, patientPhone, patientAddress }) {
       <div className="bill-meta-row">
         <div className="bill-meta-col">
           <h4>Billed To</h4>
-          <p className="bill-meta-name">{bill.patientName}</p>
+          <p className="bill-meta-name">{formatPersonName(bill.patientName)}</p>
           <p>Patient ID: {bill.patientId}</p>
           {patientPhone && <p>{patientPhone}</p>}
           {patientAddress && <p>{patientAddress}</p>}
@@ -68,7 +69,7 @@ function BillPrintBlock({ bill, patientPhone, patientAddress }) {
         <div className="bill-meta-col">
           <h4>Service Details</h4>
           {bill.deptName && <p>Department: {bill.deptName}</p>}
-          {bill.doctorName && <p>Physician: {bill.doctorName}</p>}
+          {formatPersonName(bill.doctorName) && <p>Physician: {formatPersonName(bill.doctorName)}</p>}
         </div>
         <div className={`bill-stamp ${stampClass}`}>
           <span>{stampLabel}</span>
@@ -270,7 +271,7 @@ export default function PatientBillsPrintSheet({ group, onClose }) {
     <div className="patient-bills-print-sheet" aria-hidden="true">
       {group.billCount > 1 && (
         <div className="patient-bills-print-sheet__cover bill-print-zone">
-          <h2>Billing Summary — {group.patientName}</h2>
+          <h2>Billing Summary — {formatPersonName(group.patientName)}</h2>
           <p>Patient ID: {group.patientId}</p>
           <p>
             Total bills: {group.billCount} · Grand total:{' '}

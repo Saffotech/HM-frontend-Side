@@ -3,6 +3,7 @@ import { X, Printer } from 'lucide-react';
 import { useLabReportsQuery } from '@/shared/hooks/queries/useLabQuery';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { printLabReport } from '@/features/lab/utils/labReportUtils';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 /**
  * Dashboard-only live search — uses GET /lab/reports?search=
@@ -64,7 +65,7 @@ export default function LabDashboardReportFinder({ onClose }) {
                 onClick={() => setPickedId(r.reportId)}
               >
                 <strong>{r.reportId}</strong>
-                <span>{r.patientName}</span>
+                <span>{formatPersonName(r.patientName)}</span>
                 <span className="lab-dash-finder__muted">{r.testName}</span>
               </button>
             </li>
@@ -76,10 +77,10 @@ export default function LabDashboardReportFinder({ onClose }) {
         <div className="lab-dash-finder__detail">
           <h3>{picked.reportId}</h3>
           <p>
-            <strong>{picked.patientName}</strong> ({picked.patientId}) — {picked.testName}
+            <strong>{formatPersonName(picked.patientName)}</strong> ({picked.patientId}) — {picked.testName}
           </p>
           <p className="lab-dash-finder__muted">
-            {picked.doctorName} · {picked.uploadedDate}
+            {formatPersonName(picked.doctorName)} · {picked.uploadedDate}
           </p>
           <button
             type="button"

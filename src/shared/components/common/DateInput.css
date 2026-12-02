@@ -109,7 +109,7 @@
 /* ── Calendar popover ──────────────────────────────────── */
 .date-picker {
   width: 100%;
-  max-width: 15.5rem;
+  max-width: 16.5rem;
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(16px);
@@ -395,55 +395,82 @@
   color: #fff;
 }
 
+.date-picker--with-time {
+  max-width: 17.25rem;
+}
+
 .date-picker__time {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  padding: 0.4rem 0.45rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem 0.45rem;
   border-top: 1px solid rgba(167, 212, 184, 0.35);
-  background: rgba(248, 252, 250, 0.85);
+  background: rgba(248, 252, 250, 0.9);
+}
+
+.date-picker__time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
 }
 
 .date-picker__time-label {
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  text-align: center;
   color: var(--color-primary-dark);
-  margin-right: 0.1rem;
 }
 
-.date-picker__time-select {
-  min-width: 3.25rem;
-  padding: 0.25rem 1.35rem 0.25rem 0.4rem;
-  border: 1px solid rgba(167, 212, 184, 0.65);
-  border-radius: var(--radius-sm);
+.date-picker__time-stepper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 3.25rem;
+  padding: 0.1rem 0;
+  border: 1px solid rgba(167, 212, 184, 0.8);
+  border-radius: 0.55rem;
   background: #fff;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-family: inherit;
-  color: var(--color-text);
+}
+
+.date-picker__time-value {
+  min-width: 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: #0f172a;
+}
+
+.date-picker__time-btn {
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--color-primary);
   cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%231a5c34' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.3rem center;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.date-picker__time-select:hover {
-  border-color: var(--color-primary-border);
+.date-picker__time-btn:hover {
+  background: var(--color-primary-light);
 }
 
-.date-picker__time-select:focus {
+.date-picker__time-btn:focus-visible {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px rgba(26, 92, 52, 0.14);
+  box-shadow: 0 0 0 2px rgba(26, 92, 52, 0.2);
 }
 
 .date-picker__time-sep {
-  font-size: 0.875rem;
+  padding-bottom: 0.85rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--color-text-muted);
   line-height: 1;

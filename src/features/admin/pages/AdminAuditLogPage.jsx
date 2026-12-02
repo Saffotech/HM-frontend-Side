@@ -69,16 +69,13 @@ export default function AdminAuditLogPage() {
   return (
     <AdminLayout pageTitle="Audit Log">
       <div className="admin-page admin-page--compact admin-panel-audit-log-page">
-        <AdminPageHeader
-          title="Audit log"
-          subtitle="System activity and change history"
-        />
+        <AdminPageHeader title="Audit log" />
 
         <div className="admin-card admin-panel-panel-card admin-panel-audit-filters-card">
           <div className="admin-card__body admin-panel-audit-filters-card__body">
             <div className="admin-panel-audit-filters">
               <div className="admin-panel-audit-filters__field admin-panel-audit-filters__field--actor">
-                <Label htmlFor="audit-actor">Filter by actor</Label>
+                <Label htmlFor="audit-actor">Filter by Actor</Label>
                 <Input
                   id="audit-actor"
                   value={filters.actor}

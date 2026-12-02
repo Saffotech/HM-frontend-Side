@@ -979,10 +979,19 @@
   background: rgba(29, 111, 164, 0.06);
 }
 
-.doc-week-day--selected{
-  border-color: var(--color-primary);
-  background: rgba(29, 111, 164, 0.12);
-  box-shadow: 0 0 0 2px rgba(29, 111, 164, 0.15);
+.doc-week-day--selected {
+  border-color: #1d6fa4;
+  background: #eaf4fa;
+  box-shadow: 0 0 0 2px rgba(29, 111, 164, 0.18);
+}
+
+.doc-week-day--selected .doc-week-day__num {
+  color: #15577f;
+}
+
+.doc-week-day--selected:hover {
+  border-color: #15577f;
+  background: #dceefa;
 }
 
 .doc-week-date-picker{

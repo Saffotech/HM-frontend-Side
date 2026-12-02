@@ -28,6 +28,7 @@ import {
   normalizeShiftName,
 } from '@/shared/api/mappers/adminBedAllocationMapper';
 import '@/features/manager/styles/nurseBedAllocation.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatRecordedAt(value) {
   if (!value) return '';
@@ -174,7 +175,7 @@ export default function NurseBedAllocationDetailPage() {
                     </span>
                     <ManagerAllocationStatusBadge isActive={group.isActive} />
                   </div>
-                  <h1 className="nba-detail-hero__title">{group.nurseName}</h1>
+                  <h1 className="nba-detail-hero__title">{formatPersonName(group.nurseName)}</h1>
                   <div className="nba-detail-hero__meta">
                     <span className="nba-detail-pill">
                       <CalendarDays size={14} aria-hidden />
@@ -265,7 +266,7 @@ export default function NurseBedAllocationDetailPage() {
                   <dl className="nba-detail-facts">
                     <div className="nba-detail-fact">
                       <dt>Nurse</dt>
-                      <dd>{group.nurseName}</dd>
+                      <dd>{formatPersonName(group.nurseName)}</dd>
                     </div>
                     <div className="nba-detail-fact">
                       <dt>Email</dt>
@@ -304,7 +305,7 @@ export default function NurseBedAllocationDetailPage() {
                       <dt>
                         <Users size={13} aria-hidden /> Assigned by
                       </dt>
-                      <dd>{group.assignedByName || '—'}</dd>
+                      <dd>{formatPersonName(group.assignedByName) || '—'}</dd>
                     </div>
                     <div className="nba-detail-fact">
                       <dt>

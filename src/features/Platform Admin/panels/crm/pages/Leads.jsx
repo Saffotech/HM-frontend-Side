@@ -14,6 +14,7 @@ import Filter from "../components/CrmFilter";
 import { crmTabPanelProps, crmTabProps, onCrmTabKeyDown, useCrmTabIds } from "../components/crmTabs";
 import { CLAIM_LIMIT, ORIGINS, followBucket, followMeta, isOpen, leadAge, leadOrigin, plural } from "../utils/crmLeads";
 import { useCrm } from "../workspace/workspace-context";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 const TABS = [
   ["open", "Open"],
@@ -107,7 +108,7 @@ export default function Leads() {
       }
       const searchable = inPool
         ? [lead.hospitalName, lead.city, lead.state, lead.message]
-        : [lead.hospitalName, lead.contactPerson, lead.contactPhone, lead.contactEmail, lead.city, lead.state];
+        : [lead.hospitalName, formatPersonName(lead.contactPerson), lead.contactPhone, lead.contactEmail, lead.city, lead.state];
       return includesQuery(searchable, query);
     });
     return filtered.sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
@@ -213,7 +214,7 @@ export default function Leads() {
                       <button type="button" className="crm-row-link" onClick={() => actions.openLead(lead.id)}>{lead.hospitalName}</button>
                       {lead.type && <span className="crm-sub">{lead.type}</span>}
                     </td>
-                    <td>{lead.contactPerson || "—"}{lead.designation && <span className="crm-sub">{lead.designation}</span>}</td>
+                    <td>{formatPersonName(lead.contactPerson) || "—"}{lead.designation && <span className="crm-sub">{lead.designation}</span>}</td>
                     <td className="crm-nowrap">{formatPhoneDisplay(lead.contactPhone) || "—"}</td>
                     <td>{lead.city || "—"}</td>
                     <td>{lead.plan || "—"}{lead.billingCycle && <span className="crm-sub">{lead.billingCycle}</span>}</td>

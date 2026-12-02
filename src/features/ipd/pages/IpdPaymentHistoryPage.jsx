@@ -27,6 +27,7 @@ import { formatIpdDateTime } from '@/features/ipd/utils/ipdFormat';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 
 import '@/features/opd/billing/pages/PaymentHistoryPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const MODE_CLASS = {
   cash: 'mode-cash',
@@ -158,7 +159,7 @@ export default function IpdPaymentHistoryPage() {
                 className="ipd-input"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Receipt, patient, admission, bill…"
+                placeholder="Receipt, Patient, Admission, Bill…"
               />
             </div>
           </div>
@@ -205,7 +206,7 @@ export default function IpdPaymentHistoryPage() {
                         <tr key={row.id}>
                           <td data-label="Date">{formatIpdDateTime(row.paid_at)}</td>
                           <td data-label="Patient">
-                            <strong>{row.patient_name || '—'}</strong>
+                            <strong>{formatPersonName(row.patient_name) || '—'}</strong>
                             {row.patient_uid ? (
                               <div className="ipd-page__subtitle">{row.patient_uid}</div>
                             ) : null}

@@ -6,6 +6,7 @@ import {
 import { useDoctorSlotsQuery } from '@/shared/hooks/queries/useAppointmentQuery';
 import { Input, Select, TimeSlotGrid } from '@/shared/components/common';
 import './DoctorAvailabilityPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function DoctorAvailabilityPage() {
   const [deptId, setDeptId] = useState('');
@@ -34,12 +35,12 @@ export default function DoctorAvailabilityPage() {
           <Select label="Department" value={deptId} onChange={(v) => { setDeptId(v); setDoctorId(''); }}
             options={departments.map((d) => ({ value: d.id, label: d.name }))} placeholder="Select..." />
           <Select label="Doctor" value={doctorId} onChange={setDoctorId} disabled={!deptId}
-            options={doctors.map((d) => ({ value: d.id, label: `Dr. ${d.name}` }))} />
+            options={doctors.map((d) => ({ value: d.id, label: `Dr. ${formatPersonName(d.name)}` }))} />
           <Input type="date" label="Date" value={dateStr} onChange={(e) => setDateStr(e.target.value)} min={new Date().toISOString().split('T')[0]} />
         </div>
         {doctorId && dateObj ? (
           <div className="availability-result">
-            <h3>Slots for Dr. {selectedDoctor?.name}</h3>
+            <h3>Slots for Dr. {formatPersonName(selectedDoctor?.name)}</h3>
             <p className="text-muted">{dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
             <TimeSlotGrid
               date={dateObj}

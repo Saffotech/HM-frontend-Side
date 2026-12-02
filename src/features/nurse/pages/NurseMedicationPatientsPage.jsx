@@ -23,6 +23,7 @@ import { useNursePagedListGuard } from '@/features/nurse/hooks/useNursePagedList
 import NursePatientAllocationTags from '@/features/nurse/components/NursePatientAllocationTags';
 import { ROUTES } from '@/shared/constants';
 import './NurseMedicationPatientsPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 const FETCH_PAGE_SIZE = 100;
@@ -191,7 +192,7 @@ export default function NurseMedicationPatientsPage() {
       header: 'Patient Name',
       render: (row) => (
         <span className="nurse-patient-name-with-tags">
-          <span className="nurse-notes-registry__name">{row.patient_name || '—'}</span>
+          <span className="nurse-notes-registry__name">{formatPersonName(row.patient_name) || '—'}</span>
           <NursePatientAllocationTags patientId={row.patient_id} />
         </span>
       ),
@@ -255,7 +256,7 @@ export default function NurseMedicationPatientsPage() {
                     className="nurse-input nurse-notes-registry__search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search by name, patient ID, or bed…"
+                    placeholder="Search by Name, Patient ID, or Bed…"
                     aria-label="Search medication patients"
                   />
                   {search ? (

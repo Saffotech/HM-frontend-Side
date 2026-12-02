@@ -10,6 +10,7 @@ import {
   Briefcase,
   Edit3,
   Lock,
+  LogOut,
   Phone,
   Shield,
   Trash2,
@@ -29,7 +30,9 @@ import {
 } from '@/features/admin/hooks/useAdminProfileQuery';
 import AdminLayout from '@/features/admin/components/AdminLayout';
 import AdminPageHeader from '@/features/admin/components/AdminPageHeader';
-import { adminPanelRoutes } from '@/shared/constants';
+import { adminPanelRoutes, ROUTES } from '@/shared/constants';
+import { useAuthStore } from '@/shared/store/useAuthStore';
+import useLogoutConfirmation from '@/shared/hooks/useLogoutConfirmation';
 import {
   Button,
   ConfirmDialog,
@@ -185,6 +188,11 @@ function ReadField({ label, value }) {
 export default function AdminProfilePage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout } = useAuthStore();
+  const logoutConfirmation = useLogoutConfirmation(() => {
+    logout();
+    navigate(ROUTES.LOGIN);
+  });
   const panel = adminPanelRoutes(location.pathname);
   const { data, isLoading, isError, error, refetch } = useAdminProfileQuery();
   const profile = data?.profile;
@@ -506,6 +514,14 @@ export default function AdminProfilePage() {
                   <h2 className="admin-panel-profile-hero__name">{displayName}</h2>
                   <p className="admin-panel-profile-hero__sub">{profile.email}</p>
                 </div>
+                <button
+                  type="button"
+                  className="admin-panel-profile-logout"
+                  onClick={logoutConfirmation.requestLogout}
+                >
+                  <LogOut size={15} aria-hidden />
+                  Log out
+                </button>
               </div>
               <div className="admin-panel-profile-hero__tags">
                 {roleName ? <span className="admin-panel-profile-tag">{roleName}</span> : null}
@@ -721,7 +737,7 @@ export default function AdminProfilePage() {
                           className="admin-panel-profile-input"
                           maxLength={120}
                           value={form.emergency_contact_name}
-                          onChange={(e) => setTextField('emergency_contact_name', e.target.value)}
+                          onChange={(e) => setField('emergency_contact_name', e.target.value)}
                         />
                       </label>
                       <label className="admin-panel-profile-field">
@@ -779,7 +795,7 @@ export default function AdminProfilePage() {
                       />
                       <ReadField
                         label="Emergency contact name"
-                        value={profile.emergency_contact?.name}
+                        value={formatPersonName(profile.emergency_contact?.name)}
                       />
                       <ReadField
                         label="Emergency phone"
@@ -806,6 +822,8 @@ export default function AdminProfilePage() {
         }}
         onConfirm={handleCropConfirm}
       />
+
+      {logoutConfirmation.dialog}
 
       <ConfirmDialog
         isOpen={removePhotoConfirmOpen}

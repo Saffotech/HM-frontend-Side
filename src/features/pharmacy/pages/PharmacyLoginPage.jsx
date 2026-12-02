@@ -11,6 +11,7 @@ import { trimCredentials, hasCredentials, normalizeEmailInput } from '@/shared/u
 import { toast } from '@/shared/utils/toast';
 import { isStaffModuleLive } from '@/shared/constants/moduleAvailability';
 import '@/pages/landing/LoginPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function PharmacyLoginPage() {
   const { login, logout, error, isAuthenticated, user, authReady } = useAuthStore();
@@ -56,7 +57,7 @@ export default function PharmacyLoginPage() {
         return;
       }
 
-      toast.success(`Welcome, ${me.full_name}`);
+      toast.success(`Welcome, ${formatPersonName(me.full_name)}`);
       navigate(ROUTES.PHARMACY_PRESCRIPTIONS, { replace: true });
     } catch (err) {
       if (isSupersededSessionError(err)) return;

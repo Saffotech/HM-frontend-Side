@@ -9,6 +9,7 @@ import LabEncounterBadge from '@/features/lab/components/LabEncounterBadge';
 import { visitLocationLabel } from '@/features/lab/utils/visitLocation';
 import { QueryFeedback } from '@/shared/components/common';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 /** Archive edit — add or replace the uploaded report file. */
 export default function LabReportEditModal({ report, onClose }) {
@@ -89,7 +90,7 @@ export default function LabReportEditModal({ report, onClose }) {
                 <div className="lab-info-grid lab-report-view__grid">
                   <div className="lab-info-item">
                     <label>Patient Name</label>
-                    <span>{display.patientName}</span>
+                    <span>{formatPersonName(display.patientName)}</span>
                   </div>
                   <div className="lab-info-item">
                     <label>Patient ID</label>
@@ -113,7 +114,7 @@ export default function LabReportEditModal({ report, onClose }) {
                   </div>
                   <div className="lab-info-item">
                     <label>Doctor</label>
-                    <span>{display.doctorName ?? '—'}</span>
+                    <span>{formatPersonName(display.doctorName) ?? '—'}</span>
                   </div>
                 </div>
 

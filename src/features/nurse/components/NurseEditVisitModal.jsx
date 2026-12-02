@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Modal, Select, Textarea } from '@/shared/components/common';
+import { Button, DateInput, Modal, Select, Textarea } from '@/shared/components/common';
 import { toast } from '@/shared/utils/toast';
 import NurseConfirmDialog from '@/features/nurse/components/NurseConfirmDialog';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import {
   useNurseActiveDoctorsQuery,
   useUpdateDoctorVisitMutation,
@@ -56,7 +57,7 @@ export default function NurseEditVisitModal({ open, visit, admittedAt, onClose }
   const doctorOptions = useMemo(() => {
     const all = (doctorsData?.doctors ?? []).map((doc) => ({
       value: String(doc.id),
-      label: doc.specialization ? `${doc.name} · ${doc.specialization}` : doc.name,
+      label: doc.specialization ? `${formatPersonName(doc.name)} · ${doc.specialization}` : formatPersonName(doc.name),
       department: String(doc.specialization || '').trim(),
     }));
     if (!department) return all;
@@ -126,7 +127,7 @@ export default function NurseEditVisitModal({ open, visit, admittedAt, onClose }
       <Modal
         isOpen={open}
         onClose={onClose}
-        title={`Edit Doctor Visit${visit?.patient_name ? ` · ${visit.patient_name}` : ''}`}
+        title={`Edit Doctor Visit${formatPersonName(visit?.patient_name) ? ` · ${formatPersonName(visit.patient_name)}` : ''}`}
         footer={
           <>
             {!visit?.is_voided && (
@@ -160,7 +161,7 @@ export default function NurseEditVisitModal({ open, visit, admittedAt, onClose }
           <div className="nurse-field">
             <label>Patient</label>
             <div className="nurse-input nurse-edit-visit__patient">
-              {visit?.patient_name || '—'}
+              {formatPersonName(visit?.patient_name) || '—'}
               {visit?.patient_uid ? ` (${visit.patient_uid})` : ''}
             </div>
           </div>
@@ -183,19 +184,17 @@ export default function NurseEditVisitModal({ open, visit, admittedAt, onClose }
             disabled={updateVisit.isPending || visit?.is_voided}
           />
 
-          <div className="nurse-field">
-            <label htmlFor="nurse-edit-visit-datetime">Visited at *</label>
-            <input
-              id="nurse-edit-visit-datetime"
-              type="datetime-local"
-              className="nurse-input"
-              value={visitedAt}
-              onChange={(e) => setVisitedAt(e.target.value)}
-              min={minVisitedAt || undefined}
-              max={maxVisitedAt}
-              disabled={updateVisit.isPending || visit?.is_voided}
-            />
-          </div>
+          <DateInput
+            id="nurse-edit-visit-datetime"
+            label="Visited at *"
+            withTime
+            required
+            value={visitedAt}
+            onChange={(e) => setVisitedAt(e.target.value)}
+            min={minVisitedAt || undefined}
+            max={maxVisitedAt}
+            disabled={updateVisit.isPending || visit?.is_voided}
+          />
 
           <Textarea
             label="Notes"
@@ -206,9 +205,9 @@ export default function NurseEditVisitModal({ open, visit, admittedAt, onClose }
             disabled={updateVisit.isPending || visit?.is_voided}
           />
 
-          {visit?.updated_by_name && (
+          {formatPersonName(visit?.updated_by_name) && (
             <p className="nurse-edit-visit__meta">
-              Last edited by <strong>{visit.updated_by_name}</strong>
+              Last edited by <strong>{formatPersonName(visit.updated_by_name)}</strong>
               {visit.updated_at ? ` on ${new Date(visit.updated_at).toLocaleString()}` : ''}
             </p>
           )}

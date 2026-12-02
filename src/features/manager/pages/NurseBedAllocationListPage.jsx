@@ -31,6 +31,7 @@ import {
 } from '@/shared/api/mappers/adminBedAllocationMapper';
 import { toast } from '@/shared/utils/toast';
 import '@/features/manager/styles/nurseBedAllocation.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 100;
 
@@ -140,10 +141,7 @@ export default function NurseBedAllocationListPage() {
         <div className="nba-header-actions nba-list-actions">
           <div className="nba-list-heading">
             <h1 className="nba-list-heading__title">Bed allocations</h1>
-            <p className="nba-list-heading__subtitle">
-              When a nurse’s shift ends, the bed moves to the next shift’s rostered nurse.
-              The finished assignment becomes inactive. Open All statuses to see it.
-            </p>
+
           </div>
           <div className="nba-list-actions__buttons">
             {canMakeNew ? (
@@ -163,7 +161,7 @@ export default function NurseBedAllocationListPage() {
                 setSearch(v);
                 setPage(1);
               }}
-              placeholder="Search nurse, bed, ward, allocation ID…"
+              placeholder="Search Nurse, Bed, Ward, Allocation ID…"
             />
             <DateInput
               aria-label="Filter by date"
@@ -185,7 +183,7 @@ export default function NurseBedAllocationListPage() {
                 ...nurses.map((n) => ({
                   value: String(n.id),
                   label:
-                    `${n.first_name || ''} ${n.last_name || ''}`.trim() ||
+                    formatPersonName(`${n.first_name || ''} ${n.last_name || ''}`) ||
                     n.email ||
                     `Nurse #${n.id}`,
                 })),
@@ -251,7 +249,7 @@ export default function NurseBedAllocationListPage() {
                     <tbody>
                       {items.map((row) => (
                         <tr key={`${row.nurseId}-${row.shiftName || 'shift'}-${row.isActive ? 'a' : 'i'}-${row.id}`}>
-                          <td data-label="Nurse"><span>{row.nurseName}</span></td>
+                          <td data-label="Nurse"><span>{formatPersonName(row.nurseName)}</span></td>
                           <td data-label="Shift">
                             <span>{formatShiftWithTime(row.shiftName, row.shiftStart, row.shiftEnd)}</span>
                           </td>
@@ -264,7 +262,7 @@ export default function NurseBedAllocationListPage() {
                               variant="outline"
                               onClick={() =>
                                 setBedsPreview({
-                                  nurseName: row.nurseName,
+                                  nurseName: formatPersonName(row.nurseName),
                                   beds: row.beds?.length
                                     ? row.beds
                                     : [
@@ -285,7 +283,7 @@ export default function NurseBedAllocationListPage() {
                           <td data-label="Status">
                             <ManagerAllocationStatusBadge isActive={row.isActive} />
                           </td>
-                          <td data-label="Assigned By"><span>{row.assignedByName}</span></td>
+                          <td data-label="Assigned By"><span>{formatPersonName(row.assignedByName)}</span></td>
                           <td data-label="Created"><span>{formatAllocationDate(row.createdAt)}</span></td>
                           <td className="nba-td-actions" data-label="Actions">
                             <div className="nba-table__actions">
@@ -345,8 +343,8 @@ export default function NurseBedAllocationListPage() {
         isOpen={bedsPreview != null}
         onClose={() => setBedsPreview(null)}
         title={
-          bedsPreview?.nurseName
-            ? `Allocated beds — ${bedsPreview.nurseName}`
+          formatPersonName(bedsPreview?.nurseName)
+            ? `Allocated beds — ${formatPersonName(bedsPreview.nurseName)}`
             : 'Allocated beds'
         }
         size="md"

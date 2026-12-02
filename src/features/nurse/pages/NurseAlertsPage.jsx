@@ -19,6 +19,7 @@ import { ROUTES } from '@/shared/constants';
 import { formatPatientIdDisplay } from '@/shared/api/mappers/nurseMapper';
 import NursePermissionButton from '@/features/nurse/components/NursePermissionButton';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const STATUS_TABS = [
   { id: 'active', label: 'Active' },
@@ -186,7 +187,7 @@ export default function NurseAlertsPage() {
     () => [
       {
         header: 'Patient name',
-        render: (row) => row.patient_name?.trim() || '—',
+        render: (row) => formatPersonName(row.patient_name)?.trim() || '—',
       },
       { header: 'Patient ID', render: (row) => formatPatientIdDisplay(row) },
       {

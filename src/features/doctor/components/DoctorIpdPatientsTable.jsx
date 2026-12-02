@@ -5,6 +5,7 @@ import { TablePagination } from '@/shared/components/common';
 import Skeleton from '@/shared/components/common/Skeleton';
 import StatusPill from './StatusPill';
 import AppointmentRowActions from './AppointmentRowActions';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatIpdDate(row) {
   const raw = row.admittedAt ?? row.scheduledAt ?? row.date;
@@ -26,7 +27,7 @@ function formatWardBed(row) {
 }
 
 function formatNurseAllocated(row) {
-  const name = String(row.nurseName ?? row.nurse_name ?? '').trim();
+  const name = String(formatPersonName(row.nurseName) ?? formatPersonName(row.nurse_name) ?? '').trim();
   return name || '—';
 }
 
@@ -154,7 +155,7 @@ function DoctorIpdPatientsTable({
                         className="doc-dashboard-table__row"
                         tabIndex={0}
                         role="button"
-                        aria-label={`Open profile for ${row.patientName}`}
+                        aria-label={`Open profile for ${formatPersonName(row.patientName)}`}
                         onClick={() => onOpenPatient?.(patient)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -167,7 +168,7 @@ function DoctorIpdPatientsTable({
                           {row.patientUid ?? row.patientId ?? '—'}
                         </td>
                         <td className="doc-dashboard-table__patient-name-cell" data-label="Patient Name">
-                          <strong>{row.patientName}</strong>
+                          <strong>{formatPersonName(row.patientName)}</strong>
                           {!showWardBedColumn && (row.wardName || row.bedNumber) ? (
                             <span className="doc-dashboard-table__ipd-meta">
                               {[row.wardName, row.bedNumber ? `Bed ${row.bedNumber}` : null]

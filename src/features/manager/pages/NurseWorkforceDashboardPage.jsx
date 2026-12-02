@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   BedDouble,
   CalendarDays,
@@ -20,13 +19,13 @@ import {
 } from '@/shared/hooks/queries/useAdminQuery';
 import { useBedsQuery } from '@/shared/hooks/queries/useBedsQuery';
 import { Button, QueryFeedback } from '@/shared/components/common';
-import { ROUTES } from '@/shared/constants';
 import {
   formatAllocationDate,
   formatAssignedUntil,
   todayIsoDate,
 } from '@/shared/api/mappers/adminBedAllocationMapper';
 import '@/features/manager/styles/nurseWorkforce.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const FILTERS = {
   ON_DUTY: 'on_duty',
@@ -114,8 +113,8 @@ function formatShiftLabel(name, start, end) {
 
 function displayName(person) {
   if (!person) return '—';
-  if (person.nurse_name) return person.nurse_name;
-  if (person.full_name) return person.full_name;
+  if (formatPersonName(person.nurse_name)) return formatPersonName(person.nurse_name);
+  if (formatPersonName(person.full_name)) return formatPersonName(person.full_name);
   const first = person.first_name ?? '';
   const last = person.last_name ?? '';
   const name = `${first} ${last}`.trim();
@@ -437,7 +436,7 @@ export default function NurseWorkforceDashboardPage() {
                   <tr key={row.id ?? `${row.bedId}-${row.nurseId}`}>
                     <td data-label="Ward"><span>{row.wardName || '—'}</span></td>
                     <td data-label="Bed Number"><span>{row.bedNumber || '—'}</span></td>
-                    <td data-label="Nurse"><span>{row.nurseName || '—'}</span></td>
+                    <td data-label="Nurse"><span>{formatPersonName(row.nurseName) || '—'}</span></td>
                     <td data-label="Assigned From"><span>{formatAllocationDate(row.shiftDate)}</span></td>
                     <td data-label="Assigned Till"><span>{formatAssignedUntil(row.assignedUntil, row.isActive)}</span></td>
                     <td data-label="Status">
@@ -449,14 +448,6 @@ export default function NurseWorkforceDashboardPage() {
                 ))}
             </tbody>
           </table>
-          {!assignedBeds.length ? (
-            <p className="nwf-panel__hint">
-              Beds stay assigned until an admin changes them.{' '}
-              <Link to={ROUTES.MANAGER_BED_ALLOCATION_NEW}>Create an allocation</Link>
-              {' '}or open{' '}
-              <Link to={ROUTES.MANAGER_BED_ALLOCATION}>Nurse Bed Allocation</Link>.
-            </p>
-          ) : null}
         </>
       );
     }
@@ -480,7 +471,7 @@ export default function NurseWorkforceDashboardPage() {
                   <td data-label="Ward"><span>{bed.ward || '—'}</span></td>
                   <td data-label="Bed Number"><span>{bed.bedNo || '—'}</span></td>
                   <td data-label="Status"><span>{bed.status || '—'}</span></td>
-                  <td data-label="Patient"><span>{bed.patientName || '—'}</span></td>
+                  <td data-label="Patient"><span>{formatPersonName(bed.patientName) || '—'}</span></td>
                 </tr>
               ))}
           </tbody>

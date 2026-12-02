@@ -23,6 +23,7 @@ import { useIpdDashboardQuery } from "@/features/ipd/hooks/useIpdQuery";
 import { useIpdPermissionSet } from "@/features/ipd/hooks/useIpdPermission";
 import { formatIpdDateTime } from "@/features/ipd/utils/ipdFormat";
 import { resolveIpdPatientOpenPath } from "@/features/ipd/utils/ipdPaymentTypes";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 /** Matches backend `/ipd/dashboard` recent_admissions `.limit(8)`. */
 const RECENT_PAGE_SIZE = 8;
@@ -104,13 +105,13 @@ export default function IpdDashboardPage() {
 
     return rows.filter((row) => {
       const hay = [
-        row.patient_name,
+        formatPersonName(row.patient_name),
         row.patient_uid,
         row.admission_no,
         row.id,
         row.ward_name,
         row.bed_number,
-        row.doctor_name,
+        formatPersonName(row.doctor_name),
       ]
         .filter(Boolean)
         .join(" ")
@@ -174,7 +175,7 @@ export default function IpdDashboardPage() {
                 className="ipd-input"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search patient…"
+                placeholder="Search Patient…"
                 aria-label="Search recent admissions"
               />
             </div>
@@ -251,7 +252,7 @@ export default function IpdDashboardPage() {
                           </td>
                           <td data-label="Patient">
                             <div className="ipd-dash-recent__patient">
-                              <strong>{row.patient_name || "—"}</strong>
+                              <strong>{formatPersonName(row.patient_name) || "—"}</strong>
                               {row.patient_uid ? (
                                 <span className="ipd-page__subtitle">
                                   {row.patient_uid}
@@ -263,7 +264,7 @@ export default function IpdDashboardPage() {
                             {row.ward_name || "—"} / {row.bed_number || "—"}
                           </td>
                           <td data-label="Doctor">
-                            {row.doctor_name ||
+                            {formatPersonName(row.doctor_name) ||
                               (row.status === "admitted" && profilePath ? (
                                 <Link to={profilePath}>Assign doctor</Link>
                               ) : (

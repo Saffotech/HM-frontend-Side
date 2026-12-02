@@ -1,9 +1,11 @@
+import { formatPersonName } from "@/shared/utils/formatPersonName";
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** GET /crm/account/profile. Email is shown and is not editable. */
 export function mapCrmProfile(body) {
   if (!body || typeof body !== "object" || Array.isArray(body) || body.user_id == null || !body.email) return null;
-  const name = [body.first_name, body.last_name].filter(Boolean).join(" ").trim();
+  const name = formatPersonName([body.first_name, body.last_name].filter(Boolean).join(" ").trim());
   return {
     userId: body.user_id,
     firstName: body.first_name || "",

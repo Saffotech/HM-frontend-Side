@@ -10,6 +10,7 @@ import { isStaffModuleLive } from '@/shared/constants/moduleAvailability';
 import { trimCredentials, hasCredentials, normalizeEmailInput } from '@/shared/utils/credentials';
 import { toast } from '@/shared/utils/toast';
 import '@/features/manager/styles/manager-login.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 /* Legacy identifier preserved: AdminLoginPage. Active name: ManagerLoginPage. */
 export default function ManagerLoginPage() {
@@ -68,7 +69,7 @@ export default function ManagerLoginPage() {
         return;
       }
 
-      toast.success(`Welcome, ${me.full_name}`);
+      toast.success(`Welcome, ${formatPersonName(me.full_name)}`);
       navigate(ROUTES.MANAGER_DASHBOARD, { replace: true });
     } catch (err) {
       if (isSupersededSessionError(err)) return;

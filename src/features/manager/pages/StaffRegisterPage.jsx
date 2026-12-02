@@ -84,11 +84,7 @@ export default function StaffRegisterPage() {
     const value = e.target.value;
     setForm((prev) => ({
       ...prev,
-      [field]: field === 'email'
-        ? normalizeEmailInput(value)
-        : field === 'first_name' || field === 'last_name'
-          ? formatPersonName(value)
-          : value,
+      [field]: field === 'email' ? normalizeEmailInput(value) : value,
     }));
   };
 
@@ -350,7 +346,7 @@ export default function StaffRegisterPage() {
             <dl>
               <div>
                 <dt>Name</dt>
-                <dd>{[form.first_name, form.last_name].filter(Boolean).join(' ') || 'Not entered'}</dd>
+                <dd>{formatPersonName([form.first_name, form.last_name].filter(Boolean).join(' ')) || 'Not entered'}</dd>
               </div>
               <div>
                 <dt>Email</dt>

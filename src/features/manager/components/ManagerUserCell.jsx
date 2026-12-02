@@ -1,3 +1,5 @@
+import { formatPersonName } from '@/shared/utils/formatPersonName';
+
 function getInitials(name) {
   const parts = String(name || '')
     .trim()
@@ -18,7 +20,7 @@ export default function ManagerUserCell({ name, email, subtitle }) {
         {getInitials(name)}
       </div>
       <div className="admin-user-cell__text">
-        <div className="admin-user-cell__name">{name}</div>
+        <div className="admin-user-cell__name">{formatPersonName(name) || name}</div>
         {secondary ? <div className="admin-user-cell__meta">{secondary}</div> : null}
       </div>
     </div>

@@ -4,6 +4,7 @@
 
 import { BrandLogo, BrandName, HospitalName, MoneyAmount } from '@/shared/components/common';
 import { APP_NAME } from '@/shared/constants';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatQty(qty) {
   const n = Number(qty);
@@ -78,7 +79,7 @@ export default function IpdBillPrintSheet({ invoice, className = '' }) {
       <div className="bill-meta-row">
         <div className="bill-meta-col">
           <h4>Billed To</h4>
-          <p className="bill-meta-name">{patient.name || '—'}</p>
+          <p className="bill-meta-name">{formatPersonName(patient.name) || '—'}</p>
           <p>Patient ID: {patient.patient_uid || '—'}</p>
           {patient.phone ? <p>{patient.phone}</p> : null}
           {patient.address ? <p>{patient.address}</p> : null}
@@ -87,7 +88,7 @@ export default function IpdBillPrintSheet({ invoice, className = '' }) {
           <h4>Admission Details</h4>
           <p>Admission: {invoice.admission_no || service.admission_no || '—'}</p>
           <p>Department: {service.department || 'IPD'}</p>
-          <p>Physician: {service.doctor || 'N/A'}</p>
+          <p>Physician: {formatPersonName(service.doctor) || 'N/A'}</p>
           {service.ward ? <p>Ward: {service.ward}</p> : null}
           {service.bed ? <p>Bed: {service.bed}</p> : null}
         </div>

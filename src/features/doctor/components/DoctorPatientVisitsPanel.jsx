@@ -3,6 +3,7 @@ import { Stethoscope } from 'lucide-react';
 import { TablePagination } from '@/shared/components/common';
 import { useDoctorPatientVisitsForPatientQuery } from '@/features/doctor/hooks/useDoctorPatientQuery';
 import { useDoctorPermission, DOCTOR_PERMISSIONS } from '@/features/doctor/hooks/useDoctorPermission';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const VISITS_PAGE_SIZE = 5;
 
@@ -99,7 +100,7 @@ export default function DoctorPatientVisitsPanel({
                 {pagedVisits.map((visit) => (
                   <tr key={visit.id}>
                     <td data-label="Visited at">{formatVisitTime(visit.visited_at)}</td>
-                    <td data-label="Doctor">{visit.doctor_name || '—'}</td>
+                    <td data-label="Doctor">{formatPersonName(visit.doctor_name) || '—'}</td>
                     <td data-label="Department">{visitDepartment(visit)}</td>
                     <td data-label="Visit #">{visit.visit_number ?? '—'}</td>
                     <td data-label="Status / cancellation reason">
@@ -107,13 +108,13 @@ export default function DoctorPatientVisitsPanel({
                         <div className="doc-profile-visits-table__cancellation">
                           <strong>Cancelled</strong>
                           <span>{visit.void_reason || 'No cancellation reason recorded.'}</span>
-                          {visit.voided_by_name ? <span>Cancelled by {visit.voided_by_name}</span> : null}
+                          {formatPersonName(visit.voided_by_name) ? <span>Cancelled by {formatPersonName(visit.voided_by_name)}</span> : null}
                         </div>
                       ) : (
                         'Recorded'
                       )}
                     </td>
-                    <td data-label="Recorded by">{visit.recorded_by_name || '—'}</td>
+                    <td data-label="Recorded by">{formatPersonName(visit.recorded_by_name) || '—'}</td>
                     <td className="doc-profile-visits-table__notes" data-label="Notes">{visit.notes || '—'}</td>
                   </tr>
                 ))}

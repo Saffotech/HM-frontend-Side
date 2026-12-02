@@ -4,6 +4,7 @@ import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { patientAgeYears } from '@/features/opd/billing/utils/opdBillContextUtils';
 import OpdBillBillingContextPanel from '@/features/opd/billing/components/OpdBillBillingContextPanel';
 import OpdBillExistingBillAlert from '@/features/opd/billing/components/OpdBillExistingBillAlert';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function ContextField({ label, children }) {
   if (children == null || children === '') return null;
@@ -63,7 +64,7 @@ export default function OpdBillPatientSection({
           onChange={onPatientChange}
           onSearchChange={onPatientSearchChange}
           serverFiltered={patientSearchSynced}
-          placeholder="Search by name, phone, or Patient ID..."
+          placeholder="Search by Name, Phone, or Patient ID..."
           className="max-w-lg"
           clearOnEmptyBlur
           error={fieldErrors.patientId}
@@ -91,7 +92,7 @@ export default function OpdBillPatientSection({
                   <strong className="text-red">{bloodGroup}</strong>
                 </div>
               ) : null}
-              <ContextField label="Doctor">{service?.doctorName}</ContextField>
+              <ContextField label="Doctor">{formatPersonName(service?.doctorName)}</ContextField>
               <ContextField label="Department">{service?.deptName}</ContextField>
               <ContextField label="Appointment">{appointmentLabel}</ContextField>
             </div>
@@ -133,7 +134,7 @@ export default function OpdBillPatientSection({
                       .filter((d) => !deptId || String(d.deptId) === String(deptId))
                       .map((d) => ({
                         value: String(d.id),
-                        label: d.name.startsWith('Dr.') ? d.name : `Dr. ${d.name}`,
+                        label: formatPersonName(d.name).startsWith('Dr.') ? formatPersonName(d.name) : `Dr. ${formatPersonName(d.name)}`,
                         sublabel: d.specialization
                           ? `${d.specialization} — ${formatCurrency(d.fee)}`
                           : formatCurrency(d.fee),

@@ -42,6 +42,7 @@ import { useLabRoutingDepartmentsQuery } from '@/shared/hooks/queries/useOpdRefe
 import { resolveLabDepartmentId, departmentCode, labDepartmentLabel } from '@/shared/utils/labDepartments';
 import LabTestNameField from './LabTestNameField';
 import PrescriptionMedicineCard from './PrescriptionMedicineCard';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import {
   emptyMedicineRow,
   validateConsultationMedicineRow,
@@ -686,7 +687,7 @@ export default function ConsultationModal({
       }
       runSaveInBackground({
         patientDbId: appointment.patientDbId ?? null,
-        patientName: appointment.patientName,
+        patientName: formatPersonName(appointment.patientName),
         admissionId,
         isIpd: true,
         clinicalPayload: {
@@ -711,7 +712,7 @@ export default function ConsultationModal({
     runSaveInBackground({
       patientDbId:
         appointment.patientDbId ?? appointment.queueRow?.patientId ?? null,
-      patientName: appointment.patientName,
+      patientName: formatPersonName(appointment.patientName),
       appointmentDbId,
       isIpd: false,
       clinicalPayload: {
@@ -728,7 +729,7 @@ export default function ConsultationModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={`Consultation · ${appointment.patientName}${isIpdConsult ? ' · IPD' : ''}`}
+      title={`Consultation · ${formatPersonName(appointment.patientName)}${isIpdConsult ? ' · IPD' : ''}`}
       size="lg"
       panelClassName="doc-consult-modal"
       footer={

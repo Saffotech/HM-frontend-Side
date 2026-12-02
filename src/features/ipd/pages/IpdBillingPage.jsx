@@ -26,6 +26,7 @@ import {
   resolveIpdBillingPath,
 } from '@/features/ipd/utils/ipdPaymentTypes';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const INSURANCE_BILL_COLUMNS = [
   'Admission ID',
@@ -87,7 +88,7 @@ export default function IpdBillingPage() {
     return mapped.filter((row) => {
       const hay = [
         row.ipdId,
-        row.patientName,
+        formatPersonName(row.patientName),
         row.uhid,
         row.admitted,
         row.doctor,
@@ -119,7 +120,7 @@ export default function IpdBillingPage() {
         id: admission.id,
         patient_uid: admission.patient_uid,
         admission_no: admission.admission_no,
-        patient_name: admission.patient_name,
+        patient_name: formatPersonName(admission.patient_name),
         ward: admission.ward_name,
         bed: admission.bed_number,
         days: admission.length_of_stay_days,
@@ -143,7 +144,7 @@ export default function IpdBillingPage() {
       const hay = [
         row.admission_no,
         row.id,
-        row.patient_name,
+        formatPersonName(row.patient_name),
         row.ward,
         row.bed,
       ]
@@ -170,8 +171,8 @@ export default function IpdBillingPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={
                   showInsuranceCashless
-                    ? 'Search patient'
-                    : 'Search patient, admission, ward…'
+                    ? 'Search Patient'
+                    : 'Search Patient, Admission, Ward…'
                 }
                 aria-label="Search bills"
               />
@@ -250,7 +251,7 @@ export default function IpdBillingPage() {
                         <strong>{row.ipdId}</strong>
                       </td>
                       <td data-label="Patient">
-                        <strong>{row.patientName}</strong>
+                        <strong>{formatPersonName(row.patientName)}</strong>
                         <div className="ipd-ins-meta">{row.ageGender}</div>
                       </td>
                       <td data-label="Admitted">{row.admitted}</td>
@@ -349,7 +350,7 @@ export default function IpdBillingPage() {
                   rows.map((row) => (
                     <tr key={row.id}>
                       <td data-label="Admission">{row.admission_no || row.id}</td>
-                      <td data-label="Patient">{row.patient_name || '—'}</td>
+                      <td data-label="Patient">{formatPersonName(row.patient_name) || '—'}</td>
                       <td data-label="Ward / Bed">
                         {row.ward || '—'} / {row.bed || '—'}
                       </td>

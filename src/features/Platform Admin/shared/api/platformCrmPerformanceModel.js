@@ -1,3 +1,4 @@
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 import { parseLeadList } from "./leadPayloads.js";
 
 function displayName(value) {
@@ -12,7 +13,7 @@ function optionalNumber(value) {
 
 export function mapPerformanceEmployee(employee) {
   if (!employee || typeof employee !== "object") return null;
-  const name = displayName(employee.name);
+  const name = formatPersonName(displayName(employee.name));
   if (!name) return null;
   return {
     id: employee.id ?? null,

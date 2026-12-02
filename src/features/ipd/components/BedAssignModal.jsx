@@ -20,6 +20,7 @@ import { useIpdWardOptions } from '@/features/ipd/hooks/useIpdWardOptions';
 import { useIpdBedRateLookup } from '@/features/ipd/hooks/useIpdBedRateLookup';
 import { toIsoAdmissionDate } from '@/features/ipd/utils/ipdFormat';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import {
   BED_TYPE_OPTIONS,
   filterBedsByType,
@@ -176,7 +177,7 @@ export default function BedAssignModal({
           <input
             id="ipd-assign-patient"
             className="ipd-input"
-            placeholder="Search patient by ID or Name"
+            placeholder="Search Patient by ID or Name"
             value={values.patientSearch}
             onChange={(e) => set('patientSearch', e.target.value)}
             autoComplete="off"
@@ -196,7 +197,7 @@ export default function BedAssignModal({
                       role="option"
                       onClick={() => selectPatient(patient)}
                     >
-                      {patient.name || '—'}
+                      {formatPersonName(patient.name) || '—'}
                       {patient.id ? ` (${patient.id})` : ''}
                     </button>
                   </li>
@@ -316,7 +317,7 @@ export default function BedAssignModal({
           >
             <option value="">
               {!values.departmentId
-                ? 'Select department first…'
+                ? 'Select Department First…'
                 : doctorsQuery.isLoading
                   ? 'Loading doctors…'
                   : (doctorsQuery.data ?? []).length === 0
@@ -325,7 +326,7 @@ export default function BedAssignModal({
             </option>
             {(doctorsQuery.data ?? []).map((doc) => (
               <option key={doc.id} value={doc.id}>
-                {doc.name}
+                {formatPersonName(doc.name)}
               </option>
             ))}
           </select>

@@ -22,6 +22,7 @@ import { useIpdPermissionSet } from '@/features/ipd/hooks/useIpdPermission';
 import { formatIpdDateTime } from '@/features/ipd/utils/ipdFormat';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { mapInsuranceClaim } from '@/features/ipd/utils/mapInsuranceApi';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function Field({ label, children, wide = false }) {
   return (
@@ -88,8 +89,8 @@ export default function IpdInsurancePatientPage() {
         patient: {
           id: patientQuery.data.patient.id ?? patientQuery.data.patient.uhid,
           patientName:
-            patientQuery.data.patient.patientName ??
-            patientQuery.data.patient.patient_name,
+            formatPersonName(patientQuery.data.patient.patientName) ??
+            formatPersonName(patientQuery.data.patient.patient_name),
           ageGender:
             patientQuery.data.patient.ageGender ??
             patientQuery.data.patient.age_gender,
@@ -174,7 +175,7 @@ export default function IpdInsurancePatientPage() {
   return (
     <div className="ipd-page ipd-page--compact ipd-ins-patient">
       <IpdPageHeader
-        title={patient.patientName}
+        title={formatPersonName(patient.patientName)}
         subtitle={[
           patient.uhid ? `Patient ID ${patient.uhid}` : null,
           patient.ageGender,
@@ -234,7 +235,7 @@ export default function IpdInsurancePatientPage() {
             <dl className="ipd-pd-grid">
               <Field label="Insurance Company">{claim.insurer}</Field>
               <Field label="Policy Number">{claim.policyNo}</Field>
-              <Field label="Policy Holder">{claim.policyHolder}</Field>
+              <Field label="Policy Holder">{formatPersonName(claim.policyHolder)}</Field>
               <Field label="Relationship">{claim.relationship}</Field>
               <Field label="Claimed Amount">
                 {formatCurrency(claim.claimed, { empty: '—' })}

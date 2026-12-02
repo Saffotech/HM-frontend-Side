@@ -22,6 +22,7 @@ import {
 import { toast } from '@/shared/utils/toast';
 import { formatPatientIdDisplay } from '@/shared/api/mappers/nurseMapper';
 import { ROUTES } from '@/shared/constants';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const TIMELINE_LABELS = {
   created: 'Alert created',
@@ -131,7 +132,7 @@ export default function NurseAlertDetailPage() {
                           <UserRound size={14} aria-hidden />
                           Patient
                         </dt>
-                        <dd>{alert.patient_name || '—'}</dd>
+                        <dd>{formatPersonName(alert.patient_name) || '—'}</dd>
                       </div>
                       <div className="nurse-alert-detail__field">
                         <dt>Patient ID</dt>

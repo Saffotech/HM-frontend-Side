@@ -27,6 +27,7 @@ import { billCollectedAmount } from '@/shared/utils/billHelpers';
 import { toast } from '@/shared/utils/toast';
 import { useOpdDeleteControls } from '@/features/opd/hooks/useOpdBillingSettingsQuery';
 import './PatientProfilePage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function PatientProfilePage() {
   const { id } = useParams();
@@ -112,12 +113,12 @@ export default function PatientProfilePage() {
     uniqueDepts[0] ??
     null;
   const docName =
-    patientAppts.find((a) => a.doctorName)?.doctorName ??
-    opdVisits[0]?.doctorName ??
+    formatPersonName(patientAppts.find((a) => a.doctorName)?.doctorName) ||
+    formatPersonName(opdVisits[0]?.doctorName) ||
     (patient.doctorId ? `Doctor #${patient.doctorId}` : null);
   const uniqueDoctors = [
     ...new Set(
-      [...opdVisits.map((v) => v.doctorName), ...patientAppts.map((a) => a.doctorName)].filter(
+      [...opdVisits.map((v) => formatPersonName(v.doctorName)), ...patientAppts.map((a) => formatPersonName(a.doctorName))].filter(
         Boolean
       )
     ),
@@ -143,7 +144,7 @@ export default function PatientProfilePage() {
     <div className="pp">
       <ConfirmDialog
         isOpen={deleteOpen}
-        message={`Delete patient ${patient.name} (${patient.id})? This cannot be undone.`}
+        message={`Delete patient ${formatPersonName(patient.name)} (${patient.id})? This cannot be undone.`}
         onCancel={() => setDeleteOpen(false)}
         onConfirm={() => {
           deletePatient.mutate(patient.dbId ?? patient.id, {

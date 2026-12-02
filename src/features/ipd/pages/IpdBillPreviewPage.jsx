@@ -47,6 +47,7 @@ import { IPD_PAYMENT_TYPE_INSURANCE_PAY_AND_CLAIM } from '@/features/ipd/utils/i
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 
 import '@/features/opd/billing/pages/ViewBillPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function chargeHeadsMatch(prev, next) {
   if (prev === next) return true;
@@ -459,7 +460,7 @@ export default function IpdBillPreviewPage() {
           title={pageTitle}
           subtitle={
             preview
-              ? `${admissionLabel} · ${preview.patient_name || ''} · ${preview.ward_name}/${preview.bed_number} · ${preview.length_of_stay_days ?? 0} day(s)`
+              ? `${admissionLabel} · ${formatPersonName(preview.patient_name) || ''} · ${preview.ward_name}/${preview.bed_number} · ${preview.length_of_stay_days ?? 0} day(s)`
               : admissionId
                 ? `Admission #${admissionId}`
                 : 'Daily charges and hospital totals'

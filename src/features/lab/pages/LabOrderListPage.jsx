@@ -31,6 +31,7 @@ import LabReportDetailModal from '@/features/lab/components/LabReportDetailModal
 import { toast } from '@/shared/utils/toast';
 import { visitLocationLabel, normalizeEncounterType } from '@/features/lab/utils/visitLocation';
 import '../styles/lab.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const labUploadPath = (id) => `/lab/orders/${id}/upload`;
 const PAGE_SIZE = 10;
@@ -55,9 +56,9 @@ function reportFromOrderDetail(order, fallback) {
     reportId: `RPT-${reportDbId}`,
     orderId: order.id ?? fallback?.id,
     patientId: order.patientId ?? fallback?.patientId,
-    patientName: order.patientName ?? fallback?.patientName,
+    patientName: formatPersonName(order.patientName) ?? formatPersonName(fallback?.patientName),
     testName: order.testName ?? fallback?.testName,
-    doctorName: order.doctorName ?? fallback?.doctorName,
+    doctorName: formatPersonName(order.doctorName) ?? formatPersonName(fallback?.doctorName),
     encounterType: order.encounterType ?? fallback?.encounterType,
     wardName: order.wardName ?? fallback?.wardName,
     bedNumber: order.bedNumber ?? fallback?.bedNumber,
@@ -290,7 +291,7 @@ export default function LabOrderListPage() {
               id="lab-orders-search"
               type="search"
               className="search-input"
-              placeholder="Patient, ID, test, doctor..."
+              placeholder="Patient, ID, Test, Doctor..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -382,7 +383,7 @@ export default function LabOrderListPage() {
                       return (
                       <tr key={o.id}>
                         <td className="lab-archive-patient" data-label="Patient Name">
-                          <span className="lab-archive-patient__name">{o.patientName}</span>
+                          <span className="lab-archive-patient__name">{formatPersonName(o.patientName)}</span>
                           <span className="lab-archive-meta lab-archive-patient__id">{o.patientId}</span>
                         </td>
                         <td data-label="Source">
@@ -390,7 +391,7 @@ export default function LabOrderListPage() {
                         </td>
                         <td className="lab-location-cell" data-label="Ward">{location.ward}</td>
                         <td className="lab-location-cell" data-label="Bed">{location.bed}</td>
-                        <td data-label="Doctor">{o.doctorName}</td>
+                        <td data-label="Doctor">{formatPersonName(o.doctorName)}</td>
                         <td data-label="Test">{o.testName}</td>
                         <td data-label="Price">{formatCurrency(o.price, { empty: '—' })}</td>
                         <td data-label="Priority">

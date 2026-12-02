@@ -35,6 +35,7 @@ import {
   paymentTypeQueryValue,
 } from '@/features/ipd/utils/ipdPaymentTypes';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const WARD_CHIP = {
   General: 'ipd-pl-chip--green',
@@ -202,7 +203,7 @@ export default function IpdPatientListPage() {
           uhid: row.uhid ?? row.patient_uid ?? row.patientUid,
           admission_id: row.admission_id ?? row.admissionId ?? row.id,
           admissionId: row.admission_id ?? row.admissionId ?? row.id,
-          patientName: row.patient_name ?? row.patientName ?? row.name,
+          patientName: formatPersonName(row.patient_name) ?? formatPersonName(row.patientName) ?? row.name,
           ageGender: row.age_gender ?? row.ageGender,
         }),
       );
@@ -356,7 +357,7 @@ export default function IpdPatientListPage() {
                 className="ipd-input"
                 value={search}
                 onChange={onFilterChange(setSearch, 'search')}
-                placeholder="Search patient by name or ID"
+                placeholder="Search Patient by Name or ID"
               />
             </div>
             <div
@@ -511,7 +512,7 @@ export default function IpdPatientListPage() {
                               }}
                             >
                               <td data-label="Patient">
-                                <strong>{row.patientName}</strong>
+                                <strong>{formatPersonName(row.patientName)}</strong>
                                 <div className="ipd-ins-meta">{row.ageGender}</div>
                               </td>
                               <td data-label="Patient ID">{row.uhid}</td>
@@ -671,7 +672,7 @@ export default function IpdPatientListPage() {
                             }}
                           >
                             <td data-label="Patient">
-                              <strong>{row.patient_name || '—'}</strong>
+                              <strong>{formatPersonName(row.patient_name) || '—'}</strong>
                               <div className="ipd-pl-patient__id">
                                 {row.patient_uid || '—'}
                               </div>

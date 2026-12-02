@@ -117,7 +117,7 @@ export function appointmentToVisitRow(appt) {
     appointmentDbId: isIpdEncounter(appt) ? null : (appt.dbId ?? null),
     patientUid,
     patientId: appt.patientDbId ?? null,
-    name: appt.patientName ?? '',
+    name: formatPersonName(appt.patientName),
     age: appt.patientAge ?? null,
     dob: appt.dob ?? appt.dateOfBirth ?? appt.date_of_birth ?? null,
     gender: appt.patientGender ?? '—',
@@ -151,7 +151,7 @@ export function visitRowToPatientSummary(row) {
     id: uid,
     patientUid: uid,
     patientId: row.patientId,
-    name: row.name,
+    name: formatPersonName(row.name),
     age: row.age,
     dob: row.dob ?? null,
     gender: row.gender,
@@ -169,7 +169,7 @@ export function appointmentToPatientSummary(appt) {
     id: uid,
     patientUid: uid,
     patientId: numericId != null ? Number(numericId) : null,
-    name: appt.patientName ?? '',
+    name: formatPersonName(appt.patientName),
     age: appt.patientAge ?? null,
     dob: appt.dob ?? appt.dateOfBirth ?? appt.date_of_birth ?? null,
     gender: appt.patientGender ?? '—',
@@ -246,7 +246,7 @@ export function mapDoctorPatientVisitItem(row) {
     patient_uid: row.patient_uid ?? null,
     patient_name: formatPersonName(row.patient_name ?? ''),
     doctor_id: row.doctor_id,
-    doctor_name: row.doctor_name ?? '',
+    doctor_name: formatPersonName(row.doctor_name ?? ''),
     department_name: row.department_name ?? row.department ?? null,
     department: row.department ?? row.department_name ?? null,
     specialization: row.specialization ?? null,
@@ -254,13 +254,13 @@ export function mapDoctorPatientVisitItem(row) {
     notes: row.notes ?? null,
     visit_number: row.visit_number ?? null,
     recorded_by: row.recorded_by,
-    recorded_by_name: row.recorded_by_name ?? '',
+    recorded_by_name: formatPersonName(row.recorded_by_name ?? ''),
     created_at: row.created_at ?? null,
     updated_by: row.updated_by ?? null,
-    updated_by_name: row.updated_by_name ?? null,
+    updated_by_name: formatPersonName(row.updated_by_name) || null,
     updated_at: row.updated_at ?? null,
     is_voided: Boolean(row.is_voided),
-    voided_by_name: row.voided_by_name ?? null,
+    voided_by_name: formatPersonName(row.voided_by_name) || null,
     voided_at: row.voided_at ?? null,
     void_reason: row.void_reason ?? null,
   };
@@ -283,7 +283,7 @@ function mapDoctorVitalHistoryEntry(vital) {
   return {
     history_id: vital.history_id ?? vital.id,
     recorded_at: vital.recorded_at,
-    recorded_by: vital.recorded_by_name ?? vital.recorded_by ?? null,
+    recorded_by: formatPersonName(vital.recorded_by_name ?? vital.recorded_by) || null,
     status: vital.status ?? 'recorded',
     temperature: vital.temperature,
     blood_pressure: vital.blood_pressure,
@@ -315,7 +315,7 @@ export function withAssembledDoctorVitalHistory(latest, items = []) {
 /** Map one vitals row from GET /doctor/patients/{id}/vitals (nurse fields, doctor read-only). */
 export function mapDoctorVitalItem(row) {
   if (!row) return null;
-  const recordedByName = row.recorded_by_name ?? row.nurse_name ?? null;
+  const recordedByName = formatPersonName(row.recorded_by_name ?? row.nurse_name) || null;
   const history =
     Array.isArray(row.history) && row.history.length
       ? [...row.history]
@@ -331,7 +331,7 @@ export function mapDoctorVitalItem(row) {
     bed_number: row.bed_number ?? null,
     ward_name: row.ward_name ?? null,
     doctor_id: row.doctor_id ?? null,
-    doctor_name: row.doctor_name ?? null,
+    doctor_name: formatPersonName(row.doctor_name) || null,
     recorded_by: recordedByName,
     recorded_by_name: recordedByName,
     temperature: row.temperature ?? null,
@@ -368,9 +368,7 @@ function mapDoctorNoteHistoryEntry(note, fallbackCreatedBy = null) {
     created_at: note.created_at,
     created_by:
       note.created_by ??
-      note.created_by_name ??
-      note.nurse_name ??
-      fallbackCreatedBy,
+      (formatPersonName(note.created_by_name ?? note.nurse_name ?? fallbackCreatedBy) || null),
     status: note.status ?? 'active',
     symptoms: note.symptoms,
     treatment_response: note.treatment_response,
@@ -396,7 +394,7 @@ export function withAssembledDoctorNoteHistory(latest, items = []) {
 /** Map one nursing note from GET /doctor/patients/{id}/notes. */
 export function mapDoctorNoteItem(row) {
   if (!row) return null;
-  const createdBy = row.created_by_name ?? row.nurse_name ?? null;
+  const createdBy = formatPersonName(row.created_by_name ?? row.nurse_name) || null;
   const history =
     Array.isArray(row.history) && row.history.length
       ? [...row.history]
@@ -412,9 +410,9 @@ export function mapDoctorNoteItem(row) {
     bed_number: row.bed_number ?? null,
     ward_name: row.ward_name ?? null,
     doctor_id: row.doctor_id ?? null,
-    doctor_name: row.doctor_name ?? null,
+    doctor_name: formatPersonName(row.doctor_name) || null,
     nurse_id: row.nurse_id ?? null,
-    nurse_name: row.nurse_name ?? createdBy,
+    nurse_name: formatPersonName(row.nurse_name ?? createdBy),
     created_by: createdBy,
     created_by_name: createdBy,
     symptoms: row.symptoms ?? null,

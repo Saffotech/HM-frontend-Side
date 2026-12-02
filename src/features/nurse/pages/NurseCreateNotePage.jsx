@@ -20,6 +20,7 @@ import { toast } from '@/shared/utils/toast';
 
 import { ROUTES } from '@/shared/constants';
 import { formatPatientIdDisplay } from '@/shared/api/mappers/nurseMapper';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 
 
@@ -151,7 +152,7 @@ export default function NurseCreateNotePage() {
   });
   const patientMeta = bedPatient
     ? {
-        patient_name: bedPatient.patient_name || 'Unknown Patient',
+        patient_name: formatPersonName(bedPatient.patient_name) || 'Unknown Patient',
         patientUid: bedPatient.patientUid || '',
         bed_number: bedPatient.bed_number || '—',
       }
@@ -174,7 +175,7 @@ export default function NurseCreateNotePage() {
 
             <div>
 
-              <h1 className="nurse-vital-detail__name">{patientMeta?.patient_name || 'Unknown Patient'}</h1>
+              <h1 className="nurse-vital-detail__name">{formatPersonName(patientMeta?.patient_name) || 'Unknown Patient'}</h1>
 
               <p className="nurse-vital-detail__meta-line">
 

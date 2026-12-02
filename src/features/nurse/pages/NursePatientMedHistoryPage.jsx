@@ -9,6 +9,7 @@ import { QueryFeedback } from '@/shared/components/common';
 import { useNursePatientMedHistoryQuery } from '@/shared/hooks/queries/useNurseQuery';
 import { ROUTES } from '@/shared/constants';
 import './NursePatientMedHistoryPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 
@@ -148,7 +149,7 @@ export default function NursePatientMedHistoryPage() {
       {
         header: 'By',
         render: (row) => {
-          const name = String(row.administered_by_name || row.administered_by || '').trim();
+          const name = String(formatPersonName(row.administered_by_name) || row.administered_by || '').trim();
           if (!name) return '—';
           return <span className="nurse-med-history__by">{name}</span>;
         },

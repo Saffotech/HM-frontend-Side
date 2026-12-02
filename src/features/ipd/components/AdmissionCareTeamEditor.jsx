@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/shared/components/common';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import {
   useAddIpdCareTeamDoctorMutation,
   useIpdDepartmentsQuery,
@@ -33,7 +34,7 @@ function displayName(value) {
 function hasPrimaryDoctor(admission) {
   const id = admission?.doctor_id;
   if (id != null && String(id).trim() !== '') return true;
-  return Boolean(displayName(admission?.doctor_name));
+  return Boolean(displayName(formatPersonName(admission?.doctor_name)));
 }
 
 function buildCareTeamMembers(admission, visits = [], careTeam = []) {
@@ -41,7 +42,7 @@ function buildCareTeamMembers(admission, visits = [], careTeam = []) {
   const seen = new Set();
 
   const primaryId = admission?.doctor_id != null ? String(admission.doctor_id) : '';
-  const primaryName = displayName(admission?.doctor_name);
+  const primaryName = displayName(formatPersonName(admission?.doctor_name));
   if (primaryId || primaryName) {
     const key = memberKey(primaryId, primaryName);
     seen.add(key);
@@ -58,7 +59,7 @@ function buildCareTeamMembers(admission, visits = [], careTeam = []) {
 
   for (const extra of careTeam) {
     const id = extra?.doctor_id != null ? String(extra.doctor_id) : '';
-    const name = displayName(extra?.doctor_name);
+    const name = displayName(formatPersonName(extra?.doctor_name));
     if (!id && !name) continue;
     const key = memberKey(id, name);
     if (seen.has(key)) continue;
@@ -76,7 +77,7 @@ function buildCareTeamMembers(admission, visits = [], careTeam = []) {
 
   for (const visit of visits) {
     const id = visit?.doctor_id != null ? String(visit.doctor_id) : '';
-    const name = displayName(visit?.doctor_name);
+    const name = displayName(formatPersonName(visit?.doctor_name));
     if (!id && !name) continue;
     const key = memberKey(id, name);
     if (seen.has(key)) continue;
@@ -159,7 +160,7 @@ export default function AdmissionCareTeamEditor({
 
     const key = memberKey(doctorId, selectedDoctor.name);
     const already = members.some(
-      (m) => memberKey(m.doctorId, m.doctorName) === key,
+      (m) => memberKey(m.doctorId, formatPersonName(m.doctorName)) === key,
     );
     if (already) {
       setError('This doctor is already associated with this patient.');
@@ -242,7 +243,7 @@ export default function AdmissionCareTeamEditor({
             <tbody>
               {members.map((row) => (
                 <tr key={row.key}>
-                  <td data-label="Doctor">{row.doctorName}</td>
+                  <td data-label="Doctor">{formatPersonName(row.doctorName)}</td>
                   <td data-label="Department">{row.departmentName}</td>
                   <td data-label="Role">
                     <span
@@ -266,7 +267,7 @@ export default function AdmissionCareTeamEditor({
                           size="sm"
                           onClick={() => onRemove(row)}
                           disabled={busy}
-                          aria-label={`Remove ${row.doctorName}`}
+                          aria-label={`Remove ${formatPersonName(row.doctorName)}`}
                         >
                           Remove
                         </Button>
@@ -323,7 +324,7 @@ export default function AdmissionCareTeamEditor({
             >
               <option value="">
                 {!departmentId
-                  ? 'Select department first…'
+                  ? 'Select Department First…'
                   : doctorsQuery.isLoading
                     ? 'Loading doctors…'
                     : (doctorsQuery.data ?? []).length === 0
@@ -332,7 +333,7 @@ export default function AdmissionCareTeamEditor({
               </option>
               {(doctorsQuery.data ?? []).map((doc) => (
                 <option key={doc.id} value={doc.id}>
-                  {doc.name}
+                  {formatPersonName(doc.name)}
                 </option>
               ))}
             </select>

@@ -24,6 +24,7 @@ import {
 } from '@/features/manager/hooks/useOpdBedsQuery';
 import { Button, ConfirmDialog, Input, QueryFeedback } from '@/shared/components/common';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const WARD_PREFIX = {
   General: 'G-',
@@ -1194,7 +1195,7 @@ export default function ManagerOpdBedsSection({
                           </span>
                         </td>
                         <td className="aos-beds__patient" data-label="Patient">
-                          {bed.patient_name || bed.patient_uid || (
+                          {formatPersonName(bed.patient_name) || bed.patient_uid || (
                             <span className="aos-table__muted">—</span>
                           )}
                         </td>

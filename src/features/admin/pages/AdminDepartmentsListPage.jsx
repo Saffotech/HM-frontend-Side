@@ -93,7 +93,7 @@ export default function AdminDepartmentsListPage() {
             <SearchBar
               value={search}
               onChange={setSearch}
-              placeholder="Search by name or code…"
+              placeholder="Search by Name or Code…"
             />
             <Select
               value={typeFilter}

@@ -482,7 +482,7 @@ export default function LoginPage() {
       const result = await signIn(trimmed);
       clearPasswordChangedNotice();
       setPasswordNotice(false);
-      const rawName = result.profile?.full_name || result.profile?.name || '';
+      const rawName = formatPersonName(result.profile?.full_name) || result.profile?.name || '';
       const name = rawName ? formatPersonName(rawName) : 'back';
       toast.success(`Welcome, ${name}`);
       navigate(result.destination, { replace: true });

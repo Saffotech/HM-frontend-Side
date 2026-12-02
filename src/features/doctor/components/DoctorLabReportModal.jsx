@@ -11,6 +11,7 @@ import { toast } from '@/shared/utils/toast';
 import { isSupersededSessionError } from '@/components/security/httpSessionPolicy';
 import StatusPill from './StatusPill';
 import '../styles/doctor-ui.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatReportDate(iso) {
   if (!iso) return '—';
@@ -101,7 +102,7 @@ export default function DoctorLabReportModal({ test, open, onClose }) {
     if (!test) return null;
     return {
       testName: test.testName,
-      patientName: test.patientName,
+      patientName: formatPersonName(test.patientName),
       patientId: test.patientId,
       category: test.category,
       priority: test.priority,
@@ -158,7 +159,7 @@ export default function DoctorLabReportModal({ test, open, onClose }) {
         <div className="doc-lab-report-modal__meta">
           <div>
             <span className="doc-lab-report-modal__label">Patient</span>
-            <strong>{summary?.patientName ?? test.patientName}</strong>
+            <strong>{formatPersonName(summary?.patientName) ?? formatPersonName(test.patientName)}</strong>
             <span className="text-muted">{summary?.patientId ?? test.patientId}</span>
           </div>
           <div>
@@ -190,9 +191,9 @@ export default function DoctorLabReportModal({ test, open, onClose }) {
               <p className="text-muted">Report details are not available yet.</p>
             ) : null}
 
-            {summary?.uploadedByName && summary.uploadedByName !== '—' ? (
+            {formatPersonName(summary?.uploadedByName) && formatPersonName(summary.uploadedByName) !== '—' ? (
               <p className="doc-lab-report-modal__uploader text-muted">
-                Uploaded by {summary.uploadedByName}
+                Uploaded by {formatPersonName(summary.uploadedByName)}
                 {summary.uploadedAt ? ` · ${formatReportDate(summary.uploadedAt)}` : ''}
               </p>
             ) : null}

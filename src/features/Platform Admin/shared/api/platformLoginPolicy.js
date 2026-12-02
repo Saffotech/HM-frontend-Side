@@ -1,3 +1,4 @@
+import { formatPersonName } from "../../../../shared/utils/formatPersonName.js";
 import { PlatformApiError } from "./platformErrors.js";
 
 /** Backend role names from seed. Demo portal passwords are not a session. */
@@ -48,7 +49,7 @@ export function sessionFromLogin(portal, email, body) {
     refreshToken: body.refresh_token || "",
     profile: {
       userId: body.user_id,
-      name: body.first_name || trimmedEmail,
+      name: body.first_name ? formatPersonName(body.first_name) : trimmedEmail,
       email: trimmedEmail,
       role: body.role,
       tenantId: null,

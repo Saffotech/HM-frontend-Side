@@ -4,7 +4,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Briefcase,
@@ -16,6 +16,7 @@ import {
   Upload,
   User,
   X,
+  LogOut,
 } from 'lucide-react';
 import useIpdBackNavigation from '@/features/ipd/hooks/useIpdBackNavigation';
 import {
@@ -30,6 +31,12 @@ import {
 } from '@/features/ipd/hooks/useIpdQuery';
 import { useIpdPermissionSet } from '@/features/ipd/hooks/useIpdPermission';
 import { ROUTES } from '@/shared/constants';
+import { useAuthStore } from '@/shared/store/useAuthStore';
+import useLogoutConfirmation from '@/shared/hooks/useLogoutConfirmation';
+import {
+  HospitalProfileHeader,
+  HospitalProfileLoading,
+} from '@/shared/components/hospitalProfile/HospitalProfileChrome';
 import {
   Button,
   ConfirmDialog,
@@ -39,7 +46,6 @@ import {
   ProfilePhotoCropDialog,
 } from '@/shared/components/common';
 import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
-import PageSpinner from '@/shared/components/PageSpinner';
 import { toast } from '@/shared/utils/toast';
 import { formatPhoneDisplay } from '@/shared/utils/phoneCountryCode';
 import { formatPhoneInput } from '@/shared/utils/validators';
@@ -49,7 +55,7 @@ import {
   parseProfileLanguages,
 } from '@/shared/utils/profileTextFormat';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
-import './IpdProfilePage.css';
+import '@/shared/styles/hospitalProfile.css';
 
 const GENDER_OPTIONS = [
   { value: 1, label: 'Male' },
@@ -205,10 +211,10 @@ function buildDirtyPayload(form, baseline) {
 function ReadField({ label, value }) {
   const display = displayProfileText(value);
   return (
-    <div className="opd-profile-field">
-      <span className="opd-profile-field__label">{label}</span>
+    <div className="hospital-profile-field">
+      <span className="hospital-profile-field__label">{label}</span>
       <p
-        className={`opd-profile-field__value${!display ? ' opd-profile-field__value--empty' : ''}`}
+        className={`hospital-profile-field__value${!display ? ' hospital-profile-field__value--empty' : ''}`}
       >
         {display || 'Not set'}
       </p>
@@ -219,6 +225,12 @@ function ReadField({ label, value }) {
 export default function IpdProfilePage() {
   const location = useLocation();
   const goBack = useIpdBackNavigation(ROUTES.IPD_DASHBOARD);
+  const navigate = useNavigate();
+  const { logout } = useAuthStore();
+  const logoutConfirmation = useLogoutConfirmation(() => {
+    logout();
+    navigate(ROUTES.LOGIN);
+  });
   const {
     canViewProfile,
     canUpdateProfile,
@@ -470,18 +482,26 @@ export default function IpdProfilePage() {
 
   if (!canViewProfile) {
     return (
-      <EmptyState
+      <div className="hospital-profile-page">
+        <HospitalProfileHeader onDashboard={goBack} />
+        <EmptyState
         icon={User}
         title="Profile unavailable"
         description="You do not have permission to view the IPD profile."
       />
+      <div style={{ marginTop: '1rem' }}>
+        <Button variant="ghost" onClick={goBack}>
+            <ArrowLeft size={16} /> Dashboard
+          </Button>
+      </div>
+        </div>
     );
   }
 
   if (isLoading) {
     return (
       <>
-        <PageSpinner />
+        <HospitalProfileLoading onDashboard={goBack} />
       </>
     );
   }
@@ -489,6 +509,8 @@ export default function IpdProfilePage() {
   if (isError) {
     return (
       <>
+        <div className="hospital-profile-page">
+        <HospitalProfileHeader onDashboard={goBack} />
         <EmptyState
           icon={User}
           title="Could not load profile"
@@ -501,13 +523,14 @@ export default function IpdProfilePage() {
                 : 'Something went wrong. Please try again.')
           }
         />
-        <div style={{ marginTop: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <Button variant="primary" onClick={() => refetch()}>
-            Try again
+        <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem' }}>
+          <Button variant="outline" onClick={() => refetch()}>
+            Retry
           </Button>
-          <Button variant="outline" onClick={goBack}>
-            <ArrowLeft size={16} /> Back to dashboard
+          <Button variant="ghost" onClick={goBack}>
+            <ArrowLeft size={16} /> Dashboard
           </Button>
+        </div>
         </div>
       </>
     );
@@ -516,15 +539,18 @@ export default function IpdProfilePage() {
   if (!profile) {
     return (
       <>
+        <div className="hospital-profile-page">
+        <HospitalProfileHeader onDashboard={goBack} />
         <EmptyState
           icon={User}
           title="IPD profile not found"
           description="Contact admin to create your IPD profile."
         />
         <div style={{ marginTop: '1rem' }}>
-          <Button variant="outline" onClick={goBack}>
-            <ArrowLeft size={16} /> Back to dashboard
+          <Button variant="ghost" onClick={goBack}>
+            <ArrowLeft size={16} /> Dashboard
           </Button>
+        </div>
         </div>
       </>
     );
@@ -536,33 +562,34 @@ export default function IpdProfilePage() {
 
   return (
     <>
-      <div className="opd-profile-page">
-        <div className="opd-profile-card">
-          <div className="opd-profile-hero">
-            <div className="opd-profile-avatar-wrap" ref={avatarWrapRef}>
+      <div className="hospital-profile-page">
+        <HospitalProfileHeader onDashboard={goBack} />
+        <div className="hospital-profile-card">
+          <div className="hospital-profile-hero">
+            <div className="hospital-profile-avatar-wrap" ref={avatarWrapRef}>
               <button
                 type="button"
-                className="opd-profile-avatar-trigger"
+                className="hospital-profile-avatar"
                 onClick={() => setAvatarMenuOpen((open) => !open)}
                 aria-expanded={avatarMenuOpen}
                 aria-haspopup="menu"
                 aria-label="Profile photo options"
               >
                 {imageUrl ? (
-                  <img src={imageUrl} alt="" className="opd-profile-avatar-img" />
+                  <img src={imageUrl} alt="" className="hospital-profile-avatar__img" />
                 ) : (
-                  <div className="opd-profile-avatar-fallback" aria-hidden>
-                    {(profile.first_name || 'R').charAt(0).toUpperCase()}
+                  <div className="hospital-profile-avatar__placeholder" aria-hidden>
+                    <User size={34} strokeWidth={1.75} />
                   </div>
                 )}
               </button>
 
               {avatarMenuOpen ? (
-                <div className="opd-profile-avatar-menu" role="menu">
+                <div className="hospital-profile-avatar-menu" role="menu">
                   <button
                     type="button"
                     role="menuitem"
-                    className="opd-profile-avatar-menu__item"
+                    className="hospital-profile-avatar-menu__item"
                     onClick={handleAvatarUploadClick}
                     disabled={uploadImage.isPending || !canUploadProfileImage}
                   >
@@ -572,7 +599,7 @@ export default function IpdProfilePage() {
                   <button
                     type="button"
                     role="menuitem"
-                    className="opd-profile-avatar-menu__item opd-profile-avatar-menu__item--danger"
+                    className="hospital-profile-avatar-menu__item hospital-profile-avatar-menu__item--danger"
                     onClick={handleAvatarRemoveClick}
                     disabled={
                       deleteImage.isPending || !hasProfileImage || !canDeleteProfileImage
@@ -593,49 +620,57 @@ export default function IpdProfilePage() {
                 disabled={uploadImage.isPending}
               />
             </div>
-            <div className="opd-profile-hero__meta">
-              <div className="opd-profile-hero__top">
+            <div className="hospital-profile-hero__meta">
+              <div className="hospital-profile-hero__top">
                 <div>
-                  <h2 className="opd-profile-hero__name">{displayName}</h2>
-                  <p className="opd-profile-hero__sub">{profile.email}</p>
+                  <h2 className="hospital-profile-hero__name">{displayName}</h2>
+                  <p className="hospital-profile-hero__sub">{profile.email}</p>
                 </div>
+                <button
+                  type="button"
+                  className="hospital-profile-logout"
+                  onClick={logoutConfirmation.requestLogout}
+                >
+                  <LogOut size={15} aria-hidden />
+                  Log out
+                </button>
               </div>
-              <div className="opd-profile-hero__tags">
-                {roleName ? <span className="opd-profile-tag">{roleName}</span> : null}
+              <div className="hospital-profile-hero__tags">
+                {roleName ? <span className="hospital-profile-tag">{roleName}</span> : null}
                 <span
-                  className={`opd-profile-tag ${profile.is_profile_completed
-                      ? 'opd-profile-tag--ok'
-                      : 'opd-profile-tag--warn'
+                  className={`hospital-profile-tag ${profile.is_profile_completed
+                      ? 'hospital-profile-tag--ok'
+                      : 'hospital-profile-tag--warn'
                     }`}
                 >
                   {profile.is_profile_completed ? 'Profile complete' : 'Incomplete'}
                 </span>
                 {profile.is_active ? (
-                  <span className="opd-profile-tag opd-profile-tag--ok">Active</span>
+                  <span className="hospital-profile-tag hospital-profile-tag--ok">Active</span>
                 ) : (
-                  <span className="opd-profile-tag opd-profile-tag--warn">Inactive</span>
+                  <span className="hospital-profile-tag hospital-profile-tag--warn">Inactive</span>
                 )}
               </div>
               {/* Nurse Phase 2 by Atharva — completion progress + updated ago side by side */}
-              <div className="opd-profile-hero__status-row">
+              <div className="hospital-profile-hero__status-row">
                 <div
-                  className="opd-profile-progress"
+                  className="hospital-profile-progress"
                   role="progressbar"
                   aria-valuenow={completionPct}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-label="Profile completion"
                 >
-                  <div className="opd-profile-progress__track">
+                  <div className="hospital-profile-progress__track">
                     <div
-                      className="opd-profile-progress__fill"
+                      className="hospital-profile-progress__fill"
                       style={{ width: `${completionPct}%` }}
                     />
                   </div>
-                  <span className="opd-profile-progress__label">{completionPct}% complete</span>
+                  <span className="hospital-profile-progress__label">{completionPct}% complete</span>
                 </div>
                 {formatUpdatedAgo(profile.updated_at) ? (
-                  <p className="opd-profile-hero__updated">
+                  <p className="hospital-profile-hero__updated">
                     Profile updated {formatUpdatedAgo(profile.updated_at)}
                   </p>
                 ) : null}
@@ -644,8 +679,8 @@ export default function IpdProfilePage() {
           </div>
 
           {/* Nurse Phase 2 by Atharva — tabs: one section visible; Account default */}
-          <div className="opd-profile-page__toolbar">
-            <div className="opd-profile-tabs" role="tablist" aria-label="Profile sections">
+          <div className="hospital-profile-page__toolbar">
+            <div className="hospital-profile-tabs" role="tablist" aria-label="Profile sections">
               {[
                 { id: 'account', label: 'Account', icon: Shield },
                 { id: 'professional', label: 'Professional', icon: Briefcase },
@@ -659,7 +694,7 @@ export default function IpdProfilePage() {
                     type="button"
                     role="tab"
                     aria-selected={activeTab === tab.id}
-                    className={`opd-profile-tab${activeTab === tab.id ? ' is-active' : ''}`}
+                    className={`hospital-profile-tab${activeTab === tab.id ? ' is-active' : ''}`}
                     onClick={() => setActiveTab(tab.id)}
                   >
                     <Icon size={15} aria-hidden />
@@ -668,7 +703,7 @@ export default function IpdProfilePage() {
                 );
               })}
             </div>
-            <div className="opd-profile-page__actions" style={activeTab === 'security' ? { display: 'none' } : undefined}>
+            <div className="hospital-profile-page__actions" style={activeTab === 'security' ? { display: 'none' } : undefined}>
               {editing ? (
                 <>
                   <Button variant="outline" size="sm" onClick={handleCancel} disabled={saving}>
@@ -701,18 +736,18 @@ export default function IpdProfilePage() {
           </div>
 
           {activeTab === 'security' ? <ChangePasswordSection /> : (
-          <form id="ipd-profile-form" className="opd-profile-body" onSubmit={handleSave}>
+          <form id="ipd-profile-form" className="hospital-profile-body" onSubmit={handleSave}>
             {activeTab === 'account' && (
               <section
                 id="ipd-profile-section-account"
-                className="opd-profile-section is-active"
+                className="hospital-profile-section is-active"
                 role="tabpanel"
               >
-                <h3 className="opd-profile-section__title">
+                <h3 className="hospital-profile-section__title">
                   <Shield size={16} aria-hidden /> Account
                 </h3>
 
-                <div className="opd-profile-grid">
+                <div className="hospital-profile-grid">
                   <ReadField label="First name" value={profile.first_name ? formatPersonName(profile.first_name) : profile.first_name} />
                   <ReadField label="Last name" value={profile.last_name ? formatPersonName(profile.last_name) : profile.last_name} />
                   <ReadField label="Email" value={profile.email} />
@@ -726,28 +761,28 @@ export default function IpdProfilePage() {
             {activeTab === 'professional' && (
               <section
                 id="ipd-profile-section-professional"
-                className="opd-profile-section is-active"
+                className="hospital-profile-section is-active"
                 role="tabpanel"
               >
-                <h3 className="opd-profile-section__title">
+                <h3 className="hospital-profile-section__title">
                   <Briefcase size={16} aria-hidden /> Professional
                 </h3>
-                <div className="opd-profile-grid">
+                <div className="hospital-profile-grid">
                   {editing && form ? (
                     <>
-                      <label className="opd-profile-field">
-                        <span className="opd-profile-field__label">Qualification</span>
+                      <label className="hospital-profile-field">
+                        <span className="hospital-profile-field__label">Qualification</span>
                         <input
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           value={form.qualification}
                           maxLength={255}
                           onChange={(e) => setTextField('qualification', e.target.value)}
                         />
                       </label>
-                      <label className="opd-profile-field">
-                        <span className="opd-profile-field__label">Experience (years)</span>
+                      <label className="hospital-profile-field">
+                        <span className="hospital-profile-field__label">Experience (years)</span>
                         <input
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           type="number"
                           min={0}
                           max={60}
@@ -755,23 +790,23 @@ export default function IpdProfilePage() {
                           onChange={(e) => setField('experience_years', e.target.value)}
                         />
                       </label>
-                      <div className="opd-profile-field opd-profile-field--span">
-                        <span className="opd-profile-field__label">Languages</span>
-                        <div className="opd-profile-lang-row">
+                      <div className="hospital-profile-field hospital-profile-field--span">
+                        <span className="hospital-profile-field__label">Languages</span>
+                        <div className="hospital-profile-lang-row">
                           {parseProfileLanguages(form.languages).map((lang) => (
                             <button
                               key={lang}
                               type="button"
-                              className="opd-profile-lang-chip"
+                              className="hospital-profile-lang-chip"
                               onClick={() => removeLanguage(lang)}
                             >
                               {lang} ×
                             </button>
                           ))}
                         </div>
-                        <div className="opd-profile-lang-add">
+                        <div className="hospital-profile-lang-add">
                           <input
-                            className="opd-profile-input"
+                            className="hospital-profile-input"
                             placeholder="Add language"
                             value={langDraft}
                             onChange={(e) => setLangDraft(capitalizeFirst(e.target.value))}
@@ -792,10 +827,10 @@ export default function IpdProfilePage() {
                           </Button>
                         </div>
                       </div>
-                      <label className="opd-profile-field opd-profile-field--span">
-                        <span className="opd-profile-field__label">Bio</span>
+                      <label className="hospital-profile-field hospital-profile-field--span">
+                        <span className="hospital-profile-field__label">Bio</span>
                         <textarea
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           rows={3}
                           value={form.bio}
                           onChange={(e) => setTextField('bio', e.target.value)}
@@ -831,38 +866,38 @@ export default function IpdProfilePage() {
             {activeTab === 'contact' && (
               <section
                 id="ipd-profile-section-contact"
-                className="opd-profile-section is-active"
+                className="hospital-profile-section is-active"
                 role="tabpanel"
               >
-                <h3 className="opd-profile-section__title">
+                <h3 className="hospital-profile-section__title">
                   <Phone size={16} aria-hidden /> Contact
                 </h3>
-                <div className="opd-profile-grid">
+                <div className="hospital-profile-grid">
                   {editing && form ? (
                     <>
-                      <label className="opd-profile-field">
-                        <span className="opd-profile-field__label">Phone</span>
+                      <label className="hospital-profile-field">
+                        <span className="hospital-profile-field__label">Phone</span>
                         <ProfilePhoneField
-                          inputClassName="opd-profile-input"
+                          inputClassName="hospital-profile-input"
                           phoneCode={form.phone_code}
                           phone={form.phone}
                           onPhoneCodeChange={(value) => setField('phone_code', value)}
                           onPhoneChange={(value) => setField('phone', value)}
                         />
                       </label>
-                      <label className="opd-profile-field">
-                        <span className="opd-profile-field__label">Emergency contact name</span>
+                      <label className="hospital-profile-field">
+                        <span className="hospital-profile-field__label">Emergency contact name</span>
                         <input
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           maxLength={120}
                           value={form.emergency_contact_name}
-                          onChange={(e) => setTextField('emergency_contact_name', e.target.value)}
+                          onChange={(e) => setField('emergency_contact_name', e.target.value)}
                         />
                       </label>
-                      <label className="opd-profile-field">
-                        <span className="opd-profile-field__label">Emergency phone</span>
+                      <label className="hospital-profile-field">
+                        <span className="hospital-profile-field__label">Emergency phone</span>
                         <input
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           type="tel"
                           inputMode="numeric"
                           autoComplete="tel"
@@ -877,10 +912,10 @@ export default function IpdProfilePage() {
                           }
                         />
                       </label>
-                      <label className="opd-profile-field">
-                        <span className="opd-profile-field__label">Gender</span>
+                      <label className="hospital-profile-field">
+                        <span className="hospital-profile-field__label">Gender</span>
                         <select
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           required
                           value={form.gender === '' || form.gender == null ? '' : form.gender}
                           onChange={(e) => {
@@ -900,7 +935,7 @@ export default function IpdProfilePage() {
                           ))}
                         </select>
                       </label>
-                      <div className="opd-profile-field">
+                      <div className="hospital-profile-field">
                         <DateInput
                           label="Date of birth"
                           className="profile-page-date-input"
@@ -910,28 +945,28 @@ export default function IpdProfilePage() {
                           placeholder="DD/MM/YYYY"
                         />
                       </div>
-                      <label className="opd-profile-field">
-                        <span className="opd-profile-field__label">City</span>
+                      <label className="hospital-profile-field">
+                        <span className="hospital-profile-field__label">City</span>
                         <input
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           maxLength={100}
                           value={form.city}
                           onChange={(e) => setTextField('city', e.target.value)}
                         />
                       </label>
-                      <label className="opd-profile-field">
-                        <span className="opd-profile-field__label">State</span>
+                      <label className="hospital-profile-field">
+                        <span className="hospital-profile-field__label">State</span>
                         <input
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           maxLength={100}
                           value={form.state}
                           onChange={(e) => setTextField('state', e.target.value)}
                         />
                       </label>
-                      <label className="opd-profile-field opd-profile-field--span">
-                        <span className="opd-profile-field__label">Address line</span>
+                      <label className="hospital-profile-field hospital-profile-field--span">
+                        <span className="hospital-profile-field__label">Address line</span>
                         <textarea
-                          className="opd-profile-input"
+                          className="hospital-profile-input"
                           rows={2}
                           value={form.address_line}
                           onChange={(e) => setTextField('address_line', e.target.value)}
@@ -946,7 +981,7 @@ export default function IpdProfilePage() {
                       />
                       <ReadField
                         label="Emergency contact name"
-                        value={profile.emergency_contact?.name}
+                        value={formatPersonName(profile.emergency_contact?.name)}
                       />
                       <ReadField
                         label="Emergency phone"
@@ -988,6 +1023,8 @@ export default function IpdProfilePage() {
         }}
         onConfirm={handleDeleteImage}
       />
+
+      {logoutConfirmation.dialog}
     </>
   );
 }

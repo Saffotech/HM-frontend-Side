@@ -19,6 +19,7 @@ import { InfoBox, InfoRow } from "../components/InvoiceParts";
 import "../Accountant.css";
 import "./InvoicesPayments.css";
 import "./Registrations.css";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 const TABS = ["To register", "Registered"];
 
@@ -82,11 +83,11 @@ export default function Registrations() {
   }, [load]);
 
   const waitingRows = useMemo(
-    () => waiting.filter((item) => includesQuery([item.hospitalName, item.city, item.contactPerson, item.agreedBy, item.plan, item.hospitalCode], search)),
+    () => waiting.filter((item) => includesQuery([item.hospitalName, item.city, formatPersonName(item.contactPerson), item.agreedBy, item.plan, item.hospitalCode], search)),
     [search, waiting],
   );
   const registeredRows = useMemo(
-    () => registered.filter((item) => includesQuery([item.hospitalName, item.city, item.contactPerson, item.agreedBy, item.plan, item.hospitalCode], search)),
+    () => registered.filter((item) => includesQuery([item.hospitalName, item.city, formatPersonName(item.contactPerson), item.agreedBy, item.plan, item.hospitalCode], search)),
     [registered, search],
   );
   const rows = tab === "To register" ? waitingRows : registeredRows;
@@ -121,7 +122,7 @@ export default function Registrations() {
 
   const waitingColumns = [
     { key: "hospital", label: "Hospital", render: hospitalCell },
-    { key: "contact", label: "Contact", render: (row) => <><span className="inv-name">{row.contactPerson}</span><span className="inv-sub">{formatPhoneDisplay(row.contactPhone)}</span></> },
+    { key: "contact", label: "Contact", render: (row) => <><span className="inv-name">{formatPersonName(row.contactPerson)}</span><span className="inv-sub">{formatPhoneDisplay(row.contactPhone)}</span></> },
     { key: "plan", label: "Agreed plan", render: (row) => <span className="inv-name">{row.plan || "—"} · {row.billingCycle || "—"}</span> },
     { key: "agreed", label: "Sent by CRM", render: (row) => <><span className="inv-name">{row.agreedBy || "—"}</span><span className="inv-sub">{formatDate(row.agreedAt)}</span></> },
     { key: "note", label: "Note from CRM", render: (row) => <span className="hr-note" title={row.handoverNote}>{row.handoverNote || "—"}</span> },
@@ -212,7 +213,7 @@ export default function Registrations() {
               </div>
               <div className="inv-hero-side">
                 <span className="hr-chip">{viewing.status === "Registered" ? "Registered" : "Waiting for registration"}</span>
-                <span className="inv-hero-due">Sent by {viewing.agreedBy || "CRM"} (CRM)</span>
+                <span className="inv-hero-due">Sent by {formatPersonName(viewing.agreedBy) || "CRM"} (CRM)</span>
               </div>
             </section>
 
@@ -226,7 +227,7 @@ export default function Registrations() {
                 {viewing.status === "Registered" && <InfoRow label="Hospital code" value={viewing.hospitalCode || "Not included in the queue response"} />}
               </InfoBox>
               <InfoBox title="Contact">
-                <InfoRow label="Contact person" value={viewing.contactPerson} />
+                <InfoRow label="Contact person" value={formatPersonName(viewing.contactPerson)} />
                 <InfoRow label="Designation" value={viewing.designation} />
                 <InfoRow label="Phone" value={formatPhoneDisplay(viewing.contactPhone)} />
                 <InfoRow label="Email" value={viewing.contactEmail} />
@@ -234,10 +235,10 @@ export default function Registrations() {
             </div>
 
             <InfoBox title={viewing.status === "Registered" ? "Registration" : "Handover from CRM"}>
-              <InfoRow label="Agreed by" value={viewing.agreedBy} />
+              <InfoRow label="Agreed by" value={formatPersonName(viewing.agreedBy)} />
               <InfoRow label="Agreed on" value={formatDateTime(viewing.agreedAt)} />
               <InfoRow label="Lead source" value={viewing.source} />
-              {viewing.status === "Registered" && <InfoRow label="Registered by" value={viewing.registeredBy} />}
+              {viewing.status === "Registered" && <InfoRow label="Registered by" value={formatPersonName(viewing.registeredBy)} />}
               {viewing.status === "Registered" && <InfoRow label="Registered on" value={formatDateTime(viewing.registeredAt)} />}
               {viewing.handoverNote && <p className="hr-handover">{viewing.handoverNote}</p>}
               {viewing.status === "Registered" && submitted && (

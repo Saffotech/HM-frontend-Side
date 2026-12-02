@@ -12,6 +12,7 @@ import NurseLayout from '@/features/nurse/components/NurseLayout';
 import { QueryFeedback } from '@/shared/components/common';
 import { useNurseMyDutyQuery } from '@/shared/hooks/queries/useNurseQuery';
 import '@/features/nurse/styles/nurse-my-duty.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function todayIso() {
   const d = new Date();
@@ -236,7 +237,7 @@ export default function NurseMyDutyPage() {
                   <tbody>
                     {myBeds.map((bed) => {
                       const until = formatAssignedUntil(bed.assigned_until);
-                      const occupied = Boolean(bed.is_occupied || bed.patient_name);
+                      const occupied = Boolean(bed.is_occupied || formatPersonName(bed.patient_name));
                       return (
                         <tr
                           key={bed.id ?? `${bed.ward_name}-${bed.bed_number}`}
@@ -262,7 +263,7 @@ export default function NurseMyDutyPage() {
                             </span>
                           </td>
                           <td className={occupied ? '' : 'nurse-my-duty__muted'} data-label="Patient">
-                            {occupied ? bed.patient_name : '—'}
+                            {occupied ? formatPersonName(bed.patient_name) : '—'}
                           </td>
                           <td data-label="From">{formatDateShort(bed.assigned_from ?? bed.shift_date)}</td>
                           <td

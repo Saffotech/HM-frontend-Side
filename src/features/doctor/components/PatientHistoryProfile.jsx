@@ -16,6 +16,7 @@ import {
   useDoctorPatientHistoryQuery,
   useDoctorPatientPrescriptionsQuery,
 } from '@/features/doctor/hooks/useDoctorPatientQuery';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import PrescriptionDetailModal from './PrescriptionDetailModal';
 import AddLabTestModal from './AddLabTestModal';
 import { useDoctorLabTestsQuery } from '@/features/doctor/hooks/useDoctorLabQuery';
@@ -134,7 +135,7 @@ export default function PatientHistoryProfile({
     const opdPatient = opdProfile?.patient;
     return {
       ...patient,
-      name: patient?.name || historyData?.name || opdPatient?.name || '—',
+      name: formatPersonName(patient?.name || historyData?.name || opdPatient?.name) || '—',
       age: patient?.age ?? historyData?.age ?? opdPatient?.age ?? null,
       dob: patient?.dob ?? historyData?.dob ?? opdPatient?.dob ?? null,
       gender: patient?.gender && patient.gender !== '—'

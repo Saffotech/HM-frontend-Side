@@ -18,6 +18,7 @@ import {
 } from '@/shared/hooks/queries/useNurseQuery';
 import NursePermissionButton from '@/features/nurse/components/NursePermissionButton';
 import { ROUTES } from '@/shared/constants';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 
@@ -178,7 +179,7 @@ export default function NurseDashboardPage() {
       header: 'Patient Name',
       render: (row) => (
         <span className="nurse-dashboard-page__patient-cell">
-          <span className="nurse-dashboard-row__name">{row.patient_name}</span>
+          <span className="nurse-dashboard-row__name">{formatPersonName(row.patient_name)}</span>
           {listMode === 'all' && row.is_allocated && (
             <span className="nurse-badge nurse-badge--allocated">Allocated</span>
           )}
@@ -205,7 +206,7 @@ export default function NurseDashboardPage() {
     {
       header: 'Doctor',
       render: (row) => (
-        <span className="nurse-dashboard-row__doctor">{row.doctor_name?.trim() || '—'}</span>
+        <span className="nurse-dashboard-row__doctor">{formatPersonName(row.doctor_name)?.trim() || '—'}</span>
       ),
     },
     {
@@ -335,7 +336,7 @@ export default function NurseDashboardPage() {
                 className="nurse-input nurse-dashboard-page__search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Name, Patient ID, bed, or ward…"
+                placeholder="Name, Patient ID, Bed, or Ward…"
                 aria-label="Search admitted patients"
                 autoComplete="off"
                 spellCheck={false}

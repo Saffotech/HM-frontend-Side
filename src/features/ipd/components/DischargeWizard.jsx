@@ -28,6 +28,7 @@ import { resolveIpdBillPreviewPayment, findOpenUnpaidBill } from '@/features/ipd
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { useQueryToken } from '@/shared/hooks/useQueryToken';
 import { useIpdAdmissionInsuranceQuery } from '@/features/ipd/hooks/useIpdBillingQuery';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function roundMoney(value) {
   return Math.round((Number(value) || 0) * 100) / 100;
@@ -212,7 +213,7 @@ const [paymentCollected, setPaymentCollected] = useState(false);
 
   const stayFields = admission
     ? [
-      { label: 'Patient', value: admission.patient_name || '—', tone: 'teal' },
+      { label: 'Patient', value: formatPersonName(admission.patient_name) || '—', tone: 'teal' },
       {
         label: 'Patient ID',
         value: admission.patient_uid || '—',
@@ -223,7 +224,7 @@ const [paymentCollected, setPaymentCollected] = useState(false);
         value: `${admission.ward_name || '—'} / ${admission.bed_number || '—'}`,
         tone: 'green',
       },
-      { label: 'Doctor', value: admission.doctor_name || '—', tone: 'violet' },
+      { label: 'Doctor', value: formatPersonName(admission.doctor_name) || '—', tone: 'violet' },
       {
         label: 'Admitted',
         value: formatIpdDateTime(admission.admitted_at),
@@ -290,8 +291,8 @@ const [paymentCollected, setPaymentCollected] = useState(false);
             <span className="ipd-dw-patient-chip__no">
               {admission?.admission_no || `Admission #${admissionId}`}
             </span>
-            {admission?.patient_name ? (
-              <span className="ipd-dw-patient-chip__name">{admission.patient_name}</span>
+            {formatPersonName(admission?.patient_name) ? (
+              <span className="ipd-dw-patient-chip__name">{formatPersonName(admission.patient_name)}</span>
             ) : null}
           </div>
         </header>
@@ -454,7 +455,7 @@ const [paymentCollected, setPaymentCollected] = useState(false);
                     ' '
                   )}
                   free the bed, and close the admission for{' '}
-                  <strong>{admission?.patient_name || 'this patient'}</strong>.
+                  <strong>{formatPersonName(admission?.patient_name) || 'this patient'}</strong>.
                 </p>
               </div>
               <div className="ipd-toolbar__field">

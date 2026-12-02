@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 import { interpretPlatformError, platformCallMessage, shouldEndPlatformSession } from "../../../shared/api/platformErrors";
 import {
   checklistPayload,
@@ -65,7 +66,7 @@ const initialsOf = (name = "") =>
   name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
 
 function displayUser(user) {
-  const name = user?.name || user?.email || "Legal & Finance";
+  const name = formatPersonName(user?.name) || user?.email || "Legal & Finance";
   const role = user?.role === "legal_finance" ? "Legal & Finance" : (user?.role || "Legal & Finance");
   return {
     name,

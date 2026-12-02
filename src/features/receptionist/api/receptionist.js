@@ -3,6 +3,7 @@
  */
 
 import { apiClient } from '@/shared/api/client';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { formatSlotTime24To12 } from '@/shared/utils/slotTime';
 import { formatDate } from '../utils/date';
 import { cleanParams, buildPagination } from '../utils/params';
@@ -70,10 +71,10 @@ function mapQueueItemToUi(row) {
     appointment_id: row.appointment_id,
     patient_uid: row.patient_uid || '—',
     uhid: row.patient_uid || '—',
-    name: row.patient_name || '—',
+    name: formatPersonName(row.patient_name) || '—',
     phone: row.patient_phone || '—',
     doctor_id: row.doctor_id,
-    doctor_name: row.doctor_name || (row.doctor_id != null ? `Doctor #${row.doctor_id}` : '—'),
+    doctor_name: formatPersonName(row.doctor_name) || (row.doctor_id != null ? `Doctor #${row.doctor_id}` : '—'),
     department_id: row.department_id ?? null,
     department: row.department_name ?? row.department ?? null,
     status: row.status,
@@ -93,7 +94,7 @@ function mapScheduleDoctor(row) {
   if (!row) return null;
   return {
     id: row.doctor_id,
-    name: row.doctor_name || `Doctor #${row.doctor_id}`,
+    name: formatPersonName(row.doctor_name) || `Doctor #${row.doctor_id}`,
     department_id: row.department_id ?? null,
     department: row.department_name ?? row.department ?? row.specialization ?? null,
     room_no: row.room_no ?? null,

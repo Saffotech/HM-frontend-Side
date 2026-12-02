@@ -2,6 +2,7 @@ import { MapPin, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button, StatusBadge, MoneyAmount } from '@/shared/components/common';
 import { billCollectedAmount } from '@/shared/utils/billHelpers';
 import { maskAadhaarDisplay } from '@/shared/utils/validators';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function PatientProfileOverviewTab({
   patient,
@@ -97,7 +98,7 @@ export default function PatientProfileOverviewTab({
                     <div className="pp-vs-card__body">
                       <div className="pp-vs-row">
                         <span className="pp-vs-label">Doctor</span>
-                        <span className="pp-vs-value pp-vs-value--teal">{v.doctorName ?? '—'}</span>
+                        <span className="pp-vs-value pp-vs-value--teal">{formatPersonName(v.doctorName) ?? '—'}</span>
                       </div>
                       <div className="pp-vs-row">
                         <span className="pp-vs-label">Department</span>

@@ -547,14 +547,65 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
 }
 
-/* Selected card: remains darker */
+/* Selected filter: vivid status color with an animated premium gradient */
 .nurse-dashboard-page .nurse-kpi--active {
-  background: var(--color-surface);
-  filter: brightness(0.88);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35);
+  background: linear-gradient(120deg, var(--nurse-kpi-start), var(--nurse-kpi-end)) !important;
+  background-image: linear-gradient(120deg, var(--nurse-kpi-start), var(--nurse-kpi-end)) !important;
+  background-size: 200% 200%;
+  border-color: var(--nurse-kpi-end);
+  border-left-color: rgba(255, 255, 255, 0.8);
+  color: #fff;
+  filter: none;
+  box-shadow: 0 10px 24px var(--nurse-kpi-shadow);
+  animation: nurse-kpi-gradient 0.9s ease-out both;
 }
 
-.nurse-dashboard-page .nurse-kpi__label{
+.nurse-dashboard-page .nurse-kpi--active:not(.nurse-kpi--purple):not(.nurse-kpi--yellow):not(.nurse-kpi--green):not(.nurse-kpi--red) {
+  --nurse-kpi-start: #0f766e;
+  --nurse-kpi-end: #14b8a6;
+  --nurse-kpi-shadow: rgba(15, 118, 110, 0.32);
+}
+
+.nurse-dashboard-page .nurse-kpi--active.nurse-kpi--purple {
+  --nurse-kpi-start: #6d28d9;
+  --nurse-kpi-end: #a855f7;
+  --nurse-kpi-shadow: rgba(109, 40, 217, 0.32);
+}
+
+.nurse-dashboard-page .nurse-kpi--active.nurse-kpi--yellow {
+  --nurse-kpi-start: #c2410c;
+  --nurse-kpi-end: #f59e0b;
+  --nurse-kpi-shadow: rgba(194, 65, 12, 0.3);
+}
+
+.nurse-dashboard-page .nurse-kpi--active.nurse-kpi--green {
+  --nurse-kpi-start: #15803d;
+  --nurse-kpi-end: #22c55e;
+  --nurse-kpi-shadow: rgba(21, 128, 61, 0.3);
+}
+
+.nurse-dashboard-page .nurse-kpi--active.nurse-kpi--red {
+  --nurse-kpi-start: #be123c;
+  --nurse-kpi-end: #f43f5e;
+  --nurse-kpi-shadow: rgba(190, 18, 60, 0.3);
+}
+
+.nurse-dashboard-page .nurse-kpi--active .nurse-kpi__label,
+.nurse-dashboard-page .nurse-kpi--active .nurse-kpi__value {
+  color: #fff;
+}
+
+@keyframes nurse-kpi-gradient {
+  from {
+    background-position: 0% 50%;
+    transform: scale(0.985);
+  }
+  to {
+    background-position: 100% 50%;
+    transform: scale(1);
+  }
+}
+.nurse-dashboard-page .nurse-kpi__label {
   font-size: 0.625rem;
   letter-spacing: 0.04em;
 }
@@ -1659,5 +1710,12 @@
   .nurse-queue-page__search-wrap {
     max-width: none;
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nurse-dashboard-page .nurse-kpi--active {
+    animation: none;
+    transition: none;
   }
 }

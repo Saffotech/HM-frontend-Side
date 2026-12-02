@@ -25,6 +25,7 @@ import {
 import { useIpdBedRateLookup } from "@/features/ipd/hooks/useIpdBedRateLookup";
 import { IPD_ADMISSION_STATUS } from "@/features/ipd/utils/constants";
 import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 const PAGE_SIZE = 25;
 
@@ -180,7 +181,7 @@ export default function IpdBedsPage() {
     const q = search.trim().toLowerCase();
     if (q) {
       list = list.filter((b) => {
-        const hay = [b.bed_number, b.ward_name, b.patient_name, b.patient_uid]
+        const hay = [b.bed_number, b.ward_name, formatPersonName(b.patient_name), b.patient_uid]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
@@ -382,7 +383,7 @@ export default function IpdBedsPage() {
                   setSearch(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Bed no, ward, or patient…"
+                placeholder="Bed No., Ward, or Patient…"
               />
             </div>
             <div className="ipd-toolbar__field ipd-toolbar__field--sm">
@@ -499,7 +500,7 @@ export default function IpdBedsPage() {
                           <td data-label="Patient">
                             {occupied ? (
                               <>
-                                {bed.patient_name || "—"}
+                                {formatPersonName(bed.patient_name) || "—"}
                                 {bed.patient_uid ? (
                                   <span className="ipd-page__subtitle">
                                     {" "}

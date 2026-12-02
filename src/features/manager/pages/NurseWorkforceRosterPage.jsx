@@ -15,6 +15,7 @@ import {
 import { Button, QueryFeedback, Select } from '@/shared/components/common';
 import { toast } from '@/shared/utils/toast';
 import '@/features/manager/styles/nurseWorkforce.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function todayIso() {
   const d = new Date();
@@ -84,7 +85,7 @@ function groupRosterSpans(items) {
     (r) => String(r.status ?? '').toLowerCase() !== 'cancelled',
   );
   const sorted = active.slice().sort((a, b) => {
-    const nurseCmp = String(a.nurse_name ?? '').localeCompare(String(b.nurse_name ?? ''));
+    const nurseCmp = String(formatPersonName(a.nurse_name) ?? '').localeCompare(String(formatPersonName(b.nurse_name) ?? ''));
     if (nurseCmp !== 0) return nurseCmp;
     const shiftCmp = Number(a.shift_id) - Number(b.shift_id);
     if (shiftCmp !== 0) return shiftCmp;
@@ -109,7 +110,7 @@ function groupRosterSpans(items) {
       spans.push({
         key: `${row.nurse_id}-${row.shift_id}-${date}`,
         nurseId: row.nurse_id,
-        nurseName: row.nurse_name || '—',
+        nurseName: formatPersonName(row.nurse_name) || '—',
         shiftId: row.shift_id,
         shiftName: row.shift_name || '—',
         shiftColor: row.shift_color || '#3B82F6',
@@ -285,7 +286,7 @@ export default function NurseWorkforceRosterPage() {
                     ...nurses.map((n) => ({
                       value: String(n.id),
                       label:
-                        `${n.first_name || ''} ${n.last_name || ''}`.trim() ||
+                        formatPersonName(`${n.first_name || ''} ${n.last_name || ''}`) ||
                         n.email ||
                         `Nurse #${n.id}`,
                     })),
@@ -426,9 +427,9 @@ export default function NurseWorkforceRosterPage() {
                               <td data-label="Nurse">
                                 <div className="nwf-roster-nurse">
                                   <span className="nwf-roster-avatar" aria-hidden>
-                                    {(span.nurseName || '?').charAt(0).toUpperCase()}
+                                    {(formatPersonName(span.nurseName) || '?').charAt(0).toUpperCase()}
                                   </span>
-                                  <span>{span.nurseName}</span>
+                                  <span>{formatPersonName(span.nurseName)}</span>
                                 </div>
                               </td>
                               <td data-label="Shift">

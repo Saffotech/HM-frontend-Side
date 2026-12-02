@@ -8,6 +8,7 @@ import {
   NurseClinicalReadonlyValue,
 } from '@/features/nurse/components/NurseClinicalFieldCard';
 import { NOTE_FIELDS } from '@/features/nurse/utils/nurseNoteFields';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatCreatedAt(iso) {
   if (!iso) return '—';
@@ -22,7 +23,7 @@ function normalizeHistory(note) {
   return [{
     history_id: `${note.id}-current`,
     created_at: note.created_at,
-    created_by: note.created_by || note.nurse_name || note.created_by_name || null,
+    created_by: note.created_by || formatPersonName(note.nurse_name) || formatPersonName(note.created_by_name) || null,
     status: note.status,
     symptoms: note.symptoms,
     treatment_response: note.treatment_response,
@@ -74,7 +75,7 @@ export default function NurseNotesSnapshotView({ note, action = null }) {
           <div>
             <span className="nurse-vital-detail__info-label">Recorded By</span>
             <span className="nurse-vital-detail__info-value">
-              {snapshot.created_by || snapshot.nurse_name || snapshot.created_by_name || '—'}
+              {snapshot.created_by || formatPersonName(snapshot.nurse_name) || formatPersonName(snapshot.created_by_name) || '—'}
             </span>
           </div>
         </div>

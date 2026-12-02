@@ -59,9 +59,7 @@ export default function DepartmentListPage() {
     <ManagerLayout pageTitle="Departments">
       <div className="admin-page admin-page--departments">
         <ManagerPageHeader
-          eyebrow="Organization"
           title="Departments"
-          subtitle="Manage hospital departments and clinical units."
           actions={(
             <Button onClick={() => navigate(ROUTES.MANAGER_DEPARTMENTS_NEW)}>
               <Plus size={16} aria-hidden />
@@ -75,7 +73,7 @@ export default function DepartmentListPage() {
             <SearchBar
               value={search}
               onChange={setSearch}
-              placeholder="Search by name or code…"
+              placeholder="Search by Name or Code…"
             />
             <Select
               value={typeFilter}

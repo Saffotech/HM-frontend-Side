@@ -1,4 +1,4 @@
-import { formatPersonName } from "@/shared/utils/formatPersonName";
+import { formatPersonName } from "../../../../shared/utils/formatPersonName.js";
 import { isNumericLeadId } from "./hospitalRegistration.js";
 import { DEFAULT_PHONE_CODE, parsePhoneNumber, serializePhoneNumber } from "../utils/phoneNumbers.js";
 

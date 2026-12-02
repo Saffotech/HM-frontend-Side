@@ -12,6 +12,7 @@ import {
 import { Avatar, Button, MoneyAmount } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
 import AdminGatedDeleteButton from '@/features/opd/components/AdminGatedDeleteButton';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function PatientProfileHeader({
   patient,
@@ -37,10 +38,10 @@ export default function PatientProfileHeader({
       <header className="pp-hero">
         <div className="pp-hero__identity">
           <div className="pp-hero__avatar-wrap">
-            <Avatar name={patient.name} size={72} />
+            <Avatar name={formatPersonName(patient.name)} size={72} />
           </div>
           <div className="pp-hero__text">
-            <h1 className="pp-hero__name">{patient.name}</h1>
+            <h1 className="pp-hero__name">{formatPersonName(patient.name)}</h1>
             <div className="pp-hero__meta">
               {patient.phone && (
                 <span className="pp-chip">

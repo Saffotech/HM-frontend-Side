@@ -26,6 +26,7 @@ import { calcBillTotals, getBillStatus, billItemsWithNonZeroAmount, billLineAmou
 import { APP_NAME, ROUTES } from '@/shared/constants';
 import { toast } from '@/shared/utils/toast';
 import './ViewBillPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatQty(qty) {
   const n = Number(qty);
@@ -85,7 +86,7 @@ export default function ViewBillPage() {
     opdReferenceApi.findDepartment(departments, bill.deptId || patient?.deptId) ??
     (bill.deptName ? { name: bill.deptName } : null);
   const docName =
-    bill.doctorName ??
+    formatPersonName(bill.doctorName) ??
     (bill.doctorId ? `Doctor #${bill.doctorId}` : patient?.doctorId ? `Doctor #${patient.doctorId}` : null);
   const displayItems = billItemsWithNonZeroAmount(bill.items);
   const totalsFromItems = calcBillTotals(
@@ -139,7 +140,7 @@ export default function ViewBillPage() {
 
       <ConfirmDialog
         isOpen={deleteOpen}
-        message={`Delete bill ${bill.id} for ${bill.patientName}? This cannot be undone.`}
+        message={`Delete bill ${bill.id} for ${formatPersonName(bill.patientName)}? This cannot be undone.`}
         onCancel={() => setDeleteOpen(false)}
         onConfirm={() => {
           if (!bill.visitId) {
@@ -176,7 +177,7 @@ export default function ViewBillPage() {
         <div className="bill-meta-row">
           <div className="bill-meta-col">
             <h4>Billed To</h4>
-            <p className="bill-meta-name">{bill.patientName}</p>
+            <p className="bill-meta-name">{formatPersonName(bill.patientName)}</p>
             <p>Patient ID: {bill.patientId}</p>
             {patient?.phone && <p>{patient.phone}</p>}
             {patient?.address && <p>{patient.address}</p>}

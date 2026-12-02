@@ -14,6 +14,7 @@ import { useNursePatientScope } from '@/features/nurse/context/nursePatientScope
 import { toast } from '@/shared/utils/toast';
 import { isSupersededSessionError } from '@/components/security/httpSessionPolicy';
 import { ROUTES } from '@/shared/constants';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatDateTime(iso) {
   if (!iso) return '—';
@@ -214,7 +215,7 @@ export default function NurseLabReportDetailPage() {
                     <User size={28} />
                   </div>
                   <div>
-                    <h1 className="nurse-vital-detail__name">{report.patient_name || 'Unknown Patient'}</h1>
+                    <h1 className="nurse-vital-detail__name">{formatPersonName(report.patient_name) || 'Unknown Patient'}</h1>
                     <p className="nurse-vital-detail__meta-line">
                       <span>
                         Patient ID: <strong>{formatPatientIdDisplay(report)}</strong>
@@ -229,7 +230,7 @@ export default function NurseLabReportDetailPage() {
                       </span>
                       <span className="nurse-vital-detail__dot" aria-hidden>·</span>
                       <span>
-                        Doctor: <strong>{report.doctor_name || '—'}</strong>
+                        Doctor: <strong>{formatPersonName(report.doctor_name) || '—'}</strong>
                       </span>
                       <span className="nurse-vital-detail__dot" aria-hidden>·</span>
                       <span>
@@ -289,7 +290,7 @@ export default function NurseLabReportDetailPage() {
                   </div>
                   <div>
                     <dt>Uploaded by</dt>
-                    <dd>{report.uploaded_by_name || '—'}</dd>
+                    <dd>{formatPersonName(report.uploaded_by_name) || '—'}</dd>
                   </div>
                   <div>
                     <dt>Sample collected</dt>

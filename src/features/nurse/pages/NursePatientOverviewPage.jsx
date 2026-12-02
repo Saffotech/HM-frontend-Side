@@ -33,6 +33,7 @@ import {
   useNurseDoctorVisitsQuery,
 } from '@/shared/hooks/queries/useNurseQuery';
 import { ROUTES } from '@/shared/constants';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatDate(iso) {
   if (!iso) return '—';
@@ -178,7 +179,7 @@ export default function NursePatientOverviewPage() {
         || fromNote?.patientUid
         || bedPatient?.patientUid
         || '',
-      patient_name: fromMeds?.patient_name || fromVital?.patient_name || fromNote?.patient_name || bedPatient?.patient_name || 'Unknown Patient',
+      patient_name: formatPersonName(fromMeds?.patient_name) || formatPersonName(fromVital?.patient_name) || formatPersonName(fromNote?.patient_name) || formatPersonName(bedPatient?.patient_name) || 'Unknown Patient',
       bed_number: fromMeds?.bed_number || fromVital?.bed_number || fromNote?.bed_number || bedPatient?.bed_number || '—',
       ward_name: fromMeds?.ward_name || bedPatient?.ward_name || '—',
       admitted_at: bedPatient?.admitted_at ?? null,
@@ -324,7 +325,7 @@ export default function NursePatientOverviewPage() {
               <User size={28} />
             </div>
             <div>
-              <h1 className="nurse-vital-detail__name">{patient.patient_name}</h1>
+              <h1 className="nurse-vital-detail__name">{formatPersonName(patient.patient_name)}</h1>
               <p className="nurse-vital-detail__meta-line">
                 <span>Patient ID: <strong>{formatPatientIdDisplay(patient)}</strong></span>
                 <span className="nurse-vital-detail__dot" aria-hidden>·</span>
@@ -561,7 +562,7 @@ export default function NursePatientOverviewPage() {
                             <td className="nurse-patient-overview__history-date" data-label="Administered At">
                               {formatDate(row.administered_at)}
                             </td>
-                            <td data-label="By">{row.administered_by_name || row.administered_by || '—'}</td>
+                            <td data-label="By">{formatPersonName(row.administered_by_name) || row.administered_by || '—'}</td>
                             <td data-label="Status"><NurseQueueStatusBadge status={row.status} /></td>
                             <td className="nurse-patient-overview__med-remarks-cell" data-label="Remarks">
                               {row.remarks || '—'}

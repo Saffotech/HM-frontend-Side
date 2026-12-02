@@ -215,6 +215,30 @@
   line-height: 1.2;
 }
 
+.admin-panel-profile-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 0.8rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff;
+  color: #dc2626;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.admin-panel-profile-logout:hover,
+.admin-panel-profile-logout:focus-visible {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
 .admin-panel-profile-hero__sub {
   margin: 0.3rem 0 0.7rem;
   color: var(--sap-muted);

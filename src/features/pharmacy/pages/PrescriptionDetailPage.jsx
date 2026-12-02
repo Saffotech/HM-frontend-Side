@@ -20,6 +20,7 @@ import { ROUTES } from '@/shared/constants';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { toast } from '@/shared/utils/toast';
 import './PrescriptionDetailPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function fmt(d) {
   if (!d) return '—';
@@ -294,7 +295,7 @@ export default function PrescriptionDetailPage() {
               <ul className="pharmacy-detail-list">
                 {doctors.map((doctor) => (
                   <li key={doctor.id} className="pharmacy-detail-list__item">
-                    <span className="pharmacy-detail-list__title">{doctor.name}</span>
+                    <span className="pharmacy-detail-list__title">{formatPersonName(doctor.name)}</span>
                     {doctor.department && (
                       <span className="pharmacy-detail-list__meta">{doctor.department}</span>
                     )}

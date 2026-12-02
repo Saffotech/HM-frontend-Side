@@ -26,6 +26,7 @@ import { FollowMark, PriorityMark, StatusMark } from "../components/CrmMarks";
 import { compareFollowUps, followBucket, followMeta, isOpen, plural } from "../utils/crmLeads";
 import { useCrm } from "../workspace/workspace-context";
 import "./Dashboard.css";
+import { formatPersonName } from "@/shared/utils/formatPersonName";
 
 const percent = (part, total) => (total ? `${((part / total) * 100).toFixed(1)}%` : "—");
 const VIEWS = ["due", "open", "today", "overdue", "registered", "conversion", "revenue"];
@@ -95,7 +96,7 @@ export default function Dashboard() {
       <span className="crm-sub">{lead.city || "—"}</span>
     </td>
   );
-  const contactCell = (lead) => <td>{lead.contactPerson || "—"}{lead.designation && <span className="crm-sub">{lead.designation}</span>}</td>;
+  const contactCell = (lead) => <td>{formatPersonName(lead.contactPerson) || "—"}{lead.designation && <span className="crm-sub">{lead.designation}</span>}</td>;
   const phoneCell = (lead) => <td className="crm-nowrap">{formatPhoneDisplay(lead.contactPhone) || "—"}</td>;
   const planCell = (lead) => <td>{lead.plan || "—"}{lead.billingCycle && <span className="crm-sub">{lead.billingCycle}</span>}</td>;
   const followUpTable = {

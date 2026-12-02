@@ -7,6 +7,7 @@ import StatusBadge from '../components/StatusBadge';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { PAGE_SIZE_LIST } from '../utils/params';
 import { buildTodayQueueFilterParams } from '../utils/queueStatus';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function TodayQueuePage() {
   const [patients, setPatients] = useState([]);
@@ -70,7 +71,7 @@ export default function TodayQueuePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch, deptId, docId, statusFilter, currentPage]);
 
-  const getDoctorName = (p) => p.doctor_name || (p.doctor_id ? `Doctor #${p.doctor_id}` : '—');
+  const getDoctorName = (p) => formatPersonName(p.doctor_name) || (p.doctor_id ? `Doctor #${p.doctor_id}` : '—');
 
   const getRoomNo = (p) => {
     const doctor = p.doctor_id != null ? doctorsById.get(p.doctor_id) : null;
@@ -95,7 +96,7 @@ export default function TodayQueuePage() {
             <div className="rec-search" style={{ maxWidth: '20rem' }}>
               <input
                 type="text"
-                placeholder="Search patient"
+                placeholder="Search Patient"
                 className="rec-input"
                 value={search}
                 onChange={(e) => {
@@ -181,7 +182,7 @@ export default function TodayQueuePage() {
                       <span>{patient.patient_uid}</span>
                     </td>
                     <td className="rec-font-medium" data-label="Patient Name">
-                      <span>{patient.name}</span>
+                      <span>{formatPersonName(patient.name)}</span>
                     </td>
                     <td className="rec-text-muted" data-label="Phone Number">
                       <span>{patient.phone}</span>

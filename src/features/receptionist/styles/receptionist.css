@@ -32,37 +32,71 @@
   align-items: center;
   gap: 0.75rem;
   cursor: pointer;
-  transition: box-shadow 0.15s, border-color 0.15s;
+  transition:
+    background-color 0.3s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
   text-decoration: none;
   color: inherit;
   height: 100%;
 }
 
 .rec-stat-card:hover {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06);
-  border-color: #d1d5db;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+  border-color: #94a3b8;
+  transform: translateY(-1px);
 }
 
 .rec-stat-card--active {
-  ring: 2px;
-  border-color: currentColor;
+  background-color: var(--rec-stat-active-bg);
+  border-color: var(--rec-stat-active-bg);
+  box-shadow: 0 8px 20px var(--rec-stat-active-shadow);
+  color: #fff;
+  animation: rec-stat-card-select 0.32s ease-out;
 }
 
 .rec-stat-card--active.scheduled {
-  box-shadow: var(--shadow-focus);
-  border-color: var(--color-primary);
+  --rec-stat-active-bg: #0f766e;
+  --rec-stat-active-shadow: rgba(15, 118, 110, 0.24);
 }
 
 .rec-stat-card--active.completed {
-  box-shadow: var(--shadow-focus);
-  border-color: var(--color-success);
+  --rec-stat-active-bg: #166534;
+  --rec-stat-active-shadow: rgba(22, 101, 52, 0.24);
 }
 
 .rec-stat-card--active.cancelled {
-  box-shadow: 0 0 0 2px #f87171;
-  border-color: #f87171;
+  --rec-stat-active-bg: #9f3345;
+  --rec-stat-active-shadow: rgba(159, 51, 69, 0.24);
 }
 
+.rec-stat-card--active .rec-stat-card__value,
+.rec-stat-card--active .rec-stat-card__label {
+  color: #fff;
+}
+
+.rec-stat-card--active .rec-stat-card__icon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+.rec-stat-card--active .rec-stat-card__badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+@keyframes rec-stat-card-select {
+  from {
+    background-color: #fff;
+    transform: scale(0.985);
+  }
+  to {
+    background-color: var(--rec-stat-active-bg);
+    transform: scale(1);
+  }
+}
 .rec-stat-card__icon {
   width: 2.25rem;
   height: 2.25rem;

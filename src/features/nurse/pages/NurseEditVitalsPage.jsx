@@ -19,6 +19,7 @@ import {
   useUpdateVitalsMutation,
 } from '@/shared/hooks/queries/useNurseQuery';
 import { toast } from '@/shared/utils/toast';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function formatRecordedAt(iso) {
   if (!iso) return '—';
@@ -56,7 +57,7 @@ export default function NurseEditVitalsPage() {
     return [{
       history_id: vitalWithHistory.id,
       recorded_at: vitalWithHistory.recorded_at,
-      recorded_by: vitalWithHistory.recorded_by_name ?? vitalWithHistory.recorded_by ?? null,
+      recorded_by: formatPersonName(vitalWithHistory.recorded_by_name) ?? vitalWithHistory.recorded_by ?? null,
       status: vitalWithHistory.status,
       temperature: vitalWithHistory.temperature,
       blood_pressure: vitalWithHistory.blood_pressure,
@@ -174,7 +175,7 @@ export default function NurseEditVitalsPage() {
                     <User size={28} />
                   </div>
                   <div>
-                    <h1 className="nurse-vital-detail__name">{vital.patient_name || 'Unknown Patient'}</h1>
+                    <h1 className="nurse-vital-detail__name">{formatPersonName(vital.patient_name) || 'Unknown Patient'}</h1>
                     <p className="nurse-vital-detail__meta-line">
                       <span>Patient ID: <strong>{formatPatientIdDisplay(vital)}</strong></span>
                       <span className="nurse-vital-detail__dot" aria-hidden>·</span>

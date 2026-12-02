@@ -1,7 +1,11 @@
+import { formatPersonName } from '@/shared/utils/formatPersonName';
+
 export function staffDisplayName(user) {
   if (!user) return '—';
-  if (user.full_name) return user.full_name;
-  return `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email || '—';
+  const name = String(user.full_name || '').trim()
+    || `${user.first_name || ''} ${user.last_name || ''}`.trim();
+  if (name) return formatPersonName(name);
+  return user.email || '—';
 }
 
 export function findRoleIdByName(roles, roleName) {

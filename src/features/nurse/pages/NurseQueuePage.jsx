@@ -21,6 +21,7 @@ import { formatPatientIdDisplay } from '@/shared/api/mappers/nurseMapper';
 import { ROUTES } from '@/shared/constants';
 import NursePatientAllocationTags from '@/features/nurse/components/NursePatientAllocationTags';
 import '@/features/nurse/pages/NurseMedicationPatientsPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const PAGE_SIZE = 10;
 
@@ -178,7 +179,7 @@ export default function NurseQueuePage() {
       header: 'Patient Name',
       render: (row) => (
         <span className="nurse-patient-name-with-tags">
-          <span className="nurse-queue__name">{row.patient_name}</span>
+          <span className="nurse-queue__name">{formatPersonName(row.patient_name)}</span>
           <NursePatientAllocationTags patientId={row.patient_id} />
         </span>
       ),
@@ -253,7 +254,7 @@ export default function NurseQueuePage() {
                 className="nurse-input nurse-queue-page__search"
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                placeholder="Name, Patient ID, bed, or ward…"
+                placeholder="Name, Patient ID, Bed, or Ward…"
                 aria-label="Search patients"
               />
             </div>

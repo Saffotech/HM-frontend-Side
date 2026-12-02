@@ -5,7 +5,7 @@ import { enrichAppointmentsWithApiPayment, prepareOpdDashboardAppointments } fro
 import { Avatar, StatusBadge, QueryFeedback } from '@/shared/components/common';
 import TodayOverviewCard from '@/features/opd/today-overview/components/TodayOverviewCard';
 import { useAuthStore } from '@/shared/store/useAuthStore';
-import { toTitleCase } from '@/shared/utils/roleUtils';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { ROUTES } from '@/shared/constants';
 import './DashboardPage.css';
 
@@ -20,7 +20,7 @@ export default function DashboardPage() {
   const unpaidCount = todaysAppts.length - paidCount;
   const recentPatients = dashboard?.recentPatients ?? [];
 
-  const employeeName = toTitleCase(user?.full_name) || user?.email || 'there';
+  const employeeName = formatPersonName(user?.full_name) || user?.email || 'there';
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
   const today = new Date().toLocaleDateString('en-GB', {
@@ -145,9 +145,9 @@ export default function DashboardPage() {
                           <td className="text-muted-num col-optional" data-label="#">{i + 1}</td>
                           <td data-label="Patient">
                             <div className="dashboard-patient-cell">
-                              <Avatar name={appt.patientName ?? 'Patient'} size={32} />
+                              <Avatar name={formatPersonName(appt.patientName) ?? 'Patient'} size={32} />
                               <div>
-                                <div>{appt.patientName}</div>
+                                <div>{formatPersonName(appt.patientName)}</div>
                                 {appt.patientUid && (
                                   <div className="text-muted dashboard-patient-cell__id">
                                     {appt.patientUid}
@@ -156,7 +156,7 @@ export default function DashboardPage() {
                               </div>
                             </div>
                           </td>
-                          <td className="text-teal col-optional" data-label="Doctor">{appt.doctorName}</td>
+                          <td className="text-teal col-optional" data-label="Doctor">{formatPersonName(appt.doctorName)}</td>
                           <td data-label="Time">
                             <span className="time-pill">
                               <Clock size={12} />
@@ -201,10 +201,10 @@ export default function DashboardPage() {
                         : dateParts[0] ?? '—';
                     return (
                       <Link key={p.id} to={`/patients/${p.id}/profile`} className="recent-patient">
-                        <Avatar name={p.name ?? 'Patient'} size={40} />
+                        <Avatar name={formatPersonName(p.name) || 'Patient'} size={40} />
                         <div className="recent-patient__info">
                           <div className="recent-patient__name">
-                            <strong>{p.name}</strong>
+                            <strong>{formatPersonName(p.name)}</strong>
                             {p.registrationSource && (
                               <span className={`recent-patient__source recent-patient__source--${p.registrationSource.toLowerCase()}`}>
                                 {p.registrationSource}

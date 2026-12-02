@@ -1,4 +1,5 @@
 import { filterHospitalRoleRecords, filterHospitalStaffRecords } from '../../manager/utils/hospitalManagerRoles.js';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export const DASHBOARD_FILTERS = {
   TOTAL_STAFF: 'total_staff',
@@ -60,8 +61,10 @@ export const DASHBOARD_FILTER_META = {
 };
 
 function staffDisplayName(user) {
-  if (user.full_name) return user.full_name;
-  return `${user.first_name || ''} ${user.last_name || ''}`.trim() || user.email || '—';
+  const name = String(user.full_name || '').trim()
+    || `${user.first_name || ''} ${user.last_name || ''}`.trim();
+  if (name) return formatPersonName(name);
+  return user.email || '—';
 }
 
 function formatJoinedDate(value) {

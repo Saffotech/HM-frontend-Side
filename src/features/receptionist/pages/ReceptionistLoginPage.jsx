@@ -11,6 +11,7 @@ import { trimCredentials, hasCredentials, normalizeEmailInput } from '@/shared/u
 import { toast } from '@/shared/utils/toast';
 import { isStaffModuleLive } from '@/shared/constants/moduleAvailability';
 import '@/pages/landing/LoginPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function ReceptionistLoginPage() {
   const { login, logout, error, isAuthenticated, user, authReady } = useAuthStore();
@@ -56,7 +57,7 @@ export default function ReceptionistLoginPage() {
         return;
       }
 
-      toast.success(`Welcome, ${me.full_name}`);
+      toast.success(`Welcome, ${formatPersonName(me.full_name)}`);
       navigate(ROUTES.RECEPTIONIST_DASHBOARD, { replace: true });
     } catch (err) {
       if (isSupersededSessionError(err)) return;

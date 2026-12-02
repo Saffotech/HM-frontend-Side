@@ -320,7 +320,7 @@ export function AuthProvider({ children }) {
       };
       next.first_name = formatPersonName(next.first_name);
       next.last_name = formatPersonName(next.last_name);
-      next.full_name = formatPersonName(`${next.first_name ?? ''} ${next.last_name ?? ''}`.trim() || next.full_name);
+      next.full_name = formatPersonName(`${next.first_name ?? ''} ${next.last_name ?? ''}`.trim() || formatPersonName(next.full_name));
       const session = loadAuthSession();
       if (tokenRef.current) saveAuthSession(tokenRef.current, next, session?.refreshToken);
       return next;

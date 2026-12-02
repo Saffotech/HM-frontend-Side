@@ -3,6 +3,7 @@
 import { apiClient } from '@/shared/api/client';
 import { buildQueryString } from '@/shared/utils/buildQueryString';
 import { formatOpdDisplayDateTime } from '@/shared/utils/opdDates';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export async function getBeds(token, params = {}) {
   const query = buildQueryString({
@@ -26,7 +27,7 @@ export function apiBedToUi(bed) {
       ? bed.status.charAt(0).toUpperCase() + bed.status.slice(1)
       : bed.status,
     patientId: bed.patient_uid ?? bed.patient_id ?? bed.patientId,
-    patientName: bed.patient_name ?? bed.patientName,
+    patientName: formatPersonName(bed.patient_name ?? bed.patientName),
     department: bed.department_name ?? bed.department,
     departmentId: bed.department_id ?? bed.departmentId ?? null,
     admittedDate: formatOpdDisplayDateTime(bed.admitted_at ?? bed.admittedDate),

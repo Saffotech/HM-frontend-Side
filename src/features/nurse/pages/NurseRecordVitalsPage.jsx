@@ -15,6 +15,7 @@ import {
 } from '@/shared/hooks/queries/useNurseQuery';
 import { toast } from '@/shared/utils/toast';
 import { ROUTES } from '@/shared/constants';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function NurseRecordVitalsPage() {
   const [searchParams] = useSearchParams();
@@ -109,7 +110,7 @@ export default function NurseRecordVitalsPage() {
   });
   const patientMeta = bedPatient
     ? {
-        patient_name: bedPatient.patient_name || 'Unknown Patient',
+        patient_name: formatPersonName(bedPatient.patient_name) || 'Unknown Patient',
         patientUid: bedPatient.patientUid || '',
         bed_number: bedPatient.bed_number || '—',
       }
@@ -125,7 +126,7 @@ export default function NurseRecordVitalsPage() {
                 <User size={28} />
               </div>
               <div>
-                <h1 className="nurse-vital-detail__name">{patientMeta?.patient_name || 'Unknown Patient'}</h1>
+                <h1 className="nurse-vital-detail__name">{formatPersonName(patientMeta?.patient_name) || 'Unknown Patient'}</h1>
                 <p className="nurse-vital-detail__meta-line">
                   <span>Patient ID: <strong>{formatPatientIdDisplay(patientMeta)}</strong></span>
                   <span className="nurse-vital-detail__dot" aria-hidden>·</span>

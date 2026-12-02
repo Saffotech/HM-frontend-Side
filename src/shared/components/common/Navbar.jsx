@@ -28,7 +28,7 @@ export default function Navbar() {
       <div className="navbar__actions">
         {isAuthenticated ? (
           <>
-            <span className="navbar__user">{user?.full_name ? formatPersonName(user.full_name) : user?.email}</span>
+            <span className="navbar__user">{formatPersonName(user?.full_name) ? formatPersonName(user.full_name) : user?.email}</span>
             <Button variant="secondary" onClick={logoutConfirmation.requestLogout}>
               Logout
             </Button>

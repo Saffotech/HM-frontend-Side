@@ -1,5 +1,6 @@
 import { Modal, Button, MoneyAmount } from '@/shared/components/common';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 /**
  * Confirm Generate Bill — does not change submission payload or API logic.
@@ -36,10 +37,10 @@ export default function OpdBillConfirmDialog({
       }
     >
       <dl className="opd-bill-confirm">
-        {summary.patientName ? (
+        {formatPersonName(summary.patientName) ? (
           <div className="opd-bill-confirm__row">
             <dt>Patient</dt>
-            <dd>{summary.patientName}</dd>
+            <dd>{formatPersonName(summary.patientName)}</dd>
           </div>
         ) : null}
         {summary.uhid ? (
@@ -48,10 +49,10 @@ export default function OpdBillConfirmDialog({
             <dd>{summary.uhid}</dd>
           </div>
         ) : null}
-        {summary.doctorName ? (
+        {formatPersonName(summary.doctorName) ? (
           <div className="opd-bill-confirm__row">
             <dt>Doctor</dt>
-            <dd>{summary.doctorName}</dd>
+            <dd>{formatPersonName(summary.doctorName)}</dd>
           </div>
         ) : null}
         {summary.deptName ? (

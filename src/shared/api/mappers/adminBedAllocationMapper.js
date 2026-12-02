@@ -3,6 +3,8 @@
  * Backend is source of truth; map contracts here only.
  */
 
+import { formatPersonName } from '@/shared/utils/formatPersonName';
+
 /** Inclusive ISO dates from `from` through `to` (YYYY-MM-DD). */
 export function eachIsoDate(from, to) {
   if (!from || !to || to < from) return [];
@@ -109,7 +111,7 @@ export function mapAllocationItem(row) {
   return {
     id: row.id,
     nurseId: row.nurse_id,
-    nurseName: row.nurse_name || `Nurse #${row.nurse_id}`,
+    nurseName: formatPersonName(row.nurse_name) || `Nurse #${row.nurse_id}`,
     nurseEmail: row.nurse_email || '',
     bedId: row.bed_id,
     bedNumber: row.bed_number || '—',
@@ -122,7 +124,7 @@ export function mapAllocationItem(row) {
     departmentId: row.department_id ?? null,
     departmentName: row.department_name || '—',
     assignedBy: row.assigned_by ?? null,
-    assignedByName: row.assigned_by_name || '—',
+    assignedByName: formatPersonName(row.assigned_by_name) || '—',
     notes: row.notes || '',
     isActive: Boolean(row.is_active),
     createdAt: row.created_at,

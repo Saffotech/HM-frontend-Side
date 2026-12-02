@@ -29,7 +29,7 @@ const PAGE_SIZE = 20;
 
 function staffName(u) {
   if (!u) return 'this user';
-  const raw = u.full_name || `${u.first_name || ''} ${u.last_name || ''}`.trim();
+  const raw = formatPersonName(u.full_name) || `${u.first_name || ''} ${u.last_name || ''}`.trim();
   if (!raw) return u.email || 'this user';
   if (raw.includes('@')) return raw;
   return formatPersonName(raw);
@@ -135,7 +135,7 @@ export default function AdminStaffListPage() {
               <SearchBar
                 value={search}
                 onChange={setSearch}
-                placeholder="Search by name or email…"
+                placeholder="Search by Name or Email…"
               />
               <Select
                 value={roleFilter}

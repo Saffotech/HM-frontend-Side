@@ -9,6 +9,7 @@ import { isSupersededSessionError } from '@/components/security/httpSessionPolic
 import { trimCredentials, hasCredentials, normalizeEmailInput } from '@/shared/utils/credentials';
 import { toast } from '@/shared/utils/toast';
 import '@/features/admin/styles/admin-login.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 /* Legacy identifier preserved: SuperAdminLoginPage. Active name: AdminLoginPage. */
 export default function AdminLoginPage() {
@@ -51,7 +52,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      toast.success(`Welcome, ${me.full_name}`);
+      toast.success(`Welcome, ${formatPersonName(me.full_name)}`);
       navigate(ROUTES.SUPER_ADMIN_DASHBOARD, { replace: true });
     } catch (err) {
       if (isSupersededSessionError(err)) return;

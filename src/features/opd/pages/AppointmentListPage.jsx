@@ -45,6 +45,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { billsApi } from '@/shared/api/services';
 import { queryKeys } from '@/shared/api/queryKeys';
 import './AppointmentListPage.css';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const STATUS_PILLS = [
   { key: 'All', label: 'All', className: 'appointments-pill--all' },
@@ -250,7 +251,7 @@ export default function AppointmentListPage() {
               id: billNumber ?? String(visitId),
               visitId,
               billNumber,
-              patientName: appt.patientName,
+              patientName: formatPersonName(appt.patientName),
               patientId: appt.patientUid ?? appt.patientId,
               total,
               paid,
@@ -335,7 +336,7 @@ export default function AppointmentListPage() {
             <SearchBar
               value={search}
               onChange={setSearch}
-              placeholder="Search patient, ID, doctor..."
+              placeholder="Search Patient, ID, Doctor..."
             />
             <DateInput
               id="appointments-date-filter"
@@ -380,7 +381,7 @@ export default function AppointmentListPage() {
                 <option value="All">All</option>
                 {doctors.map((d) => (
                   <option key={d.id} value={String(d.id)}>
-                    Dr. {d.name}
+                    Dr. {formatPersonName(d.name)}
                   </option>
                 ))}
               </select>
@@ -420,17 +421,17 @@ export default function AppointmentListPage() {
                     }}
                   >
                     <td data-label="Patient">
-                      <strong>{appt.patientName}</strong>
+                      <strong>{formatPersonName(appt.patientName)}</strong>
                       {(appt.patientUid ?? appt.patientId) && (
                         <div className="text-muted">{appt.patientUid ?? appt.patientId}</div>
                       )}
                       <div className="appt-cell__meta-mobile">
-                        <span className="text-teal">{appt.doctorName}</span>
+                        <span className="text-teal">{formatPersonName(appt.doctorName)}</span>
                         <span className="text-muted">{appt.deptName}</span>
                       </div>
                     </td>
                     <td className="col-optional" data-label="Doctor / Dept">
-                      <span className="text-teal">{appt.doctorName}</span>
+                      <span className="text-teal">{formatPersonName(appt.doctorName)}</span>
                       <div className="text-muted">{appt.deptName}</div>
                     </td>
                     <td data-label="Schedule">
@@ -562,14 +563,14 @@ export default function AppointmentListPage() {
 
         <ConfirmDialog
           isOpen={cancelOpen}
-          message={`Cancel appointment for ${selectedAppt?.patientName}?`}
+          message={`Cancel appointment for ${formatPersonName(selectedAppt?.patientName)}?`}
           onCancel={() => setCancelOpen(false)}
           onConfirm={handleCancel}
         />
 
         <ConfirmDialog
           isOpen={deleteOpen}
-          message={`Delete ${selectedAppt?.status?.toLowerCase() ?? ''} appointment for ${selectedAppt?.patientName}? This cannot be undone.`}
+          message={`Delete ${selectedAppt?.status?.toLowerCase() ?? ''} appointment for ${formatPersonName(selectedAppt?.patientName)}? This cannot be undone.`}
           onCancel={() => setDeleteOpen(false)}
           onConfirm={handleDelete}
         />

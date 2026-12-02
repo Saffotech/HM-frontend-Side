@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Printer, LayoutList } from 'lucide-react';
 import { Button, Modal, MoneyAmount } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function OpdBillSuccessModal({ successBill, onClose }) {
   const navigate = useNavigate();
@@ -42,7 +43,7 @@ export default function OpdBillSuccessModal({ successBill, onClose }) {
           <p className="bill-success-modal__eyebrow">Bill saved</p>
           <h3 className="bill-success-modal__title">Generated successfully</h3>
           <p className="bill-success-modal__subtitle">
-            Invoice is ready for {successBill.patientName}.
+            Invoice is ready for {formatPersonName(successBill.patientName)}.
           </p>
 
           <div className="bill-success-modal__id-chip">

@@ -9,6 +9,7 @@ import { toast } from '@/shared/utils/toast';
 import { isSupersededSessionError } from '@/components/security/httpSessionPolicy';
 import LabEncounterBadge from '@/features/lab/components/LabEncounterBadge';
 import { visitLocationLabel } from '@/features/lab/utils/visitLocation';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function resolvePreviewKind(fileType, fileName) {
   const mime = String(fileType ?? '').toLowerCase();
@@ -129,7 +130,7 @@ export default function LabReportDetailModal({ report, onClose, onEdit }) {
               <div className="lab-info-grid lab-report-view__grid">
                 <div className="lab-info-item">
                   <label>Patient Name</label>
-                  <span>{display.patientName}</span>
+                  <span>{formatPersonName(display.patientName)}</span>
                 </div>
                 <div className="lab-info-item">
                   <label>Patient ID</label>
@@ -155,11 +156,11 @@ export default function LabReportDetailModal({ report, onClose, onEdit }) {
                 </div>
                 <div className="lab-info-item">
                   <label>Doctor</label>
-                  <span>{display.doctorName ?? '—'}</span>
+                  <span>{formatPersonName(display.doctorName) ?? '—'}</span>
                 </div>
                 <div className="lab-info-item">
                   <label>Lab Technician</label>
-                  <span>{display.uploadedByName ?? '—'}</span>
+                  <span>{formatPersonName(display.uploadedByName) ?? '—'}</span>
                 </div>
                 <div className="lab-info-item">
                   <label>Uploaded</label>

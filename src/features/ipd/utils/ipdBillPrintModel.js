@@ -1,5 +1,7 @@
 /** Build a provisional IPD invoice for print before a bill is generated. */
 
+import { formatPersonName } from '@/shared/utils/formatPersonName';
+
 function formatBillDate(date = new Date()) {
   return date.toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -31,14 +33,14 @@ export function buildIpdProvisionalInvoice(preview, admissionDetail) {
     payment_type_label: 'Self',
     insurance: null,
     patient: {
-      name: preview.patient_name || admission.patient_name || '—',
+      name: formatPersonName(preview.patient_name || admission.patient_name) || '—',
       patient_uid: admission.patient_uid || '—',
       phone: admission.patient_phone || null,
       address: admission.patient_address || null,
     },
     service: {
       department: admission.department_name || preview.ward_name || 'IPD',
-      doctor: admission.doctor_name || '',
+      doctor: formatPersonName(admission.doctor_name),
       ward: preview.ward_name,
       bed: preview.bed_number,
       admission_no: preview.admission_no,

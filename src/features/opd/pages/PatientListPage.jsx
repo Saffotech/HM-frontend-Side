@@ -12,6 +12,7 @@ import {
 } from '@/features/opd/utils/patientRegisteredDateFilter';
 import { Avatar, Button, DateInput, SearchBar, DataTableShell, QueryFeedback, ConfirmDialog, EmptyState } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { toast } from '@/shared/utils/toast';
 import AdminGatedDeleteButton from '@/features/opd/components/AdminGatedDeleteButton';
 import { useOpdDeleteControls } from '@/features/opd/hooks/useOpdBillingSettingsQuery';
@@ -99,7 +100,7 @@ export default function PatientListPage() {
           <SearchBar
             value={search}
             onChange={setSearch}
-            placeholder="Search name, phone or ID..."
+            placeholder="Search Name, Phone or ID..."
             className="search-bar--wide patients-page__search"
           />
           <div className="patients-page__date-filters" role="group" aria-label="Filter by registration date">
@@ -161,10 +162,10 @@ export default function PatientListPage() {
                 >
                   <td data-label="Patient">
                     <div className="patient-cell">
-                      <Avatar name={p.name} size={32} />
+                      <Avatar name={formatPersonName(p.name)} size={32} />
                       <div className="patient-cell__meta">
                         <div className="patient-cell__name">
-                          <strong>{p.name}</strong>
+                          <strong>{formatPersonName(p.name)}</strong>
                           <span className={`patient-cell__source patient-cell__source--${p.registrationSource.toLowerCase()}`}>
                             {p.registrationSource}
                           </span>

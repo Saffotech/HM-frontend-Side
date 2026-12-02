@@ -6,6 +6,7 @@ import Skeleton from '@/shared/components/common/Skeleton';
 import { TablePagination } from '@/shared/components/common';
 import StatusPill from './StatusPill';
 import AppointmentRowActions from './AppointmentRowActions';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const TABLE_SKELETON_ROWS = 4;
 
@@ -124,7 +125,7 @@ function DashboardAppointmentsTable({
                         className="doc-dashboard-table__row"
                         tabIndex={0}
                         role="button"
-                        aria-label={`Open profile for ${a.patientName}`}
+                        aria-label={`Open profile for ${formatPersonName(a.patientName)}`}
                         onClick={() => onOpenPatient?.(patient)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter' || e.key === ' ') {
@@ -137,7 +138,7 @@ function DashboardAppointmentsTable({
                           {a.patientUid ?? a.patientId ?? '—'}
                         </td>
                         <td className="doc-dashboard-table__patient-name-cell" data-label="Patient Name">
-                          {a.patientName}
+                          {formatPersonName(a.patientName)}
                         </td>
                         <td className="doc-dashboard-table__time" data-label="Time">
                           <time dateTime={a.time}>{formatAppointmentTimeDisplay(a.time)}</time>
