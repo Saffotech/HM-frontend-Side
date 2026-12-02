@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { HeartPulse, Menu, X } from 'lucide-react';
+import { HeartPulse, House, IdCard, Layers, LayoutGrid, Mail, Menu, User, X } from 'lucide-react';
 import { ROUTES } from '@/shared/constants';
 import { BrandLogo, BrandName } from '@/shared/components/common';
 import './Navbar.css';
 
 function getLinks() {
   return [
-    { to: ROUTES.HOME, label: 'Home', end: true },
-    { to: `${ROUTES.HOME}#features`, label: 'Features' },
-    { to: `${ROUTES.HOME}#modules`, label: 'Modules' },
-    { to: ROUTES.ABOUT, label: 'About Us', end: true },
-    { to: `${ROUTES.HOME}#testimonials`, label: 'Roles', paths: ['/roles'] },
-    { to: `${ROUTES.HOME}#contact`, label: 'Contact Us' },
+    { to: ROUTES.HOME, label: 'Home', end: true, icon: House },
+    { to: `${ROUTES.HOME}#features`, label: 'Features', icon: Layers },
+    { to: `${ROUTES.HOME}#modules`, label: 'Modules', icon: LayoutGrid },
+    { to: ROUTES.ABOUT, label: 'About Us', end: true, icon: User },
+    { to: `${ROUTES.HOME}#testimonials`, label: 'Roles', paths: ['/roles'], icon: IdCard },
+    { to: `${ROUTES.HOME}#contact`, label: 'Contact Us', icon: Mail },
   ];
 }
 
@@ -102,6 +102,13 @@ function NavItem({ item, className, onClick, active }) {
   const navigate = useNavigate();
   const isHash = item.to.includes('#');
   const itemClass = `${className}${active ? ` ${className}--active` : ''}`;
+  const Icon = item.icon;
+  const content = (
+    <>
+      <Icon className="landing-nav__icon" size={18} strokeWidth={1.75} aria-hidden />
+      <span className="landing-nav__label">{item.label}</span>
+    </>
+  );
 
   if (isHash) {
     const [path, hash] = item.to.split('#');
@@ -119,7 +126,7 @@ function NavItem({ item, className, onClick, active }) {
           navigate({ pathname: targetPath, hash: `#${hash}` });
         }}
       >
-        {item.label}
+        {content}
       </a>
     );
   }
@@ -136,7 +143,7 @@ function NavItem({ item, className, onClick, active }) {
         }
       }}
     >
-      {item.label}
+      {content}
     </Link>
   );
 }

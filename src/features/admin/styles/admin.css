@@ -212,6 +212,11 @@
 
 .layout--admin .admin-table td {
   border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s ease;
+}
+
+.layout--admin .admin-table tbody tr:hover td {
+  background: #cfe8da;
 }
 
 .layout--admin .admin-empty-state {
@@ -391,6 +396,42 @@
   margin-bottom: 0.25rem;
 }
 
+.layout--admin .admin-panel-dashboard-stats .admin-stat-card {
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.85rem;
+  min-height: 0;
+}
+
+.layout--admin .admin-panel-dashboard-stats .ui-stat-card__icon {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 8px;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.layout--admin .admin-panel-dashboard-stats .ui-stat-card__icon svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.layout--admin .admin-panel-dashboard-stats .ui-stat-card__content {
+  gap: 0;
+}
+
+.layout--admin .admin-panel-dashboard-stats .ui-stat-card__label,
+.layout--admin .admin-panel-dashboard-stats .ui-stat-card__description {
+  line-height: 1.2 !important;
+  transition: color 0.22s ease;
+}
+
+.layout--admin .admin-panel-dashboard-stats .ui-stat-card__value {
+  margin-top: 0;
+  font-size: 1.25rem !important;
+  line-height: 1.15 !important;
+  transition: color 0.22s ease;
+}
+
 .admin-panel-dashboard-stat-btn {
   position: relative;
   display: block;
@@ -401,8 +442,7 @@
   background: transparent;
   text-align: inherit;
   cursor: pointer;
-  border-radius: var(--admin-radius-md, 12px);
-  transition: transform 0.22s ease;
+  border-radius: 12px;
 }
 
 .admin-panel-dashboard-stat-btn:focus-visible {
@@ -411,123 +451,139 @@
 }
 
 .admin-panel-dashboard-stat-btn .admin-stat-card {
-  height: 100%;
-  transition:
-    transform 0.22s ease,
-    box-shadow 0.22s ease,
-    border-color 0.22s ease,
-    background 0.22s ease,
-    opacity 0.22s ease;
-}
-
-.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active) .admin-stat-card {
-  opacity: 0.88;
-  filter: saturate(0.92);
-}
-
-.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .admin-stat-card {
+  height: auto;
+  transform: none;
   opacity: 1;
   filter: none;
-  border-color: #cbd5e1;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    color 0.22s ease;
+}
+
+.layout--admin .admin-panel-dashboard-stats .ui-stat-card--default .ui-stat-card__icon {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--default {
+  background: #f0fdfa;
+  border-color: #0d9488 !important;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.16);
+}
+
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--default .ui-stat-card__label,
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--default .ui-stat-card__value,
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--default .ui-stat-card__description {
+  color: #0f766e;
+}
+
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--success {
+  background: var(--color-success-bg);
+  border-color: var(--color-success) !important;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.14);
+}
+
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--success .ui-stat-card__label,
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--success .ui-stat-card__value,
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--success .ui-stat-card__description {
+  color: #166534;
+}
+
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning) !important;
+  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.14);
+}
+
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--warning .ui-stat-card__label,
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--warning .ui-stat-card__value,
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--warning .ui-stat-card__description {
+  color: #b45309;
+}
+
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--info {
+  background: var(--color-info-bg);
+  border-color: var(--color-info) !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.14);
+}
+
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--info .ui-stat-card__label,
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--info .ui-stat-card__value,
+.admin-panel-dashboard-stat-btn:not(.admin-panel-dashboard-stat-btn--active):hover .ui-stat-card--info .ui-stat-card__description {
+  color: #1d4ed8;
 }
 
 .admin-panel-dashboard-stat-btn--active {
-  transform: scale(1.015);
   z-index: 1;
 }
 
-.admin-panel-dashboard-stat-btn--active::after {
-  content: 'Selected';
-  position: absolute;
-  top: 0.55rem;
-  right: 0.65rem;
-  z-index: 2;
-  padding: 0.18rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-primary-hover);
-  background: var(--color-primary-light);
-  border: 1px solid var(--color-primary-border);
-  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.12);
-  pointer-events: none;
+.admin-panel-dashboard-stat-btn--active .ui-stat-card--default {
+  background: #0f766e;
+  border-color: #115e59 !important;
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.24);
 }
 
-.admin-panel-dashboard-stat-btn--active .admin-stat-card {
-  border: 2px solid var(--admin-panel-primary);
-  background: var(--color-surface);
-  box-shadow:
-    0 0 0 4px rgba(79, 70, 229, 0.12),
-    0 10px 28px rgba(79, 70, 229, 0.2),
-    0 4px 12px rgba(15, 23, 42, 0.06);
-  transform: translateY(-4px);
-  opacity: 1;
-  filter: none;
+.admin-panel-dashboard-stat-btn--active .ui-stat-card--success {
+  background: #15803d;
+  border-color: #166534 !important;
+  box-shadow: 0 8px 18px rgba(21, 128, 61, 0.22);
 }
 
-.admin-panel-dashboard-stat-btn--active .admin-stat-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  border-radius: var(--admin-radius-md, 12px) var(--admin-radius-md, 12px) 0 0;
-  background: var(--color-surface);
+.admin-panel-dashboard-stat-btn--active .ui-stat-card--warning {
+  background: #d97706;
+  border-color: #b45309 !important;
+  box-shadow: 0 8px 18px rgba(217, 119, 6, 0.22);
 }
 
-.admin-panel-dashboard-stat-btn--active .admin-stat-card__label {
-  color: var(--admin-panel-primary-dark);
-  font-weight: 700;
+.admin-panel-dashboard-stat-btn--active .ui-stat-card--info {
+  background: #2563eb;
+  border-color: #1d4ed8 !important;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
 }
 
-.admin-panel-dashboard-stat-btn--active .admin-stat-card__value {
-  color: var(--color-primary-hover);
+.admin-panel-dashboard-stat-btn--active .ui-stat-card__label,
+.admin-panel-dashboard-stat-btn--active .ui-stat-card__value,
+.admin-panel-dashboard-stat-btn--active .ui-stat-card__description {
+  color: #ffffff !important;
 }
 
-.admin-panel-dashboard-stat-btn--active .admin-stat-card__subtitle {
-  color: var(--color-primary);
-  font-weight: 500;
+.layout--admin .admin-panel-dashboard-stat-btn--active .ui-stat-card .ui-stat-card__icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
-.admin-panel-dashboard-stat-btn--active .admin-stat-card__icon-wrap {
-  transform: scale(1.1);
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+.layout--admin .admin-panel-dashboard-stat-btn--active:hover .ui-stat-card--default {
+  background: #115e59;
+  border-color: #134e4a !important;
 }
 
-.layout--admin .admin-panel-dashboard-stat-btn--active .admin-stat-card--primary .admin-stat-card__icon-wrap {
-  background: var(--color-primary-light);
-  border-color: var(--color-primary-border);
+.layout--admin .admin-panel-dashboard-stat-btn--active:hover .ui-stat-card--success {
+  background: #166534;
+  border-color: #14532d !important;
 }
 
-.layout--admin .admin-panel-dashboard-stat-btn--active .admin-stat-card--success .admin-stat-card__icon-wrap {
-  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.2);
+.layout--admin .admin-panel-dashboard-stat-btn--active:hover .ui-stat-card--warning {
+  background: #b45309;
+  border-color: #9a3412 !important;
 }
 
-.layout--admin .admin-panel-dashboard-stat-btn--active .admin-stat-card--warning .admin-stat-card__icon-wrap {
-  box-shadow: 0 6px 16px rgba(217, 119, 6, 0.2);
+.layout--admin .admin-panel-dashboard-stat-btn--active:hover .ui-stat-card--info {
+  background: #1d4ed8;
+  border-color: #1e40af !important;
 }
 
-.layout--admin .admin-panel-dashboard-stat-btn--active .admin-stat-card--info .admin-stat-card__icon-wrap {
-  box-shadow: 0 6px 16px rgba(124, 58, 237, 0.2);
-}
-
-.admin-panel-dashboard-stat-btn .admin-stat-card:hover {
-  transform: none;
-  box-shadow: inherit;
-}
-
-.admin-panel-dashboard-stat-btn--active:hover .admin-stat-card,
-.admin-panel-dashboard-stat-btn--active .admin-stat-card:hover {
-  transform: translateY(-4px);
+@media (min-width: 960px) {
+  .layout--admin .admin-panel-dashboard-grid.admin-detail-grid {
+    grid-template-columns: minmax(0, 1fr) 196px;
+    gap: 0.85rem;
+    align-items: start;
+  }
 }
 
 .admin-panel-dashboard-grid .admin-panel-dashboard-table-card {
+  min-width: 0;
   min-height: 34rem;
 }
 
@@ -535,6 +591,7 @@
   display: flex;
   flex-direction: column;
   min-height: 32rem;
+  min-width: 0;
   gap: 0.85rem;
 }
 
@@ -550,61 +607,186 @@
 
 .admin-panel-dashboard-table-wrap {
   flex: 1;
+  min-width: 0;
   min-height: 30rem;
   max-height: 32rem;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
+
+.admin-panel-dashboard-table-wrap .admin-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.admin-panel-dashboard-table-wrap .admin-table th,
+.admin-panel-dashboard-table-wrap .admin-table td {
+  padding: 0.55rem 0.6rem;
+}
+
+.admin-panel-dashboard-table-wrap .admin-table th {
+  white-space: nowrap;
+}
+
+.admin-panel-dashboard-table-wrap .admin-table td {
+  overflow: hidden;
+}
+
+.admin-panel-dashboard-cell {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-panel-dashboard-col--name { width: 20%; }
+.admin-panel-dashboard-col--email { width: 34%; }
+.admin-panel-dashboard-col--role { width: 16%; }
+.admin-panel-dashboard-col--department { width: 14%; }
+.admin-panel-dashboard-col--status,
+.admin-panel-dashboard-col--joined,
+.admin-panel-dashboard-col--staffCount { width: 16%; }
+.admin-panel-dashboard-col--description { width: 54%; }
+.admin-panel-dashboard-col--time { width: 16%; }
+.admin-panel-dashboard-col--actor { width: 24%; }
+.admin-panel-dashboard-col--action { width: 22%; }
+.admin-panel-dashboard-col--target { width: 38%; }
 
 .admin-panel-dashboard-quick-card {
   display: flex;
   flex-direction: column;
   align-self: start;
+  min-width: 0;
 }
 
 .layout--admin .admin-detail-grid .admin-panel-dashboard-quick-card {
   height: auto;
 }
 
+.admin-panel-dashboard-quick-card .admin-card__header {
+  padding: 0.65rem 0.7rem;
+}
+
+.admin-panel-dashboard-quick-card .admin-card__title {
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
 .admin-panel-dashboard-quick-body {
   display: flex;
   flex-direction: column;
-  min-height: 22rem;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
+  min-height: 0;
+  padding: 0.55rem 0.5rem 0.6rem;
 }
 
 .admin-panel-dashboard-quick-actions {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.45rem;
   flex: 1;
 }
 
 .admin-panel-dashboard-quick-action {
-  flex: 1;
-  min-height: 3.75rem;
-  align-items: center;
-  padding: 0.9rem 1rem;
-  border-radius: var(--admin-radius-md, 12px);
+  flex: none;
+  min-height: 0;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.5rem 0.45rem;
+  border-radius: 10px;
 }
 
 .admin-panel-dashboard-quick-action .admin-quick-action__icon {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 8px;
 }
 
 .admin-panel-dashboard-quick-action .admin-quick-action__icon svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
 .admin-panel-dashboard-quick-action .admin-quick-action__title {
-  font-size: 0.95rem;
+  font-size: 0.78rem;
+  line-height: 1.25;
 }
 
 .admin-panel-dashboard-quick-action .admin-quick-action__desc {
   display: block;
-  font-size: 0.8rem;
+  margin-top: 0.05rem;
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
+.layout--admin a.admin-panel-dashboard-quick-action,
+.layout--admin a.admin-panel-dashboard-quick-action:hover,
+.layout--admin a.admin-panel-dashboard-quick-action:focus,
+.layout--admin a.admin-panel-dashboard-quick-action:active {
+  text-decoration: none;
+}
+
+.layout--admin a.admin-panel-dashboard-quick-action .admin-quick-action__title,
+.layout--admin a.admin-panel-dashboard-quick-action .admin-quick-action__desc,
+.layout--admin a.admin-panel-dashboard-quick-action .admin-quick-action__icon {
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.layout--admin a.admin-panel-dashboard-quick-action:hover,
+.layout--admin a.admin-panel-dashboard-quick-action:focus-visible {
+  text-decoration: none;
+}
+
+.layout--admin a.admin-quick-action--primary.admin-panel-dashboard-quick-action:hover,
+.layout--admin a.admin-quick-action--primary.admin-panel-dashboard-quick-action:focus-visible {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+}
+
+.layout--admin a.admin-quick-action--primary.admin-panel-dashboard-quick-action:hover .admin-quick-action__title,
+.layout--admin a.admin-quick-action--primary.admin-panel-dashboard-quick-action:focus-visible .admin-quick-action__title,
+.layout--admin a.admin-quick-action--primary.admin-panel-dashboard-quick-action:hover .admin-quick-action__desc,
+.layout--admin a.admin-quick-action--primary.admin-panel-dashboard-quick-action:focus-visible .admin-quick-action__desc {
+  color: #0e7490;
+}
+
+.layout--admin a.admin-quick-action--success.admin-panel-dashboard-quick-action:hover,
+.layout--admin a.admin-quick-action--success.admin-panel-dashboard-quick-action:focus-visible {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.layout--admin a.admin-quick-action--success.admin-panel-dashboard-quick-action:hover .admin-quick-action__title,
+.layout--admin a.admin-quick-action--success.admin-panel-dashboard-quick-action:focus-visible .admin-quick-action__title,
+.layout--admin a.admin-quick-action--success.admin-panel-dashboard-quick-action:hover .admin-quick-action__desc,
+.layout--admin a.admin-quick-action--success.admin-panel-dashboard-quick-action:focus-visible .admin-quick-action__desc {
+  color: #15803d;
+}
+
+.layout--admin a.admin-quick-action--info.admin-panel-dashboard-quick-action:hover,
+.layout--admin a.admin-quick-action--info.admin-panel-dashboard-quick-action:focus-visible {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.layout--admin a.admin-quick-action--info.admin-panel-dashboard-quick-action:hover .admin-quick-action__title,
+.layout--admin a.admin-quick-action--info.admin-panel-dashboard-quick-action:focus-visible .admin-quick-action__title,
+.layout--admin a.admin-quick-action--info.admin-panel-dashboard-quick-action:hover .admin-quick-action__desc,
+.layout--admin a.admin-quick-action--info.admin-panel-dashboard-quick-action:focus-visible .admin-quick-action__desc {
+  color: #1d4ed8;
+}
+
+.layout--admin a.admin-quick-action--warning.admin-panel-dashboard-quick-action:hover,
+.layout--admin a.admin-quick-action--warning.admin-panel-dashboard-quick-action:focus-visible {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.layout--admin a.admin-quick-action--warning.admin-panel-dashboard-quick-action:hover .admin-quick-action__title,
+.layout--admin a.admin-quick-action--warning.admin-panel-dashboard-quick-action:focus-visible .admin-quick-action__title,
+.layout--admin a.admin-quick-action--warning.admin-panel-dashboard-quick-action:hover .admin-quick-action__desc,
+.layout--admin a.admin-quick-action--warning.admin-panel-dashboard-quick-action:focus-visible .admin-quick-action__desc {
+  color: #b45309;
 }
 
 @media (max-width: 959px) {

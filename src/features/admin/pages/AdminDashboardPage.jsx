@@ -66,6 +66,8 @@ function quickActions(panel) {
   ];
 }
 
+const EMPTY_CELL = new Set(['', '—', '–', '-']);
+
 function DashboardTableCell({ column, row }) {
   if (column.key === 'role') {
     return <ManagerRoleBadge roleName={row.role} />;
@@ -81,7 +83,17 @@ function DashboardTableCell({ column, row }) {
       </span>
     );
   }
-  return <span>{row[column.key] ?? '—'}</span>;
+  const raw = row[column.key];
+  const missing = raw == null || EMPTY_CELL.has(String(raw).trim());
+  const text = missing ? 'N/A' : String(raw);
+  return (
+    <span
+      className="admin-panel-dashboard-cell"
+      title={missing ? `${column.label} not applicable` : text}
+    >
+      {text}
+    </span>
+  );
 }
 
 /* Legacy identifier preserved: SuperAdminDashboardPage. Active name: AdminDashboardPage. */
@@ -313,6 +325,11 @@ export default function AdminDashboardPage() {
                   <>
                     <div className="admin-table-wrap admin-panel-dashboard-table-wrap">
                       <table className="admin-table admin-table--stack">
+                        <colgroup>
+                          {tableMeta.columns.map((col) => (
+                            <col key={col.key} className={`admin-panel-dashboard-col admin-panel-dashboard-col--${col.key}`} />
+                          ))}
+                        </colgroup>
                         <thead>
                           <tr>
                             {tableMeta.columns.map((col) => (
