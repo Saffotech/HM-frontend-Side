@@ -18,6 +18,7 @@ import {
   prefetchDoctorSection,
   preloadDashboardSectionChunk,
 } from '@/features/doctor/utils/doctorDashboardCache';
+import { useDoctorSectionAccess } from '@/features/doctor/hooks/useDoctorPermission';
 import { useQueryToken } from '@/shared/hooks/useQueryToken';
 import { ROUTES } from '@/shared/constants';
 import '../styles/doctor-ui.css';
@@ -87,15 +88,27 @@ export default function DoctorDashboardPage() {
   }, [queryClient, token, active, encounterMode]);
 
   // Doctor Phase 2 by Atharva — sidebar only main clinical sections (no notifications / profile)
-  const nav = useMemo(
-    () => [
+  const sectionAccess = useDoctorSectionAccess();
+  const nav = useMemo(() => {
+    const items = [
       { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={22} /> },
-      { id: 'patients', label: 'Patients', icon: <Users size={22} /> },
-      { id: 'labs', label: 'Lab Tests', icon: <FlaskConical size={22} /> },
-      { id: 'schedule', label: 'Calendar', icon: <CalendarDays size={22} /> },
-    ],
-    []
-  );
+    ];
+    if (sectionAccess.patients) {
+      items.push({ id: 'patients', label: 'Patients', icon: <Users size={22} /> });
+    }
+    if (sectionAccess.labs) {
+      items.push({ id: 'labs', label: 'Lab Tests', icon: <FlaskConical size={22} /> });
+    }
+    if (sectionAccess.schedule) {
+      items.push({ id: 'schedule', label: 'Calendar', icon: <CalendarDays size={22} /> });
+    }
+    return items;
+  }, [sectionAccess.labs, sectionAccess.patients, sectionAccess.schedule]);
+  const section = (
+    (active === 'patients' && !sectionAccess.patients)
+    || (active === 'labs' && !sectionAccess.labs)
+    || (active === 'schedule' && !sectionAccess.schedule)
+  ) ? 'dashboard' : active;
 
   const openPatientsWithFilter = (category) => {
     setPatientsCategoryFilter(category);
@@ -106,37 +119,37 @@ export default function DoctorDashboardPage() {
     <DoctorShell
       title="Doctor"
       nav={nav}
-      active={active}
+      active={section}
       onSelect={selectSection}
       encounterMode={showEncounterToggle ? encounterMode : undefined}
       onEncounterModeChange={showEncounterToggle ? handleEncounterModeChange : undefined}
     >
       <Suspense fallback={<PageSpinner />}>
       <ErrorBoundary variant="route">
-      {active === 'dashboard' && (
+      {section === 'dashboard' && (
         <DashboardSection
           key={`dashboard-${encounterMode}`}
           encounterMode={encounterMode}
           onViewAllPatients={openPatientsWithFilter}
         />
       )}
-      {active === 'patients' && (
+      {section === 'patients' && (
         <PatientsEMRSection
           key={`${patientsCategoryFilter}-${encounterMode}`}
           initialCategoryFilter={patientsCategoryFilter}
           encounterMode={encounterMode}
         />
       )}
-      {active === 'labs' && (
+      {section === 'labs' && (
         <LabsSection
           key={`labs-${encounterMode}`}
           encounterMode={encounterMode}
         />
       )}
-      {active === 'schedule' && (
+      {section === 'schedule' && (
         <ScheduleSection key={`schedule-${encounterMode}`} encounterMode={encounterMode} />
       )}
-      {active === 'notifications' && (
+      {section === 'notifications' && (
         <NotificationsSection />
       )}
       </ErrorBoundary>

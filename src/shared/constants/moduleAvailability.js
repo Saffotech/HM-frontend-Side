@@ -21,7 +21,7 @@ export const STAFF_MODULE_AVAILABILITY = {
   Nursing: MODULE_STATUS.LIVE,
   Reception: MODULE_STATUS.LIVE,
   IPD: MODULE_STATUS.LIVE,
-  Billing: MODULE_STATUS.COMING_SOON,
+  Billing: MODULE_STATUS.LIVE,
 };
 
 /** Roles that always pass the post-login module gate (admin uses OPD shell). */
@@ -30,6 +30,7 @@ const ALWAYS_LIVE_ROLES = new Set([
   ROLES.ADMIN,
   ROLES.MANAGER,
   ROLES.OPD,
+  ROLES.BILLING,
   ROLES.DOCTOR,
   ROLES.RECEPTIONIST,
   ROLES.IPD,

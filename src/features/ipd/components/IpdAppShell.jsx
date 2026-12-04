@@ -22,12 +22,10 @@ function IpdPermissionSync({ children }) {
 
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
-    const id = window.setInterval(sync, 15_000);
 
     return () => {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
-      window.clearInterval(id);
     };
   }, [isAuthenticated, refreshPermissions]);
 

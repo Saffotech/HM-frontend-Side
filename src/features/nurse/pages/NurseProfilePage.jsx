@@ -41,6 +41,7 @@ import {
 import { Button, ConfirmDialog, DateInput, EmptyState, ProfilePhoneField, ProfilePhotoCropDialog } from '@/shared/components/common';
 import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
 import { toast } from '@/shared/utils/toast';
+import { rejectProfilePhoto } from '@/shared/utils/profilePhoto';
 import { formatPhoneInput } from '@/shared/utils/validators';
 import {
   PHONE_CODE_PATTERN,
@@ -63,8 +64,6 @@ const GENDER_OPTIONS = [
   { value: 4, label: 'Prefer not to say' },
 ];
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const TEN_DIGIT_PHONE = /^\d{10}$/;
 const VALID_GENDER_VALUES = GENDER_OPTIONS.map((o) => o.value);
 const PROFILE_TABS = new Set(['account', 'professional', 'contact', 'security']);
@@ -394,12 +393,9 @@ export default function NurseProfilePage() {
       toast.error('You do not have permission to upload profile image.');
       return;
     }
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
-      toast.error('Use a JPG, PNG, or WebP image');
-      return;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('Image must be 5 MB or smaller');
+    const photoError = rejectProfilePhoto(file);
+    if (photoError) {
+      toast.error(photoError);
       return;
     }
     setCropFile(file);

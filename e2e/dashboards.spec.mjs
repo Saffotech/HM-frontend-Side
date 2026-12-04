@@ -1,42 +1,52 @@
 import { test, expect } from '@playwright/test';
 
-const BASE = 'http://localhost:5173';
+const PROTECTED_PATHS = [
+  '/dashboard',
+  '/doctor/dashboard',
+  '/nurse/dashboard',
+  '/lab/dashboard',
+  '/pharmacy/prescriptions',
+  '/receptionist/dashboard',
+  '/ipd/dashboard',
+  '/admin/dashboard',
+  '/manager/dashboard',
+];
 
-test.describe('Staff login and dashboards', () => {
-  test('login page loads', async ({ page }) => {
-    await page.goto(`${BASE}/login`);
-    await expect(page.getByRole('heading', { name: 'Staff Sign In' })).toBeVisible();
+test.describe('Staff login', () => {
+  test('login page shows the current sign-in form', async ({ page }) => {
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page.locator('#staff-email')).toBeVisible();
+    await expect(page.locator('#staff-password')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^OPD$/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Doctor$/i })).toHaveCount(0);
   });
 
-  test('OPD quick login → OPD dashboard visible', async ({ page }) => {
-    await page.goto(`${BASE}/login?switch=1`);
-    await page.getByRole('button', { name: /OPD/i }).click();
-    await expect(page).toHaveURL(`${BASE}/dashboard`, { timeout: 15000 });
-    await expect(page.getByText(/Billing Counter|Good (Morning|Afternoon|Evening)/i).first()).toBeVisible();
+  test('signed-out visitors are sent from protected modules to login', async ({ page }) => {
+    for (const path of PROTECTED_PATHS) {
+      await page.goto(path);
+      await expect(page).toHaveURL(/\/login$/);
+    }
   });
+});
 
-  test('Doctor quick login → doctor dashboard visible', async ({ page }) => {
-    await page.goto(`${BASE}/login?switch=1`);
-    await page.getByRole('button', { name: /Doctor/i }).click();
-    await expect(page).toHaveURL(`${BASE}/doctor/dashboard`, { timeout: 15000 });
-    await expect(page.getByText('Doctor')).toBeVisible();
-    await expect(page.getByText(/Dashboard|Patients|Prescriptions/i).first()).toBeVisible();
-  });
+test.describe('Credentialed session', () => {
+  test('login, a module page, and logout when credentials are supplied', async ({ page }) => {
+    const email = process.env.E2E_STAFF_EMAIL;
+    const password = process.env.E2E_STAFF_PASSWORD;
+    test.skip(
+      !email || !password,
+      'Set E2E_STAFF_EMAIL and E2E_STAFF_PASSWORD to exercise login and logout against a running API.',
+    );
 
-  test('manual OPD credentials redirect to OPD dashboard', async ({ page }) => {
-    await page.goto(`${BASE}/login`);
-    await page.locator('#staff-email').fill('opd@saffocare.local');
-    await page.locator('#staff-password').fill('opd123');
-    await page.getByRole('button', { name: /Sign In/i }).click();
-    await expect(page).toHaveURL(`${BASE}/dashboard`, { timeout: 15000 });
-    await expect(page.getByText(/Billing Counter|Good (Morning|Afternoon|Evening)/i).first()).toBeVisible();
-  });
+    await page.goto('/login');
+    await page.locator('#staff-email').fill(email);
+    await page.locator('#staff-password').fill(password);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page).not.toHaveURL(/\/login$/, { timeout: 15000 });
 
-  test('manual doctor credentials redirect to doctor dashboard', async ({ page }) => {
-    await page.goto(`${BASE}/login`);
-    await page.locator('#staff-email').fill('doctor@saffocare.local');
-    await page.locator('#staff-password').fill('doctor123');
-    await page.getByRole('button', { name: /Sign In/i }).click();
-    await expect(page).toHaveURL(`${BASE}/doctor/dashboard`, { timeout: 15000 });
+    await page.getByRole('button', { name: /log out|logout|sign out/i }).click();
+    await expect(page).toHaveURL(/\/login$/, { timeout: 15000 });
   });
 });

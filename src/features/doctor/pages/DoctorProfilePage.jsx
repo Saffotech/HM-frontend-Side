@@ -34,7 +34,7 @@ import {
   useUpdateDoctorProfileMutation,
   useUploadDoctorProfileImageMutation,
 } from '@/features/doctor/hooks/useDoctorProfileQuery';
-import { useDoctorPermissionSet } from '@/features/doctor/hooks/useDoctorPermission';
+import { useDoctorPermissionSet, useDoctorSectionAccess } from '@/features/doctor/hooks/useDoctorPermission';
 import { withDoctorSection } from '@/features/doctor/utils/doctorSection';
 import { ROUTES } from '@/shared/constants';
 import { useAuthStore } from '@/shared/store/useAuthStore';
@@ -46,6 +46,7 @@ import {
 import { Button, ConfirmDialog, DateInput, EmptyState, ProfilePhoneField, ProfilePhotoCropDialog } from '@/shared/components/common';
 import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
 import { toast } from '@/shared/utils/toast';
+import { rejectProfilePhoto } from '@/shared/utils/profilePhoto';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import {
   formatPhoneCodeInput,
@@ -70,8 +71,6 @@ const GENDER_OPTIONS = [
   { value: 4, label: 'Prefer not to say' },
 ];
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const TEN_DIGIT_PHONE = /^\d{10}$/;
 const VALID_GENDER_VALUES = GENDER_OPTIONS.map((o) => o.value);
 
@@ -302,15 +301,22 @@ export default function DoctorProfilePage() {
     Math.max(0, Number(profile?.profile_completion_percentage) || 0)
   );
 
-  const nav = useMemo(
-    () => [
+  const sectionAccess = useDoctorSectionAccess();
+  const nav = useMemo(() => {
+    const items = [
       { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={22} /> },
-      { id: 'patients', label: 'Patients', icon: <Users size={22} /> },
-      { id: 'labs', label: 'Lab Tests', icon: <FlaskConical size={22} /> },
-      { id: 'schedule', label: 'Calendar', icon: <CalendarDays size={22} /> },
-    ],
-    []
-  );
+    ];
+    if (sectionAccess.patients) {
+      items.push({ id: 'patients', label: 'Patients', icon: <Users size={22} /> });
+    }
+    if (sectionAccess.labs) {
+      items.push({ id: 'labs', label: 'Lab Tests', icon: <FlaskConical size={22} /> });
+    }
+    if (sectionAccess.schedule) {
+      items.push({ id: 'schedule', label: 'Calendar', icon: <CalendarDays size={22} /> });
+    }
+    return items;
+  }, [sectionAccess.labs, sectionAccess.patients, sectionAccess.schedule]);
 
   const handleNav = (id) => {
     const search = withDoctorSection(new URLSearchParams(), id).toString();
@@ -406,12 +412,9 @@ export default function DoctorProfilePage() {
       toast.error('You do not have permission to upload profile image');
       return;
     }
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
-      toast.error('Use a JPG, PNG, or WebP image');
-      return;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('Image must be 5 MB or smaller');
+    const photoError = rejectProfilePhoto(file);
+    if (photoError) {
+      toast.error(photoError);
       return;
     }
     setCropFile(file);

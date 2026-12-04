@@ -150,7 +150,55 @@ export const opdRoutes = [
             ),
           },
           {
-            path: '*',
+            path: '/dashboard/*',
+            element: (
+              <LazyRoute>
+                <NotFoundPage />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: '/billing/*',
+            element: (
+              <LazyRoute>
+                <NotFoundPage />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: '/appointments/*',
+            element: (
+              <LazyRoute>
+                <NotFoundPage />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: '/patients/*',
+            element: (
+              <LazyRoute>
+                <NotFoundPage />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: '/pricing/*',
+            element: (
+              <LazyRoute>
+                <NotFoundPage />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: '/payment-history/*',
+            element: (
+              <LazyRoute>
+                <NotFoundPage />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: '/opd/*',
             element: (
               <LazyRoute>
                 <NotFoundPage />

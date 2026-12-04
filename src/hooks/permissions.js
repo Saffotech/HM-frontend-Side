@@ -137,6 +137,20 @@ export function canAccessAction(user, action) {
   );
 }
 
+/** True when /auth/me (or login) supplied a permission list to check. */
+export function hasPermissionList(user) {
+  return Array.isArray(user?.permissions) && user.permissions.length > 0;
+}
+
+/**
+ * Use backend permissions when the session has them.
+ * An empty or missing list keeps the caller's existing role fallback.
+ */
+export function allowWhenPermissionsKnown(user, permitted, roleFallback) {
+  if (!hasPermissionList(user)) return roleFallback;
+  return Boolean(permitted);
+}
+
 /** Direct backend permission check (e.g. patients:create). */
 export function hasBackendPermission(user, permissionName) {
   const role = user?.role;

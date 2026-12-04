@@ -75,7 +75,7 @@ export const pharmacyRoutes = [
             ),
           },
           {
-            path: '*',
+            path: '/pharmacy/*',
             element: (
               <LazyRoute>
                 <NotFoundPage />

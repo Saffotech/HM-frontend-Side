@@ -27,6 +27,7 @@ const ReceptionistRegisterPage = lazy(
   () => import('@/features/receptionist/pages/ReceptionistRegisterPage')
 );
 const UnauthorizedPage = lazy(() => import('@/pages/UnauthorizedPage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 // Platform Admin: separate SaaS-owner app (super admin / CRM / accounts), lazy-loaded under /platform/*
 const PlatformApp = lazy(() => import('@/features/Platform Admin/PlatformApp'));
 const PublicDocumentUpload = lazy(() => import('@/features/Platform Admin/panels/publicDocumentUpload/pages/PublicDocumentUpload'));
@@ -144,6 +145,14 @@ export default function App() {
           {renderRoutes(opdRoutes)}
           {renderRoutes(managerRoutes)}
           {renderRoutes(adminRoutes)}
+          <Route
+            path="*"
+            element={(
+              <LazyRoute>
+                <NotFoundPage />
+              </LazyRoute>
+            )}
+          />
         </Route>
       </Routes>
       </HospitalSessionRestoration>

@@ -131,6 +131,10 @@ export default function AppointmentRowActions({
   const showEmr = canEmr && mode === 'full';
   const showPrescribe = canPrescribe && mode === 'full';
   const showNotes = canNotes && mode === 'full';
+  const consultLabel =
+    allowIpdConsult && Number(appointment?.consultationCount) > 0
+      ? 'Consult again'
+      : 'Consult';
 
   if (mode === 'consult' || mode === 'waiting' || mode === 'in_progress') {
     return (
@@ -146,7 +150,7 @@ export default function AppointmentRowActions({
               onClick={() => onConsult(appointment)}
             >
               <Stethoscope size={14} aria-hidden />
-              Consult
+              {consultLabel}
             </Button>
           ) : null}
           {showCancel ? (
@@ -199,7 +203,7 @@ export default function AppointmentRowActions({
                   onClick={() => pick(() => onConsult(appointment))}
                 >
                   <Stethoscope size={14} aria-hidden />
-                  Consult
+                  {consultLabel}
                 </button>
               )}
               {showEmr && (

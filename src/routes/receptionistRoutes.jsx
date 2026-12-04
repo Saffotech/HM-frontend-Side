@@ -96,7 +96,7 @@ export const receptionistRoutes = [
             ),
           },
           {
-            path: '*',
+            path: '/receptionist/*',
             element: (
               <LazyRoute>
                 <NotFoundPage />

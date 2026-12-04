@@ -105,6 +105,7 @@
 }
 
 .doc-appt-actions__consult.btn--primary {
+  white-space: nowrap;
   background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
   border-color: #0f766e;
   color: #fff;

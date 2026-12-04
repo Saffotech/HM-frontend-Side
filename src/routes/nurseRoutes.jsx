@@ -132,7 +132,7 @@ export const nurseRoutes = [
           { path: ROUTES.NURSE_DOCTOR_VISITS, element: <LazyRoute><NurseDoctorVisitsPage /></LazyRoute> },
           { path: ROUTES.NURSE_DOCTOR_VISITS_PATIENT, element: <LazyRoute><NursePatientVisitHistoryPage /></LazyRoute> },
 
-          { path: '*', element: <LazyRoute><NotFoundPage /></LazyRoute> },
+          { path: '/nurse/*', element: <LazyRoute><NotFoundPage /></LazyRoute> },
 
         ],
 

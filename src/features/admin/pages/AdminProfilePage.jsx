@@ -45,6 +45,7 @@ import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
 import PageSpinner from '@/shared/components/PageSpinner';
 import { formatRoleLabel } from '@/features/manager/utils/formatRoleLabel';
 import { toast } from '@/shared/utils/toast';
+import { rejectProfilePhoto } from '@/shared/utils/profilePhoto';
 import { formatPhoneDisplay } from '@/shared/utils/phoneCountryCode';
 import { formatPhoneInput } from '@/shared/utils/validators';
 import {
@@ -62,8 +63,6 @@ const GENDER_OPTIONS = [
   { value: 4, label: 'Prefer not to say' },
 ];
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const TEN_DIGIT_PHONE = /^\d{10}$/;
 const VALID_GENDER_VALUES = GENDER_OPTIONS.map((o) => o.value);
 const PROFILE_TABS = new Set(['account', 'professional', 'contact', 'security']);
@@ -352,12 +351,12 @@ export default function AdminProfilePage() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-      toast.error('Only JPG, PNG, or WEBP images are allowed');
-      return;
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('Image must be 5 MB or smaller');
+    const photoError = rejectProfilePhoto(file, {
+      allowNameFallback: false,
+      typeMessage: 'Only JPG, PNG, or WEBP images are allowed',
+    });
+    if (photoError) {
+      toast.error(photoError);
       return;
     }
     setCropFile(file);

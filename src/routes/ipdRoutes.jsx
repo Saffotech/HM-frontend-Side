@@ -171,7 +171,7 @@ export const ipdRoutes = [
             ),
           },
           {
-            path: '*',
+            path: '/ipd/*',
             element: (
               <LazyRoute>
                 <NotFoundPage />

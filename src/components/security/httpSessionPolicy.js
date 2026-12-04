@@ -141,3 +141,25 @@ export function supersededSessionError() {
 export function isSupersededSessionError(error) {
   return error?.code === 'session_superseded' || error?.sessionSuperseded === true;
 }
+
+/** Network drop, abort, or timeout. Terminal 401/403 responses are not transport failures. */
+export function isTemporaryTransportFailure(error) {
+  if (!error || typeof error !== 'object') return false;
+  if (isSupersededSessionError(error)) return false;
+  if (error.code === 'invalid_tenant' || error.code === 'platform_realm') return false;
+  if (error.status === 401 || error.status === 403 || error.status === 404) return false;
+  if (isTerminalSessionError(error)) return false;
+  return error.status === 0
+    || error.code === 'network'
+    || error.code === 'timeout'
+    || error.category === 'network'
+    || error.category === 'timeout';
+}
+
+/**
+ * Scheduled refresh should keep a still-valid access token when the refresh
+ * call itself cannot reach the server.
+ */
+export function shouldKeepSessionAfterRefreshFailure(error, accessTokenStillValid) {
+  return Boolean(accessTokenStillValid) && isTemporaryTransportFailure(error);
+}

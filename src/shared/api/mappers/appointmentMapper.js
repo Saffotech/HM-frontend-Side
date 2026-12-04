@@ -210,6 +210,7 @@ export function apiToUiAppointment(apiAppt) {
     dischargedAt: apiAppt.discharged_at ?? apiAppt.dischargedAt ?? null,
     nurseId: apiAppt.nurse_id ?? apiAppt.nurseId ?? null,
     nurseName: formatPersonName(apiAppt.nurse_name ?? apiAppt.nurseName) || null,
+    consultationCount: Number(apiAppt.consultation_count ?? apiAppt.consultationCount) || 0,
   };
 }
 

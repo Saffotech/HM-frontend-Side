@@ -56,7 +56,7 @@ const SLIDES = [
   {
     icon: ShieldCheck,
     title: 'Privacy you can trust',
-    body: 'End-to-end encrypted and built to meet healthcare compliance standards.',
+    body: 'Sign-in is limited to hospital staff accounts.',
   },
 ];
 

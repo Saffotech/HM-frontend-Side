@@ -32,14 +32,12 @@ function NursePermissionSync({ children }) {
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('storage', onStorage);
     window.addEventListener('hms:nurse-permissions-bump', onBump);
-    const id = window.setInterval(sync, 15_000);
 
     return () => {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('hms:nurse-permissions-bump', onBump);
-      window.clearInterval(id);
     };
   }, [isAuthenticated, refreshPermissions]);
 

@@ -68,7 +68,7 @@ export const labRoutes = [
             ),
           },
           {
-            path: '*',
+            path: '/lab/*',
             element: (
               <LazyRoute>
                 <NotFoundPage />

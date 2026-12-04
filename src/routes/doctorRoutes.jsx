@@ -34,7 +34,7 @@ export const doctorRoutes = [
             ),
           },
           {
-            path: '*',
+            path: '/doctor/*',
             element: (
               <LazyRoute>
                 <NotFoundPage />

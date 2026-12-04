@@ -1,10 +1,10 @@
 import { useAuth } from '@/shared/hooks/useAuth';
-import { hasBackendPermission } from '@/hooks/permissions';
+import { allowWhenPermissionsKnown, hasBackendPermission } from '@/hooks/permissions';
 
 /**
- * Future backend permission keys for IPD.
- * Until seeded, hasBackendPermission returns false — sidebar still shows
- * core nav when role is IPD (see IpdLayout fallback).
+ * Backend permission keys for IPD.
+ * A missing permission list keeps the IPD role fallback.
+ * A present list is checked as returned by /auth/me.
  */
 export const IPD_PERMISSIONS = {
   dashboardView: 'ipd:dashboard',
@@ -32,27 +32,30 @@ export function useIpdPermissionSet() {
   const { user } = useAuth();
   const isIpdRole = user?.role === 'ipd';
 
-  const check = (permission) => hasBackendPermission(user, permission);
+  const allow = (permission) => allowWhenPermissionsKnown(
+    user,
+    hasBackendPermission(user, permission),
+    isIpdRole,
+  );
 
   return {
-    /** Scaffold: IPD role may browse UI before fine-grained perms exist. */
-    canViewDashboard: check(IPD_PERMISSIONS.dashboardView) || isIpdRole,
-    canListPatients: check(IPD_PERMISSIONS.patientsList) || isIpdRole,
-    canViewPatient: check(IPD_PERMISSIONS.patientsView) || isIpdRole,
-    canCreatePatient: check(IPD_PERMISSIONS.patientsCreate) || isIpdRole,
-    canAdmit: check(IPD_PERMISSIONS.admitCreate) || isIpdRole,
-    canViewBeds: check(IPD_PERMISSIONS.bedsView) || isIpdRole,
-    canAssignBed: check(IPD_PERMISSIONS.bedsAssign) || isIpdRole,
-    canTransferBed: check(IPD_PERMISSIONS.bedsTransfer) || isIpdRole,
-    canViewBilling: check(IPD_PERMISSIONS.billingView) || isIpdRole,
-    canGenerateBill: check(IPD_PERMISSIONS.billingGenerate) || isIpdRole,
-    canPayBill: check(IPD_PERMISSIONS.billingPay) || isIpdRole,
-    canViewPaymentHistory: check(IPD_PERMISSIONS.paymentHistory) || isIpdRole,
-    canViewPricing: check(IPD_PERMISSIONS.pricingView) || isIpdRole,
-    canDischarge: check(IPD_PERMISSIONS.discharge) || isIpdRole,
-    canViewProfile: check(IPD_PERMISSIONS.profileView) || isIpdRole,
-    canUpdateProfile: check(IPD_PERMISSIONS.profileUpdate) || isIpdRole,
-    canUploadProfileImage: check(IPD_PERMISSIONS.profileUploadImage) || isIpdRole,
-    canDeleteProfileImage: check(IPD_PERMISSIONS.profileDeleteImage) || isIpdRole,
+    canViewDashboard: allow(IPD_PERMISSIONS.dashboardView),
+    canListPatients: allow(IPD_PERMISSIONS.patientsList),
+    canViewPatient: allow(IPD_PERMISSIONS.patientsView),
+    canCreatePatient: allow(IPD_PERMISSIONS.patientsCreate),
+    canAdmit: allow(IPD_PERMISSIONS.admitCreate),
+    canViewBeds: allow(IPD_PERMISSIONS.bedsView),
+    canAssignBed: allow(IPD_PERMISSIONS.bedsAssign),
+    canTransferBed: allow(IPD_PERMISSIONS.bedsTransfer),
+    canViewBilling: allow(IPD_PERMISSIONS.billingView),
+    canGenerateBill: allow(IPD_PERMISSIONS.billingGenerate),
+    canPayBill: allow(IPD_PERMISSIONS.billingPay),
+    canViewPaymentHistory: allow(IPD_PERMISSIONS.paymentHistory),
+    canViewPricing: allow(IPD_PERMISSIONS.pricingView),
+    canDischarge: allow(IPD_PERMISSIONS.discharge),
+    canViewProfile: allow(IPD_PERMISSIONS.profileView),
+    canUpdateProfile: allow(IPD_PERMISSIONS.profileUpdate),
+    canUploadProfileImage: allow(IPD_PERMISSIONS.profileUploadImage),
+    canDeleteProfileImage: allow(IPD_PERMISSIONS.profileDeleteImage),
   };
 }

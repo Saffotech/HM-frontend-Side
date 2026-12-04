@@ -3,16 +3,31 @@
 import { getHospitalStorageScope } from '../../components/security/hospitalStorageScope.js';
 
 /** Identity segment for hospital-specific caches. Prefix `all` keys stay unscoped so existing invalidation still matches. */
+const scopeCache = { key: '', value: { tenantId: null, userId: null } };
+const scopedKeyCache = new Map();
+
 export function hospitalQueryScope() {
   const scope = getHospitalStorageScope();
-  return {
-    tenantId: scope?.tenantId ?? null,
-    userId: scope?.userId ?? null,
-  };
+  const tenantId = scope?.tenantId ?? null;
+  const userId = scope?.userId ?? null;
+  const key = `${tenantId}\0${userId}`;
+  if (scopeCache.key === key) return scopeCache.value;
+  scopeCache.key = key;
+  scopeCache.value = { tenantId, userId };
+  scopedKeyCache.clear();
+  return scopeCache.value;
 }
 
 function scoped(key) {
-  return [...key, hospitalQueryScope()];
+  const scope = hospitalQueryScope();
+  const primitive = key.every((part) => part == null || (typeof part !== 'object' && typeof part !== 'function'));
+  if (!primitive) return [...key, scope];
+  const signature = `${scope.tenantId}\0${scope.userId}\0${key.map((part) => String(part)).join('\0')}`;
+  const existing = scopedKeyCache.get(signature);
+  if (existing) return existing;
+  const next = [...key, scope];
+  scopedKeyCache.set(signature, next);
+  return next;
 }
 
 export const queryKeys = {
@@ -43,19 +58,19 @@ export const queryKeys = {
 
   beds: {
     all: ['beds'],
-    list: (filters) => ['beds', 'list', filters],
+    list: (filters) => scoped(['beds', 'list', filters]),
   },
 
   opd: {
-    departments: ['opd', 'departments'],
-    labDepartments: ['opd', 'departments', 'lab-routing'],
-    doctors: (departmentId) => ['opd', 'doctors', departmentId],
-    dashboard: ['opd', 'dashboard'],
-    settings: ['opd', 'settings'],
-    profile: ['opd', 'profile'],
+    get departments() { return scoped(['opd', 'departments']); },
+    get labDepartments() { return scoped(['opd', 'departments', 'lab-routing']); },
+    doctors: (departmentId) => scoped(['opd', 'doctors', departmentId]),
+    get dashboard() { return scoped(['opd', 'dashboard']); },
+    get settings() { return scoped(['opd', 'settings']); },
+    get profile() { return scoped(['opd', 'profile']); },
     notifications: ['opd', 'notifications'],
-    notificationsList: (filters) => ['opd', 'notifications', 'list', filters],
-    notificationsUnreadCount: ['opd', 'notifications', 'unread-count'],
+    notificationsList: (filters) => scoped(['opd', 'notifications', 'list', filters]),
+    get notificationsUnreadCount() { return scoped(['opd', 'notifications', 'unread-count']); },
   },
 
   pharmacy: {
@@ -64,80 +79,80 @@ export const queryKeys = {
     prescription: (id) => scoped(['pharmacy', 'prescription', id]),
     history: (params) => scoped(['pharmacy', 'history', params]),
     prescriptionHistory: (id) => scoped(['pharmacy', 'prescription-history', id]),
-    profile: ['pharmacy', 'profile'],
+    get profile() { return scoped(['pharmacy', 'profile']); },
     notifications: ['pharmacy', 'notifications'],
-    notificationsList: (filters) => ['pharmacy', 'notifications', 'list', filters],
-    notificationsUnreadCount: ['pharmacy', 'notifications', 'unread-count'],
+    notificationsList: (filters) => scoped(['pharmacy', 'notifications', 'list', filters]),
+    get notificationsUnreadCount() { return scoped(['pharmacy', 'notifications', 'unread-count']); },
   },
 
   nurse: {
     all: ['nurse'],
-    myDuty: ['nurse', 'my-duty'],
-    queue: (filters) => ['nurse', 'queue', filters],
-    bedPatients: (filters) => ['nurse', 'bed-patients', filters],
-    bedAllocationSummary: (filters = {}) => ['nurse', 'bed-allocation-summary', filters],
-    patientAppointment: (patientId) => ['nurse', 'patient-appointment', patientId],
-    vitals: (filters) => ['nurse', 'vitals', filters],
-    vitalsSearch: (filters) => ['nurse', 'vitals-search', filters],
-    vital: (id) => ['nurse', 'vital', id],
-    notes: (filters) => ['nurse', 'notes', filters],
-    notesSearch: (filters) => ['nurse', 'notes-search', filters],
-    note: (id) => ['nurse', 'note', id],
-    medicationPatients: (filters) => ['nurse', 'medication-patients', filters],
-    patientMedications: (patientId) => ['nurse', 'patient-medications', patientId],
-    medicationHistory: (filters) => ['nurse', 'medication-history', filters],
-    patientMedHistory: (patientId) => ['nurse', 'patient-med-history', patientId],
+    get myDuty() { return scoped(['nurse', 'my-duty']); },
+    queue: (filters) => scoped(['nurse', 'queue', filters]),
+    bedPatients: (filters) => scoped(['nurse', 'bed-patients', filters]),
+    bedAllocationSummary: (filters = {}) => scoped(['nurse', 'bed-allocation-summary', filters]),
+    patientAppointment: (patientId) => scoped(['nurse', 'patient-appointment', patientId]),
+    vitals: (filters) => scoped(['nurse', 'vitals', filters]),
+    vitalsSearch: (filters) => scoped(['nurse', 'vitals-search', filters]),
+    vital: (id) => scoped(['nurse', 'vital', id]),
+    notes: (filters) => scoped(['nurse', 'notes', filters]),
+    notesSearch: (filters) => scoped(['nurse', 'notes-search', filters]),
+    note: (id) => scoped(['nurse', 'note', id]),
+    medicationPatients: (filters) => scoped(['nurse', 'medication-patients', filters]),
+    patientMedications: (patientId) => scoped(['nurse', 'patient-medications', patientId]),
+    medicationHistory: (filters) => scoped(['nurse', 'medication-history', filters]),
+    patientMedHistory: (patientId) => scoped(['nurse', 'patient-med-history', patientId]),
     handovers: (filters) => scoped(['nurse', 'handovers', filters]),
     handover: (id) => scoped(['nurse', 'handover', id]),
-    alerts: (filters) => ['nurse', 'alerts', filters],
-    alertSummary: (filters = {}) => ['nurse', 'alert-summary', filters],
-    alert: (id) => ['nurse', 'alert', id],
-    doctorVisits: (filters) => ['nurse', 'doctor-visits', filters],
-    doctorVisitsDoctors: (filters = {}) => ['nurse', 'doctor-visits', 'doctors', filters],
-    doctorVisitsDepartments: (filters = {}) => ['nurse', 'doctor-visits', 'departments', filters],
+    alerts: (filters) => scoped(['nurse', 'alerts', filters]),
+    alertSummary: (filters = {}) => scoped(['nurse', 'alert-summary', filters]),
+    alert: (id) => scoped(['nurse', 'alert', id]),
+    doctorVisits: (filters) => scoped(['nurse', 'doctor-visits', filters]),
+    doctorVisitsDoctors: (filters = {}) => scoped(['nurse', 'doctor-visits', 'doctors', filters]),
+    doctorVisitsDepartments: (filters = {}) => scoped(['nurse', 'doctor-visits', 'departments', filters]),
     labReports: (filters) => scoped(['nurse', 'lab-reports', filters]),
     labReport: (id, filters = {}) => scoped(['nurse', 'lab-reports', 'detail', id, filters]),
-    profile: ['nurse', 'profile'],
+    get profile() { return scoped(['nurse', 'profile']); },
     notifications: ['nurse', 'notifications'],
-    notificationsList: (filters) => ['nurse', 'notifications', 'list', filters],
-    notificationsUnreadCount: ['nurse', 'notifications', 'unread-count'],
+    notificationsList: (filters) => scoped(['nurse', 'notifications', 'list', filters]),
+    get notificationsUnreadCount() { return scoped(['nurse', 'notifications', 'unread-count']); },
   },
 
   admin: {
     all: ['admin'],
-    dashboard: ['admin', 'dashboard'],
-    staff: (filters) => ['admin', 'staff', filters],
-    staffDetail: (id) => ['admin', 'staff', id],
-    roles: ['admin', 'roles'],
-    departments: (filters) => ['admin', 'departments', filters],
-    departmentDetail: (id) => ['admin', 'departments', id],
-    reportsOverview: (filters) => ['admin', 'reports', 'overview', filters],
-    reportsVisits: (filters) => ['admin', 'reports', 'visits', filters],
-    permissionCatalog: ['admin', 'permission-catalog'],
+    get dashboard() { return scoped(['admin', 'dashboard']); },
+    staff: (filters) => scoped(['admin', 'staff', filters]),
+    staffDetail: (id) => scoped(['admin', 'staff', id]),
+    get roles() { return scoped(['admin', 'roles']); },
+    departments: (filters) => scoped(['admin', 'departments', filters]),
+    departmentDetail: (id) => scoped(['admin', 'departments', id]),
+    reportsOverview: (filters) => scoped(['admin', 'reports', 'overview', filters]),
+    reportsVisits: (filters) => scoped(['admin', 'reports', 'visits', filters]),
+    get permissionCatalog() { return scoped(['admin', 'permission-catalog']); },
     bedAllocations: (filters) => scoped(['admin', 'bed-allocations', filters]),
     bedAllocationDetail: (id) => scoped(['admin', 'bed-allocations', 'detail', id]),
     workforceDashboard: (filters) => scoped(['admin', 'workforce', 'dashboard', filters]),
     workforceShifts: (filters) => scoped(['admin', 'workforce', 'shifts', filters]),
     workforceRoster: (filters) => scoped(['admin', 'workforce', 'roster', filters]),
-    profile: ['admin', 'profile'],
+    get profile() { return scoped(['admin', 'profile']); },
     notifications: ['admin', 'notifications'],
-    notificationsList: (filters) => ['admin', 'notifications', 'list', filters],
-    notificationsUnreadCount: ['admin', 'notifications', 'unread-count'],
-    opdSettings: ['admin', 'settings', 'opd'],
+    notificationsList: (filters) => scoped(['admin', 'notifications', 'list', filters]),
+    get notificationsUnreadCount() { return scoped(['admin', 'notifications', 'unread-count']); },
+    get opdSettings() { return scoped(['admin', 'settings', 'opd']); },
     labCatalog: (filters = {}) => scoped(['admin', 'lab-catalog', filters]),
   },
 
   doctor: {
     records: ['doctor', 'records'],
     prescriptions: ['doctor', 'prescriptions'],
-    prescriptionDetail: (id) => ['doctor', 'prescriptions', 'detail', id],
+    prescriptionDetail: (id) => scoped(['doctor', 'prescriptions', 'detail', id]),
     get labs() { return scoped(['doctor', 'labs']); },
     labCatalog: (filters = {}) => scoped(['doctor', 'lab-catalog', filters]),
     labReport: (testId) => scoped(['doctor', 'labs', 'report', testId]),
     notifications: ['doctor', 'notifications'],
-    profile: ['doctor', 'profile'],
-    notificationsList: (filters) => ['doctor', 'notifications', 'list', filters],
-    notificationsUnreadCount: ['doctor', 'notifications', 'unread-count'],
+    get profile() { return scoped(['doctor', 'profile']); },
+    notificationsList: (filters) => scoped(['doctor', 'notifications', 'list', filters]),
+    get notificationsUnreadCount() { return scoped(['doctor', 'notifications', 'unread-count']); },
 
     appointments: {
       all: ['doctor', 'appointments'],
@@ -150,12 +165,12 @@ export const queryKeys = {
 
     queue: {
       all: ['doctor', 'queue'],
-      today: ['doctor', 'queue', 'today'],
-      current: ['doctor', 'queue', 'current'],
+      get today() { return scoped(['doctor', 'queue', 'today']); },
+      get current() { return scoped(['doctor', 'queue', 'current']); },
     },
 
     consultations: {
-      context: (appointmentId) => ['doctor', 'consultations', 'context', appointmentId],
+      context: (appointmentId) => scoped(['doctor', 'consultations', 'context', appointmentId]),
     },
 
     patients: {
@@ -179,27 +194,27 @@ export const queryKeys = {
     order: (id) => scoped(['lab', 'order', id]),
     reports: (filters) => scoped(['lab', 'reports', filters]),
     report: (id) => scoped(['lab', 'report', id]),
-    profile: ['lab', 'profile'],
+    get profile() { return scoped(['lab', 'profile']); },
     notifications: ['lab', 'notifications'],
-    notificationsList: (filters) => ['lab', 'notifications', 'list', filters],
-    notificationsUnreadCount: ['lab', 'notifications', 'unread-count'],
+    notificationsList: (filters) => scoped(['lab', 'notifications', 'list', filters]),
+    get notificationsUnreadCount() { return scoped(['lab', 'notifications', 'unread-count']); },
   },
 
   receptionist: {
     all: ['receptionist'],
-    profile: ['receptionist', 'profile'],
+    get profile() { return scoped(['receptionist', 'profile']); },
     notifications: ['receptionist', 'notifications'],
-    notificationsList: (filters) => ['receptionist', 'notifications', 'list', filters],
-    notificationsUnreadCount: ['receptionist', 'notifications', 'unread-count'],
+    notificationsList: (filters) => scoped(['receptionist', 'notifications', 'list', filters]),
+    get notificationsUnreadCount() { return scoped(['receptionist', 'notifications', 'unread-count']); },
   },
 
   ipd: {
     all: ['ipd'],
-    dashboard: ['ipd', 'dashboard'],
+    get dashboard() { return scoped(['ipd', 'dashboard']); },
     patients: (filters) => scoped(['ipd', 'patients', filters]),
     admission: (id) => scoped(['ipd', 'admission', id == null ? id : String(id)]),
-    beds: (filters) => ['ipd', 'beds', filters],
-    wards: ['ipd', 'beds', 'wards'],
+    beds: (filters) => scoped(['ipd', 'beds', filters]),
+    get wards() { return scoped(['ipd', 'beds', 'wards']); },
     runningBills: (filters) => scoped(['ipd', 'billing', 'running', filters]),
     billPreview: (admissionId) => scoped(['ipd', 'billing', 'preview', admissionId]),
     billingAdmission: (admissionId) => scoped(['ipd', 'billing', 'admission', admissionId]),
@@ -208,15 +223,15 @@ export const queryKeys = {
     insuranceBillingBundle: (patientId) => scoped(['ipd', 'billing', 'insurance', patientId]),
     billInvoice: (billId) => scoped(['ipd', 'billing', 'invoice', billId]),
     paymentHistory: (filters) => scoped(['ipd', 'payments', 'history', filters]),
-    profile: ['ipd', 'profile'],
+    get profile() { return scoped(['ipd', 'profile']); },
     notifications: ['ipd', 'notifications'],
-    notificationsList: (filters) => ['ipd', 'notifications', 'list', filters],
-    notificationsUnreadCount: ['ipd', 'notifications', 'unread-count'],
-    departments: ['ipd', 'reference', 'departments'],
-    doctors: (departmentId) => ['ipd', 'reference', 'doctors', departmentId],
+    notificationsList: (filters) => scoped(['ipd', 'notifications', 'list', filters]),
+    get notificationsUnreadCount() { return scoped(['ipd', 'notifications', 'unread-count']); },
+    get departments() { return scoped(['ipd', 'reference', 'departments']); },
+    doctors: (departmentId) => scoped(['ipd', 'reference', 'doctors', departmentId]),
   },
 
   superAdmin: {
-    profile: ['super-admin', 'profile'],
+    get profile() { return scoped(['super-admin', 'profile']); },
   },
 };

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   BarChart3,
   BedDouble,
@@ -10,8 +11,12 @@ import {
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/shared/constants';
+import { allowWhenPermissionsKnown } from '@/hooks/permissions';
+import { useAuth } from '@/shared/hooks/useAuth';
 import RoleLayout from '@/shared/components/layout/RoleLayout';
 import ManagerNotificationsBell from '@/features/manager/components/ManagerNotificationsBell';
+import { useAdminBedAllocationPermissions } from '@/features/manager/hooks/useManagerBedAllocationPermissions';
+import { useAdminWorkforcePermissions } from '@/features/manager/hooks/useManagerWorkforcePermissions';
 import '../styles/manager.css';
 import '../styles/manager-mobile.css';
 
@@ -69,12 +74,27 @@ function isNavLinkActive(pathname, link) {
 export default function ManagerLayout({ children, compact = false }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const bedPermissions = useAdminBedAllocationPermissions();
+  const workforcePermissions = useAdminWorkforcePermissions();
   const onProfilePage = location.pathname === ROUTES.MANAGER_PROFILE;
+  const navLinks = useMemo(
+    () => NAV_LINKS.filter((link) => {
+      if (link.href === ROUTES.MANAGER_BED_ALLOCATION) {
+        return allowWhenPermissionsKnown(user, bedPermissions.canView, true);
+      }
+      if (link.href === ROUTES.MANAGER_NURSE_WORKFORCE) {
+        return allowWhenPermissionsKnown(user, workforcePermissions.canView, true);
+      }
+      return true;
+    }),
+    [user, bedPermissions.canView, workforcePermissions.canView],
+  );
 
   // Legacy classes (inactive): admin-layout, admin-shell. Active: manager-layout, manager-shell.
   return (
     <RoleLayout
-      navLinks={NAV_LINKS}
+      navLinks={navLinks}
       resolveTitle={resolveTitle}
       homeRoute={ROUTES.MANAGER_DASHBOARD}
       defaultTitle={HEADER_TITLE}

@@ -22,6 +22,7 @@ import {
   messageForSessionError,
   resolveSessionFailure,
   sessionCleanupNotifiesServer,
+  shouldKeepSessionAfterRefreshFailure,
 } from '@/components/security/httpSessionPolicy';
 import {
   beginNewSessionEpoch,
@@ -117,7 +118,8 @@ function getInitialAuthState() {
   if (isTokenExpired(session.token)) {
     return { user: null, token: null, authReady: false };
   }
-  return { user: session.user, token: session.token, authReady: true };
+  // Cached token is not proof of a session. Wait for /auth/me before showing protected pages.
+  return { user: session.user, token: session.token, authReady: false };
 }
 
 export function AuthProvider({ children }) {
@@ -262,6 +264,10 @@ export function AuthProvider({ children }) {
     } catch (err) {
       if (!isSessionCurrent(epochAtStart) || isSupersededSessionError(err)) return null;
       if (err?.code === 'invalid_tenant' || err?.code === 'platform_realm') throw err;
+      const accessToken = tokenRef.current;
+      if (shouldKeepSessionAfterRefreshFailure(err, Boolean(accessToken) && !isTokenExpired(accessToken))) {
+        return null;
+      }
       const kind = classifyForbidden(err?.detail || err?.message);
       logout({
         message: isTerminalSessionError(err) ? messageForSessionError(err) : resolveSessionFailure('refresh_failed').message,

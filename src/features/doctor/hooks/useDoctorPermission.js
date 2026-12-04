@@ -1,5 +1,5 @@
 import { useAuth } from '@/shared/hooks/useAuth';
-import { hasBackendPermission } from '@/hooks/permissions';
+import { allowWhenPermissionsKnown, hasBackendPermission } from '@/hooks/permissions';
 
 export const DOCTOR_PERMISSIONS = {
   appointmentsView: 'appointments:view',
@@ -24,6 +24,21 @@ export const DOCTOR_PERMISSIONS = {
 export function useDoctorPermission(permission) {
   const { user } = useAuth();
   return hasBackendPermission(user, permission);
+}
+
+/** Sidebar sections. An empty permission list keeps every section visible. */
+export function useDoctorSectionAccess() {
+  const { user } = useAuth();
+  const show = (permission) => allowWhenPermissionsKnown(
+    user,
+    hasBackendPermission(user, permission),
+    true,
+  );
+  return {
+    patients: show(DOCTOR_PERMISSIONS.patientsView),
+    labs: show(DOCTOR_PERMISSIONS.labView),
+    schedule: show(DOCTOR_PERMISSIONS.appointmentsView),
+  };
 }
 
 export function useDoctorPermissionSet() {
