@@ -282,6 +282,26 @@
   gap: 0.75rem;
 }
 
+.nurse-clinical-field__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.nurse-note-voice-privacy {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+  border-left: 2px solid #d8b56d;
+  border-radius: 0 0.35rem 0.35rem 0;
+  background: #fffbf2;
+  color: #725b2d;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
 .nurse-clinical-field__label {
   display: flex;
   align-items: center;

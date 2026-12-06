@@ -18,6 +18,7 @@ export function NurseClinicalFieldShell({
   onClear,
   clearDisabled = true,
   clearContent = 'Clear',
+  headerActions = null,
   className = '',
 }) {
   return (
@@ -27,15 +28,20 @@ export function NurseClinicalFieldShell({
           <NurseClinicalFieldIcon icon={Icon} accent={accent} />
           <span className="nurse-clinical-field__title">{label}</span>
         </div>
-        {onClear ? (
-          <button
-            type="button"
-            className="nurse-clinical-field__clear"
-            onClick={onClear}
-            disabled={clearDisabled}
-          >
-            {clearContent}
-          </button>
+        {headerActions || onClear ? (
+          <div className="nurse-clinical-field__actions">
+            {headerActions}
+            {onClear ? (
+              <button
+                type="button"
+                className="nurse-clinical-field__clear"
+                onClick={onClear}
+                disabled={clearDisabled}
+              >
+                {clearContent}
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       {children}

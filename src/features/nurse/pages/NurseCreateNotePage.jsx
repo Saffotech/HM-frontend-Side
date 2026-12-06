@@ -249,7 +249,12 @@ export default function NurseCreateNotePage() {
 
           <form className="nurse-clinical-panel nurse-card nurse-card--padded" onSubmit={onSubmit}>
 
-            <NurseNoteFormFields form={form} onChange={set} idPrefix="create-note" />
+            <NurseNoteFormFields
+              form={form}
+              onChange={set}
+              idPrefix="create-note"
+              voiceInputEnabled
+            />
 
 
 

@@ -4,6 +4,7 @@ import {
   ClipboardList,
   LayoutDashboard,
   Settings,
+  ShieldCheck,
   User,
   UserCog,
   Users,
@@ -23,6 +24,7 @@ function navLinksFor(panel) {
     { href: panel.settings, label: 'Settings', icon: Settings },
     { href: panel.reports, label: 'Reports', icon: BarChart3 },
     { href: panel.audit, label: 'Audit Log', icon: ClipboardList },
+    { href: panel.moduleAccess, label: 'Module Access', icon: ShieldCheck },
     { href: panel.profile, label: 'Profile', icon: User },
   ];
 }

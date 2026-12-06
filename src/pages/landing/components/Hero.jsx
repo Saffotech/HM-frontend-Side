@@ -82,7 +82,7 @@ export default function Hero() {
                 </span>
                 <div>
                   <p className="landing-hero__float-label">Staff Roles</p>
-                  <p className="landing-hero__float-value">10 Modules</p>
+                  <p className="landing-hero__float-value">9 Modules</p>
                 </div>
               </div>
             </div>

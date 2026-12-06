@@ -179,6 +179,7 @@ export const ROUTES = {
   ADMIN_REPORTS: '/admin/reports',
   ADMIN_REPORTS_VISITS: '/admin/reports/visits',
   ADMIN_AUDIT: '/admin/audit',
+  ADMIN_MODULE_ACCESS: '/admin/module-access',
   ADMIN_BED_ALLOCATION: '/admin/bed-allocation',
   ADMIN_BED_ALLOCATION_NEW: '/admin/bed-allocation/new',
   ADMIN_BED_ALLOCATION_DETAIL: '/admin/bed-allocation/:id',
@@ -290,6 +291,7 @@ export function adminPanelRoutes(_pathname = '') {
     settingsPharmacy: path('/settings/pharmacy'),
     reports: path('/reports'),
     audit: path('/audit'),
+    moduleAccess: path('/module-access'),
     profile: path('/profile'),
   };
 }

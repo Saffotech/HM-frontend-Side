@@ -43,6 +43,16 @@
   margin-top: 2rem;
 }
 
+/* Keep the disabled CTA's hover color aligned with the navbar's green. */
+.landing-hero__actions .landing-btn--primary:disabled {
+  pointer-events: auto;
+}
+
+.landing-hero__actions .landing-btn--primary:disabled:hover {
+  background: #087443;
+  opacity: 1;
+}
+
 .landing-hero__trust {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

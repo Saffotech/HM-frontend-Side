@@ -19,6 +19,7 @@ const AdminAssignPermissionsPage = lazy(() => import('@/features/admin/pages/Adm
 const AdminModuleSettingsPage = lazy(() => import('@/features/admin/pages/AdminModuleSettingsPage'));
 const AdminReportsPage = lazy(() => import('@/features/admin/pages/AdminReportsPage'));
 const AdminAuditLogPage = lazy(() => import('@/features/admin/pages/AdminAuditLogPage'));
+const AdminModuleAccessPage = lazy(() => import('@/features/admin/pages/AdminModuleAccessPage'));
 const AdminProfilePage = lazy(() => import('@/features/admin/pages/AdminProfilePage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 
@@ -43,6 +44,7 @@ const HOSPITAL_ADMIN_PATHS = {
   settingsPharmacy: ROUTES.ADMIN_SETTINGS_PHARMACY,
   reports: ROUTES.ADMIN_REPORTS,
   audit: ROUTES.ADMIN_AUDIT,
+  moduleAccess: ROUTES.ADMIN_MODULE_ACCESS,
   profile: ROUTES.ADMIN_PROFILE,
 };
 
@@ -88,6 +90,7 @@ function ownerPanelRoutes(allowedRoles, paths, unmatchedPath) {
           { path: paths.settingsPharmacy, element: screen(<AdminModuleSettingsPage />) },
           { path: paths.reports, element: screen(<AdminReportsPage />) },
           { path: paths.audit, element: screen(<AdminAuditLogPage />) },
+          { path: paths.moduleAccess, element: screen(<AdminModuleAccessPage />) },
           { path: paths.profile, element: screen(<AdminProfilePage />) },
           { path: paths.root, element: <Navigate to={paths.dashboard} replace /> },
           { path: unmatchedPath, element: screen(<NotFoundPage />) },

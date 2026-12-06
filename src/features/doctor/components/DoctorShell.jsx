@@ -8,6 +8,7 @@ import HospitalName from '@/shared/components/common/HospitalName';
 import UserProfileMenu from '@/shared/components/common/UserProfileMenu';
 import DoctorNotificationsBell from './DoctorNotificationsBell';
 import DoctorEncounterModeToggle from './DoctorEncounterModeToggle';
+import ModuleAccessMenu from '@/shared/components/layout/ModuleAccessMenu';
 import './DoctorShell.css';
 import '../styles/doctor-mobile.css';
 
@@ -38,6 +39,7 @@ export default function DoctorShell({
         </Link>
         <p className="doctor-shell__mobile-title">{DOCTOR_HEADER_TITLE}</p>
         <div className="doctor-shell__mobile-actions">
+          <ModuleAccessMenu compact />
           {showEncounterToggle ? (
             <DoctorEncounterModeToggle
               className="doc-encounter-mode--compact"
@@ -106,6 +108,7 @@ export default function DoctorShell({
             ) : null}
           </div>
           <div className="doctor-shell__header-actions">
+            <ModuleAccessMenu />
             <DoctorNotificationsBell onViewAll={() => onSelect('notifications')} />
             <UserProfileMenu
               profileHref={ROUTES.DOCTOR_PROFILE}

@@ -19,6 +19,7 @@ import BrandLogo from './BrandLogo';
 import BrandName from './BrandName';
 import HospitalName from './HospitalName';
 import UserProfileMenu from './UserProfileMenu';
+import ModuleAccessMenu from '@/shared/components/layout/ModuleAccessMenu';
 import './Layout.css';
 import '@/features/opd/styles/opd-mobile.css';
 
@@ -65,14 +66,17 @@ export default function Layout({ children }) {
           <BrandName className="layout-mobile-bar__brand-text" />
         </Link>
         <h1 className="layout-mobile-bar__title">{HEADER_TITLE}</h1>
-        <button
-          type="button"
-          className="layout-menu-btn"
-          onClick={() => setSidebarOpen(true)}
-          aria-label="Open menu"
-        >
-          <Menu size={24} />
-        </button>
+        <div className="layout-mobile-bar__actions">
+          <ModuleAccessMenu compact />
+          <button
+            type="button"
+            className="layout-menu-btn"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu size={24} />
+          </button>
+        </div>
       </div>
 
       {sidebarOpen && (
@@ -136,6 +140,7 @@ export default function Layout({ children }) {
           <h1 className="layout-header__title">{HEADER_TITLE}</h1>
           <div className="layout-header__actions">
             <span className="layout-header__date">{today}</span>
+            <ModuleAccessMenu />
             <OpdNotificationsBell
               onViewAll={() => navigate(ROUTES.OPD_NOTIFICATIONS)}
             />

@@ -5,6 +5,7 @@ import BrandLogo from '@/shared/components/common/BrandLogo';
 import BrandName from '@/shared/components/common/BrandName';
 import HospitalName from '@/shared/components/common/HospitalName';
 import UserProfileMenu from '@/shared/components/common/UserProfileMenu';
+import ModuleAccessMenu from '@/shared/components/layout/ModuleAccessMenu';
 import '@/shared/components/common/Layout.css';
 
 function defaultIsNavLinkActive(pathname, link, homeRoute) {
@@ -61,6 +62,7 @@ function StandardRoleLayout({
         </Link>
         <h1 className="layout-mobile-bar__title">{title}</h1>
         <div className="layout-mobile-bar__actions">
+          <ModuleAccessMenu compact />
           {showBell && headerBell ? headerBell : null}
           <button
             type="button"
@@ -135,6 +137,7 @@ function StandardRoleLayout({
           <h1 className="layout-header__title">{title}</h1>
           <div className="layout-header__actions">
             <span className="layout-header__date">{today}</span>
+            <ModuleAccessMenu />
             {showBell &&
               (headerBell ?? (
                 <button type="button" className="layout-header__bell" aria-label="Notifications">
