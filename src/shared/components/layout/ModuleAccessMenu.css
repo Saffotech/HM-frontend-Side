@@ -110,6 +110,30 @@
   font-weight: 600;
 }
 
+.module-access-menu__list li > button {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 0.55rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 2.15rem;
+  padding: 0.35rem 0.45rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.module-access-menu__list li > button:hover,
+.module-access-menu__list li > button:focus-visible {
+  outline: none;
+  background: #e5f2ea;
+}
+
 .module-access-menu__dot {
   width: 0.48rem;
   height: 0.48rem;
@@ -130,15 +154,6 @@
 }
 
 .module-access-menu__list li.is-assigned .module-access-menu__status { color: #087443; }
-
-.module-access-menu__demo {
-  margin: 0;
-  padding: 0.6rem 0.15rem 0.05rem;
-  border-top: 1px solid #edf1ee;
-  color: #7b8492;
-  font-size: 0.69rem;
-  line-height: 1.4;
-}
 
 .module-access-menu--compact .module-access-menu__trigger {
   min-height: 2.35rem;

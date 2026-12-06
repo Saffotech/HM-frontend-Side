@@ -10,6 +10,7 @@ import {
 } from '@/components/security/httpSessionPolicy';
 import { getAppEntryForRole } from '@/shared/utils/authRedirect';
 import { loginRedirectState } from '@/shared/auth/universalLoginPolicy';
+import { canAccessPathThroughModule, staffModuleForPath } from '@/shared/modules/moduleAccess';
 
 function RejectHospitalSession({ loginPath, redirectState }) {
   const { logout } = useAuth();
@@ -46,7 +47,11 @@ export default function ProtectedRoute({ allowedRoles, loginPath = ROUTES.LOGIN 
     return <Navigate to={loginPath} replace state={redirectState} />;
   }
 
-  if (allowedRoles?.length && (!user.role || !allowedRoles.includes(user.role))) {
+  const roleAllowed = !allowedRoles?.length || (user.role && allowedRoles.includes(user.role));
+  const moduleRoute = staffModuleForPath(pathname);
+  const grantedModuleAllowed = canAccessPathThroughModule(pathname, user?.allowed_modules);
+  const routeAllowed = moduleRoute ? grantedModuleAllowed : roleAllowed;
+  if (!routeAllowed) {
     const home = getAppEntryForRole(user.role);
     if (home && home !== ROUTES.APP_ENTRY && home !== pathname) {
       return <Navigate to={home} replace />;

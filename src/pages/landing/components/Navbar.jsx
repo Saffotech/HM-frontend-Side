@@ -98,7 +98,6 @@ function isNavActive(item, location) {
 }
 
 function NavItem({ item, className, onClick, active }) {
-  const location = useLocation();
   const navigate = useNavigate();
   const isHash = item.to.includes('#');
   const itemClass = `${className}${active ? ` ${className}--active` : ''}`;

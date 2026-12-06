@@ -324,8 +324,10 @@ export default function BookAppointmentPage() {
     }
   });
 
-  const paymentModeIsDisabled = (mode) =>
-    paymentSettingsReady && (disabledPaymentModes ?? []).includes(mode);
+  const paymentModeIsDisabled = useCallback(
+    (mode) => paymentSettingsReady && (disabledPaymentModes ?? []).includes(mode),
+    [disabledPaymentModes, paymentSettingsReady],
+  );
 
   useEffect(() => {
     if (!paymentSettingsReady || payLater) return;
@@ -333,7 +335,7 @@ export default function BookAppointmentPage() {
     const next = PAYMENT_MODES.find((mode) => !disabledPaymentModes.includes(mode)) || '';
     setPaymentMode(next);
     if (!next || !requiresTransactionReference(next)) setPaymentRef('');
-  }, [disabledPaymentModes, payLater, paymentMode, paymentSettingsReady]);
+  }, [disabledPaymentModes, payLater, paymentMode, paymentModeIsDisabled, paymentSettingsReady]);
 
   const fee = selectedDoctor ? billedConsultationFee + billedRegistrationFee : 0;
 

@@ -82,10 +82,10 @@ function paymentModeLabel(mode) {
 export function useOpdPaymentControls() {
   const query = useOpdBillingSettingsQuery();
   const pm = query.data?.payment_modes;
-  const modes = pm?.modes ?? [];
+  const modes = pm?.modes;
 
   const { enabledModes, disabledModes } = useMemo(() => {
-    const named = modes.filter((mode) => String(mode?.code || '').toLowerCase() !== 'insurance');
+    const named = (modes ?? []).filter((mode) => String(mode?.code || '').toLowerCase() !== 'insurance');
     return {
       enabledModes: named.filter((mode) => mode.enabled !== false).map(paymentModeLabel),
       disabledModes: named.filter((mode) => mode.enabled === false).map(paymentModeLabel),

@@ -352,13 +352,17 @@ export function AuthProvider({ children }) {
       const samePermissions = Array.isArray(previous?.permissions)
         && previous.permissions.length === profile.permissions.length
         && profile.permissions.every((permission, index) => String(previous.permissions[index]) === String(permission));
+      const sameModuleAccess = previous?.primary_role === profile.primary_role
+        && previous?.primary_module === profile.primary_module
+        && JSON.stringify(previous?.grants ?? []) === JSON.stringify(profile.grants ?? [])
+        && JSON.stringify(previous?.allowed_modules ?? []) === JSON.stringify(profile.allowed_modules ?? []);
       const sameHospital = previous?.hospital?.id === profile.hospital?.id
         && previous?.hospital?.name === profile.hospital?.name
         && previous?.hospital?.code === profile.hospital?.code
         && previous?.tenant_id === profile.tenant_id
         && (previous?.user_id ?? previous?.id) === (profile.user_id ?? profile.id)
         && previous?.role === profile.role;
-      if (samePermissions && sameHospital && !identitiesDiffer(previous, profile)) {
+      if (samePermissions && sameModuleAccess && sameHospital && !identitiesDiffer(previous, profile)) {
         return null;
       }
       adoptHospitalProfile(profile, previous, accessToken, session?.refreshToken);
