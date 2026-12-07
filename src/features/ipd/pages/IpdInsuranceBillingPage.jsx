@@ -405,7 +405,6 @@ export default function IpdInsuranceBillingPage() {
           onSave={handleSaveDailyCharges}
           saving={saveDailyBillingMutation.isPending}
           readOnly={!admissionIsActive}
-          subtitle={`${claim.ipdId} · each row is one item (medicine, treatment, room, etc.)`}
         />
 
         <IpdInsuranceLinkedCard claim={claim} />

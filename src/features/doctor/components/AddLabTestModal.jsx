@@ -213,7 +213,7 @@ export default function AddLabTestModal({
                 otherTest: false,
               }))
             }
-            placeholder={labRoutingQuery.isLoading ? 'Loading…' : 'Laboratory or Radiology'}
+            placeholder={labRoutingQuery.isLoading ? 'Loading…' : 'Select department'}
             options={deptOptions}
           />
 

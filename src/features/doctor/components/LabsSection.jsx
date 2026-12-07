@@ -118,7 +118,7 @@ function LabEditModal({ test, open, onClose, onSave, saving }) {
           setLabTestId(null);
           setOtherTest(false);
         }}
-        placeholder={labRoutingQuery.isLoading ? 'Loading…' : 'Laboratory or Radiology'}
+        placeholder={labRoutingQuery.isLoading ? 'Loading…' : 'Select department'}
         options={
           labRoutingDepts.length
             ? labRoutingDepts.map((d) => ({

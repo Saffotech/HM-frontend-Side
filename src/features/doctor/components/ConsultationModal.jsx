@@ -29,7 +29,8 @@ import {
   resolveLabIsRepeat,
 } from '@/features/doctor/utils/labRepeatRequired';
 import { stripInternalAppointmentMarkers } from '@/shared/utils/appointmentPaymentUtils';
-import { Modal, Button, Input, Textarea, Select } from '@/shared/components/common';
+import { Modal, Button, Input, Select } from '@/shared/components/common';
+import VoiceInput from '@/shared/components/voice/VoiceInput';
 import { doctorLabsApi, doctorPrescriptionsApi } from '@/shared/api/services';
 import { uiMedicinesToApiItems } from '@/shared/api/mappers/clinicalMapper';
 import { queryKeys } from '@/shared/api/queryKeys';
@@ -58,6 +59,16 @@ function emptyLabOrderRow() {
     clinicalNotes: '',
     isRepeat: false,
   };
+}
+
+function appendVoiceTranscript(currentText, transcript) {
+  const existing = String(currentText || '');
+  const incoming = String(transcript || '').trim();
+  if (!incoming) return existing;
+  const needsSpace = existing.length > 0
+    && !/\s$/.test(existing)
+    && !/^[,.;:!?]/.test(incoming);
+  return `${existing}${needsSpace ? ' ' : ''}${incoming}`;
 }
 
 function labOrdersFromDraft(draft) {
@@ -762,8 +773,38 @@ export default function ConsultationModal({
             }}
             error={fieldErrors.diagnosis}
           />
-          <Textarea label="Symptoms" rows={2} value={symptoms} onChange={(e) => setSymptoms(e.target.value)} />
-          <Textarea label="Treatment plan" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <div className="doc-consult-voice-field">
+            <div className="doc-consult-voice-field__label-row">
+              <label className="textarea-field__label" htmlFor="consult-symptoms">Symptoms</label>
+              <VoiceInput
+                label="Symptoms"
+                onTranscript={(transcript) => setSymptoms((current) => appendVoiceTranscript(current, transcript))}
+              />
+            </div>
+            <textarea
+              id="consult-symptoms"
+              className="textarea-field__input"
+              rows={2}
+              value={symptoms}
+              onChange={(e) => setSymptoms(e.target.value)}
+            />
+          </div>
+          <div className="doc-consult-voice-field">
+            <div className="doc-consult-voice-field__label-row">
+              <label className="textarea-field__label" htmlFor="consult-treatment-plan">Treatment plan</label>
+              <VoiceInput
+                label="Treatment plan"
+                onTranscript={(transcript) => setNotes((current) => appendVoiceTranscript(current, transcript))}
+              />
+            </div>
+            <textarea
+              id="consult-treatment-plan"
+              className="textarea-field__input"
+              rows={3}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
         </div>
       )}
       {tab === 'rx' && (
@@ -891,7 +932,7 @@ export default function ConsultationModal({
                         });
                       }
                     }}
-                    placeholder="Laboratory or Radiology"
+                    placeholder="Select department"
                     error={fieldErrors[`labDept_${i}`]}
                     options={
                       labRoutingDepts.length
@@ -973,20 +1014,29 @@ export default function ConsultationModal({
                 {fieldErrors[`labRepeat_${i}`] ? (
                   <p className="field__error">{fieldErrors[`labRepeat_${i}`]}</p>
                 ) : null}
-                <Textarea
-                  className="doc-lab-order__clinical-notes"
-                  label="Clinical notes"
-                  placeholder="Notes for this test (optional)"
-                  rows={2}
-                  value={row.clinicalNotes ?? ''}
-                  onChange={(e) =>
-                    setLabOrders((rows) =>
-                      rows.map((item, j) =>
-                        j === i ? { ...item, clinicalNotes: e.target.value } : item,
-                      ),
-                    )
-                  }
-                />
+                <div className="textarea-field doc-lab-order__clinical-notes">
+                  <div className="doc-consult-voice-field__label-row">
+                    <label className="textarea-field__label" htmlFor={`lab-clinical-notes-${i}`}>Clinical notes</label>
+                    <VoiceInput
+                      label="Clinical notes"
+                      onTranscript={(transcript) => setLabOrders((rows) => rows.map((item, j) => (
+                        j === i
+                          ? { ...item, clinicalNotes: appendVoiceTranscript(item.clinicalNotes, transcript) }
+                          : item
+                      )))}
+                    />
+                  </div>
+                  <textarea
+                    id={`lab-clinical-notes-${i}`}
+                    className="textarea-field__input"
+                    placeholder="Notes for this test (optional)"
+                    rows={2}
+                    value={row.clinicalNotes ?? ''}
+                    onChange={(e) => setLabOrders((rows) => rows.map((item, j) => (
+                      j === i ? { ...item, clinicalNotes: e.target.value } : item
+                    )))}
+                  />
+                </div>
               </div>
             );
           })}

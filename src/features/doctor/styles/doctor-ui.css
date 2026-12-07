@@ -738,6 +738,20 @@
   gap: 1.1rem;
 }
 
+.doc-consult-voice-field{
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.doc-consult-voice-field__label-row{
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
 .doc-consult-rx__label{
   margin: 0 0 0.15rem;
   font-size: 0.8125rem;

@@ -201,6 +201,44 @@
   gap: 0.75rem;
 }
 
+.doc-profile-panel--consulting .doc-profile-panel__head {
+  background: #f8fafc;
+}
+
+.doc-profile-panel--consulting .doc-profile-panel__title {
+  color: #17324d;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.doc-profile-panel--consulting .doc-profile-panel__title > svg {
+  color: #49677f;
+}
+
+.doc-profile-panel--consulting .nurse-vital-detail__info-label {
+  color: #587188;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+  text-transform: none;
+}
+
+.doc-profile-panel--consulting .doc-visit-detail-tile__label {
+  color: #587188;
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+  text-transform: none;
+}
+
+.doc-profile-panel--consulting .doc-visit-detail-tile__value {
+  color: #263b50;
+  font-size: 0.875rem;
+  font-weight: 450;
+  line-height: 1.48;
+}
+
 .doc-profile-panel--labs .doc-visit-detail-tile--wide {
   grid-column: 1 / -1;
 }

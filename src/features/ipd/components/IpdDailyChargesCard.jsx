@@ -306,9 +306,6 @@ function IpdDailyChargesCard({
             item{dailyCharges.length === 1 ? '' : 's'}
           </span>
           <strong>{formatCurrency(dailyChargesTotal, { empty: '—' })}</strong>
-          <span className="ipd-ins-daily-total__note">
-            Saves roll up into hospital charge heads
-          </span>
         </div>
       </div>
     </div>

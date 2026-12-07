@@ -64,7 +64,7 @@ export default function LabTestNameField({
       ];
 
   const placeholder = !deptCode
-    ? 'Select department first'
+    ? 'Select test'
     : catalogQuery.isLoading
       ? 'Loading catalog…'
       : useCatalog

@@ -9,7 +9,7 @@ import { toast } from '@/shared/utils/toast';
 import { useAdminRolesQuery, useAdminStaffListQuery } from '@/shared/hooks/queries/useAdminQuery';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { adminPanelRoutes } from '@/shared/constants';
-import { filterHospitalStaffRecords } from '@/features/manager/utils/hospitalManagerRoles';
+import { filterHospitalRoleRecords, filterHospitalStaffRecords } from '@/features/manager/utils/hospitalManagerRoles';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { STAFF_MODULES, isStaffModuleKey } from '@/shared/modules/moduleAccess';
 import { asDepartmentList } from '@/shared/utils/labDepartments';
@@ -190,12 +190,6 @@ export default function AdminModuleAccessPage() {
     [staffQuery.data?.staff],
   );
   const total = staffQuery.data?.total ?? 0;
-  const moduleCatalog = useMemo(
-    () => (Array.isArray(moduleCatalogQuery.data?.modules)
-      ? moduleCatalogQuery.data.modules
-      : []),
-    [moduleCatalogQuery.data?.modules],
-  );
   const departmentOptionsByKind = useMemo(
     () => asDepartmentList(departmentCatalog).reduce((groups, department) => {
       if (department?.id == null || !department?.name || !department?.kind) return groups;
@@ -212,6 +206,12 @@ export default function AdminModuleAccessPage() {
       .filter((role) => role?.id != null && (role.name === 'manager' || Object.values(ROLE_BY_MODULE).includes(role.name)))
       .map((role) => ({ value: String(role.id), label: roleLabel({ role_name: role.name }) })),
   ], [rolesQuery.data]);
+  const totalModuleCount = useMemo(
+    () => filterHospitalRoleRecords(rolesQuery.data ?? [])
+      .filter((role) => String(role?.name || '').toLowerCase() !== 'patient')
+      .length,
+    [rolesQuery.data],
+  );
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const savedDepartmentSelections = assignmentIdsByModule(access?.department_assignments);
   const departmentChanges = ['doctor', 'lab'].some((moduleKey) => {
@@ -346,7 +346,7 @@ export default function AdminModuleAccessPage() {
           <SummaryCard
             icon={Layers}
             label="Total Modules"
-            value={moduleCatalogQuery.isLoading ? '…' : moduleCatalogQuery.isError ? '—' : moduleCatalog.length}
+            value={rolesQuery.isLoading ? '…' : rolesQuery.isError ? '—' : totalModuleCount}
             tone="teal"
             onClick={() => navigate(panel.roles)}
           />

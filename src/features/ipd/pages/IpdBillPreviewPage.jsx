@@ -654,7 +654,6 @@ export default function IpdBillPreviewPage() {
           onSave={handleSaveDailyCharges}
           saving={saveDailyBillingMutation.isPending}
           readOnly={!admissionIsActive}
-          subtitle={`${admissionLabel} · each row is one item (medicine, treatment, room, etc.)`}
         />
       </div>
 
