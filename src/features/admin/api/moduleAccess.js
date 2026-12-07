@@ -15,10 +15,13 @@ export function getStaffModuleAccess(userId) {
   return apiClient(`/modules/staff/${userId}`);
 }
 
-export function updateStaffModuleAccess(userId, moduleKeys) {
+export function updateStaffModuleAccess(userId, moduleKeys, departmentAssignments = {}) {
   return apiClient(`/modules/staff/${userId}`, {
     method: 'PUT',
-    body: JSON.stringify({ module_keys: moduleKeys }),
+    body: JSON.stringify({
+      module_keys: moduleKeys,
+      department_assignments: departmentAssignments,
+    }),
   });
 }
 

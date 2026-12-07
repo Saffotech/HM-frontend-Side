@@ -134,6 +134,40 @@
   background: #e5f2ea;
 }
 
+.module-access-menu__department-picker {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.3rem;
+  margin: 0.1rem 0.35rem 0.35rem 0.65rem;
+  color: #52645a;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.module-access-menu__department-picker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #cbded1;
+  border-radius: 0.45rem;
+  background: #fff;
+  color: #174b33;
+  font: inherit;
+  font-size: 0.76rem;
+}
+
+.module-access-menu__department-picker select:focus-visible {
+  outline: 2px solid rgba(8, 116, 67, 0.28);
+  outline-offset: 1px;
+}
+
+.module-access-menu__department-picker em {
+  font-style: normal;
+  font-weight: 500;
+}
+
 .module-access-menu__dot {
   width: 0.48rem;
   height: 0.48rem;

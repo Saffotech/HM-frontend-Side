@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
+import { ArrowLeft, ShieldPlus } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ShieldPlus } from 'lucide-react';
 import AdminLayout from '@/features/admin/components/AdminLayout';
 import AdminPageHeader from '@/features/admin/components/AdminPageHeader';
 import AdminRoleCard from '@/features/admin/components/AdminRoleCard';
 import ManagerEmptyState from '@/features/manager/components/ManagerEmptyState';
 import { useAdminDashboardQuery, useAdminRolesQuery } from '@/shared/hooks/queries/useAdminQuery';
-import { QueryFeedback } from '@/shared/components/common';
+import { Button, QueryFeedback } from '@/shared/components/common';
 import { adminPanelRoutes } from '@/shared/constants';
 import { filterHospitalRoleRecords } from '@/features/manager/utils/hospitalManagerRoles';
 
@@ -20,6 +20,7 @@ const ROLE_CARD_ORDER = [
   'nurse',
   'lab_technician',
   'pharmacist',
+  'manager',
 ];
 
 function roleSortIndex(name) {
@@ -37,13 +38,14 @@ function buildStaffCounts(staffByRole = []) {
 /* Legacy identifier preserved: SuperAdminRolesListPage. Active name: AdminRolesListPage. */
 export default function AdminRolesListPage() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const panel = adminPanelRoutes(pathname);
+  const location = useLocation();
+  const panel = adminPanelRoutes(location.pathname);
   const apiQuery = useAdminRolesQuery();
   const dashboardQuery = useAdminDashboardQuery();
 
   const roles = useMemo(() => {
-    const list = filterHospitalRoleRecords(apiQuery.data ?? []);
+    const list = filterHospitalRoleRecords(apiQuery.data ?? [])
+      .filter((role) => String(role?.name || '').toLowerCase() !== 'patient');
     return [...list].sort((a, b) => {
       const byOrder = roleSortIndex(a.name) - roleSortIndex(b.name);
       if (byOrder !== 0) return byOrder;
@@ -59,12 +61,23 @@ export default function AdminRolesListPage() {
   const isLoading = apiQuery.isLoading;
   const isError = apiQuery.isError;
   const error = apiQuery.error;
-  const permissionsPath = (roleId) => panel.rolesAssign(roleId);
 
   return (
     <AdminLayout pageTitle="Roles">
       <div className="admin-page admin-panel-roles-page">
-        <AdminPageHeader title="System roles" />
+        <AdminPageHeader
+          title="Total Module"
+          actions={(
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate(location.key === 'default' ? panel.dashboard : -1)}
+            >
+              <ArrowLeft size={16} aria-hidden />
+              Back
+            </Button>
+          )}
+        />
 
         <QueryFeedback
           isLoading={isLoading}
@@ -90,7 +103,6 @@ export default function AdminRolesListPage() {
                   key={role.id}
                   role={role}
                   staffCount={staffCounts[role.name] ?? 0}
-                  onManage={() => navigate(permissionsPath(role.id))}
                 />
               ))}
             </div>

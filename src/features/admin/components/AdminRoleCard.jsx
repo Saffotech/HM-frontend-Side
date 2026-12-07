@@ -1,17 +1,17 @@
 import {
   Banknote,
+  BriefcaseBusiness,
   ClipboardList,
   FlaskConical,
-  Link2,
   Shield,
   Stethoscope,
   UserCog,
   Users,
   Pill,
   HeartPulse,
+  UserRound,
 } from 'lucide-react';
 import ManagerRoleBadge from '@/features/manager/components/ManagerRoleBadge';
-import { Button } from '@/shared/components/common';
 
 const ROLE_ICONS = {
   super_admin: Shield,
@@ -23,6 +23,8 @@ const ROLE_ICONS = {
   nurse: HeartPulse,
   lab_technician: FlaskConical,
   pharmacist: Pill,
+  manager: BriefcaseBusiness,
+  patient: UserRound,
 };
 
 const ROLE_TONE_CLASS = {
@@ -37,11 +39,25 @@ const ROLE_TONE_CLASS = {
   pharmacist: 'admin-panel-role-card--pharmacist',
 };
 
+const ROLE_DESCRIPTIONS = {
+  admin: 'Manages hospital staff, departments, roles, desk access, settings and audit activity.',
+  receptionist: 'Monitors daily appointment queues, doctor queues, queue history and visit pricing.',
+  opd_billing: 'Registers patients, schedules appointments, and manages outpatient billing and payments.',
+  billing: 'Registers patients, schedules appointments, and manages outpatient billing and payments.',
+  doctor: 'Conducts consultations, reviews histories, records notes, and creates prescriptions and lab orders.',
+  ipd: 'Manages admissions, beds, insurance claims, inpatient billing and discharge.',
+  nurse: 'Monitors inpatients, records vitals and notes, administers medicines, and coordinates care.',
+  lab_technician: 'Reviews pending tests and uploads diagnostic results to the report archive.',
+  pharmacist: 'Reviews prescriptions, dispenses medicines, and tracks dispensing history.',
+  manager: 'Oversees staff, departments, nurse rosters, bed allocation and operational reports.',
+  patient: 'Provides a patient account sign-in and registration entry point.',
+};
+
 /* Legacy identifier preserved: SuperAdminRoleCard. Active name: AdminRoleCard. */
-export default function AdminRoleCard({ role, staffCount = 0, onManage }) {
+export default function AdminRoleCard({ role, staffCount = 0 }) {
   const Icon = ROLE_ICONS[role.name] || Shield;
   const toneClass = ROLE_TONE_CLASS[role.name] || 'admin-panel-role-card--neutral';
-  const permissionCount = role.permissions?.length ?? 0;
+  const description = ROLE_DESCRIPTIONS[role.name] || role.description?.trim() || 'Access is configured by the hospital for this role.';
 
   return (
     <article className={`admin-panel-role-card ${toneClass}`}>
@@ -55,7 +71,7 @@ export default function AdminRoleCard({ role, staffCount = 0, onManage }) {
       </div>
 
       <p className="admin-panel-role-card__desc">
-        {role.description || 'No description provided for this role.'}
+        {description}
       </p>
 
       <div className="admin-panel-role-card__meta">
@@ -67,21 +83,6 @@ export default function AdminRoleCard({ role, staffCount = 0, onManage }) {
             staff assigned
           </span>
         </div>
-        <div className="admin-panel-role-card__stat">
-          <Shield size={17} aria-hidden />
-          <span>
-            <strong>{permissionCount}</strong>
-            {' '}
-            permissions
-          </span>
-        </div>
-      </div>
-
-      <div className="admin-panel-role-card__footer">
-        <Button variant="ghost" size="md" onClick={onManage} className="admin-panel-role-card__action">
-          <Link2 size={16} aria-hidden />
-          Manage permissions
-        </Button>
       </div>
     </article>
   );

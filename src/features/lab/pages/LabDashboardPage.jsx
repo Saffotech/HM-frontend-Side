@@ -17,6 +17,7 @@ import {
 import { isOpenStatus } from '@/features/lab/utils/labOrderStatus';
 import { EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
+import ModuleDepartmentSummary from '@/shared/components/layout/ModuleDepartmentSummary';
 import './LabDashboardPage.css';
 
 function priorityRank(priority) {
@@ -87,6 +88,7 @@ export default function LabDashboardPage() {
         error={dashboardQuery.error}
         onRetry={dashboardQuery.refetch}
       >
+      <ModuleDepartmentSummary moduleKey="lab" />
       <div className="lab-dash">
         <div className="lab-dash-bento">
           <section

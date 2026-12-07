@@ -265,7 +265,7 @@ export default function ReceptionistDashboardPage() {
                 setSearch(e.target.value);
                 setTablePage(1);
               }}
-              placeholder="Search by patient ID, name, doctor  "
+              placeholder="Search by Patient ID, Name, Doctor  "
               className="rec-input"
             />
           </div>

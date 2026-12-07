@@ -37,6 +37,7 @@ import {
   HospitalProfileHeader,
   HospitalProfileLoading,
 } from '@/shared/components/hospitalProfile/HospitalProfileChrome';
+import ProfileRoleField from '@/shared/components/hospitalProfile/ProfileRoleField';
 import {
   Button,
   ConfirmDialog,
@@ -542,7 +543,7 @@ export default function PharmacistProfilePage() {
   const canManageAvatar = canUploadProfileImage || canDeleteProfileImage;
   const departmentName =
     typeof profile.department === 'object' ? profile.department?.name : profile.department;
-  const roleName = typeof profile.role === 'object' ? profile.role?.name : profile.role;
+  const roleDisplay = profile.role_display || profile.primary_role_label;
 
   return (
     <PharmacyLayout pageTitle="My Profile">
@@ -649,7 +650,7 @@ export default function PharmacistProfilePage() {
                 {departmentName ? (
                   <span className="hospital-profile-tag">{departmentName}</span>
                 ) : null}
-                {roleName ? <span className="hospital-profile-tag">{roleName}</span> : null}
+                {roleDisplay ? <span className="hospital-profile-tag">{roleDisplay}</span> : null}
                 <span
                   className={`hospital-profile-tag ${
                     profile.is_profile_completed
@@ -773,7 +774,7 @@ export default function PharmacistProfilePage() {
                   <ReadField label="Email" value={profile.email} />
                   <ReadField label="Employee ID" value={profile.employee_id} />
                   <ReadField label="Joining date" value={profile.joining_date} />
-                  <ReadField label="Role" value={roleName} />
+                  <ProfileRoleField profile={profile} />
                 </div>
               </section>
             )}

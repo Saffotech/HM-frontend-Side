@@ -124,6 +124,7 @@ export const queryKeys = {
     staff: (filters) => scoped(['admin', 'staff', filters]),
     staffDetail: (id) => scoped(['admin', 'staff', id]),
     get roles() { return scoped(['admin', 'roles']); },
+    get moduleAccessCatalog() { return scoped(['admin', 'module-access', 'catalog']); },
     departments: (filters) => scoped(['admin', 'departments', filters]),
     departmentDetail: (id) => scoped(['admin', 'departments', id]),
     reportsOverview: (filters) => scoped(['admin', 'reports', 'overview', filters]),

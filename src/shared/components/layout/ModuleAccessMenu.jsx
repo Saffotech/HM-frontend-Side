@@ -2,6 +2,9 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, KeyRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/shared/hooks/useAuth';
+import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
+import { assignedModuleDepartments } from '@/shared/api/moduleAccess';
+import { readActiveModuleDepartment, saveActiveModuleDepartment } from '@/shared/utils/activeModuleDepartment';
 import { STAFF_MODULES } from '@/shared/modules/moduleAccess';
 import './ModuleAccessMenu.css';
 
@@ -9,12 +12,18 @@ export default function ModuleAccessMenu({ compact = false }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const userId = user?.user_id ?? user?.id;
+  const [activeDepartments, setActiveDepartments] = useState(() => (
+    Object.fromEntries(['doctor', 'lab'].map((key) => [key, readActiveModuleDepartment(userId, key)]))
+  ));
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const listId = useId();
   const allowedModules = Array.isArray(user?.allowed_modules)
     ? user.allowed_modules.filter((item) => STAFF_MODULES.some((module) => module.key === item?.key))
     : [];
+  const hasDepartmentModule = allowedModules.some((item) => ['doctor', 'lab'].includes(item.key));
+  const staffAccessQuery = useMyModuleAccessQuery({ enabled: open && hasDepartmentModule });
 
   useEffect(() => {
     if (!open) return undefined;
@@ -37,10 +46,24 @@ export default function ModuleAccessMenu({ compact = false }) {
 
   if (allowedModules.length === 0) return null;
 
-  const selectModule = (module) => {
+  const selectModule = (module, department = null) => {
     const target = STAFF_MODULES.find((item) => item.key === module.key);
     if (!target || !allowedModules.some((item) => item.key === target.key)) return;
-    navigate(target.route, { state: { activeModule: target.key } });
+    const assignments = assignedModuleDepartments(staffAccessQuery.data, target.key);
+    const selectedDepartment = department
+      ?? assignments.find((item) => String(item.id) === String(activeDepartments[target.key]?.id))
+      ?? assignments[0]
+      ?? null;
+    if (selectedDepartment) {
+      saveActiveModuleDepartment(userId, target.key, selectedDepartment);
+      setActiveDepartments((current) => ({ ...current, [target.key]: selectedDepartment }));
+    }
+    navigate(target.route, {
+      state: {
+        activeModule: target.key,
+        ...(selectedDepartment ? { activeDepartment: selectedDepartment } : {}),
+      },
+    });
     setOpen(false);
   };
 
@@ -70,6 +93,12 @@ export default function ModuleAccessMenu({ compact = false }) {
               const module = STAFF_MODULES.find((candidate) => candidate.key === item.key);
               const label = item.label || module?.label;
               const primary = item.source === 'primary';
+              const departments = ['doctor', 'lab'].includes(item.key)
+                ? assignedModuleDepartments(staffAccessQuery.data, item.key)
+                : [];
+              const activeDepartment = departments.find((department) => (
+                String(department.id) === String(activeDepartments[item.key]?.id)
+              )) ?? departments[0] ?? null;
               return (
                 <li key={item.key} className="is-assigned">
                   <button type="button" onClick={() => selectModule(item)}>
@@ -77,6 +106,25 @@ export default function ModuleAccessMenu({ compact = false }) {
                     <span>{label}</span>
                     <span className="module-access-menu__status">{primary ? 'Primary desk' : 'Additional desk'}</span>
                   </button>
+                  {['doctor', 'lab'].includes(item.key) ? (
+                    <label className="module-access-menu__department-picker">
+                      <span>{label} department</span>
+                      {staffAccessQuery.isLoading ? <em>Loading…</em> : departments.length ? (
+                        <select
+                          aria-label={`Choose ${label} department`}
+                          value={activeDepartment?.id ?? ''}
+                          onChange={(event) => {
+                            const department = departments.find((option) => String(option.id) === event.target.value);
+                            if (department) selectModule(item, department);
+                          }}
+                        >
+                          {departments.map((department) => (
+                            <option key={department.id} value={department.id}>{department.name}</option>
+                          ))}
+                        </select>
+                      ) : <em>Department not assigned</em>}
+                    </label>
+                  ) : null}
                 </li>
               );
             })}

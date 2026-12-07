@@ -43,6 +43,7 @@ import {
   HospitalProfileHeader,
   HospitalProfileLoading,
 } from '@/shared/components/hospitalProfile/HospitalProfileChrome';
+import ProfileRoleField from '@/shared/components/hospitalProfile/ProfileRoleField';
 import { Button, ConfirmDialog, DateInput, EmptyState, ProfilePhoneField, ProfilePhotoCropDialog } from '@/shared/components/common';
 import ChangePasswordSection from '@/shared/components/ChangePasswordSection';
 import { toast } from '@/shared/utils/toast';
@@ -572,7 +573,6 @@ export default function DoctorProfilePage() {
   const canManageAvatar = canUploadProfileImage || canDeleteProfileImage;
   const departmentName =
     typeof profile.department === 'object' ? profile.department?.name : profile.department;
-  const roleName = typeof profile.role === 'object' ? profile.role?.name : profile.role;
 
   return (
     <DoctorShell title="Doctor" nav={nav} active="profile" onSelect={handleNav}>
@@ -804,7 +804,7 @@ export default function DoctorProfilePage() {
                 <ReadField label="First name" value={profile.first_name ? formatPersonName(profile.first_name) : profile.first_name} />
                 <ReadField label="Last name" value={profile.last_name ? formatPersonName(profile.last_name) : profile.last_name} />
                 <ReadField label="Email" value={profile.email} />
-                <ReadField label="Role" value={roleName} />
+                <ProfileRoleField profile={profile} />
                 <ReadField label="Employee ID" value={profile.employee_id} />
                 <ReadField label="Joining date" value={profile.joining_date} />
                 <ReadField label="Department" value={departmentName} />

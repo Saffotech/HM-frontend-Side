@@ -6,7 +6,6 @@ import {
   Settings,
   ShieldCheck,
   User,
-  UserCog,
   Users,
 } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
@@ -19,12 +18,11 @@ function navLinksFor(panel) {
   return [
     { href: panel.dashboard, label: 'Dashboard', icon: LayoutDashboard },
     { href: panel.staff, label: 'Staff', icon: Users },
+    { href: panel.moduleAccess, label: 'Module Access', icon: ShieldCheck },
     { href: panel.departments, label: 'Departments', icon: Building2 },
-    { href: panel.roles, label: 'Roles', icon: UserCog },
     { href: panel.settings, label: 'Settings', icon: Settings },
     { href: panel.reports, label: 'Reports', icon: BarChart3 },
     { href: panel.audit, label: 'Audit Log', icon: ClipboardList },
-    { href: panel.moduleAccess, label: 'Module Access', icon: ShieldCheck },
     { href: panel.profile, label: 'Profile', icon: User },
   ];
 }
@@ -43,7 +41,6 @@ function isSectionActive(pathname, root) {
 function isNavLinkActive(pathname, link, panel) {
   if (link.href === panel.staff) return isSectionActive(pathname, panel.staff);
   if (link.href === panel.departments) return isSectionActive(pathname, panel.departments);
-  if (link.href === panel.roles) return isSectionActive(pathname, panel.roles);
   if (link.href === panel.settings) return isSectionActive(pathname, panel.settings);
   return pathname === link.href || pathname.startsWith(`${link.href}/`);
 }

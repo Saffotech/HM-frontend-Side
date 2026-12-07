@@ -1,13 +1,18 @@
 import { useMemo, useRef, useState } from 'react';
-import { KeyRound, Search, ShieldCheck, Users } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ChevronDown, KeyRound, Layers, Search, ShieldCheck, Users } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AdminLayout from '@/features/admin/components/AdminLayout';
 import { Avatar, Button, Modal, QueryFeedback, SearchBar, Select, TablePagination } from '@/shared/components/common';
 import PageHeader from '@/components/ui/PageHeader';
 import { toast } from '@/shared/utils/toast';
 import { useAdminRolesQuery, useAdminStaffListQuery } from '@/shared/hooks/queries/useAdminQuery';
+import { queryKeys } from '@/shared/api/queryKeys';
+import { adminPanelRoutes } from '@/shared/constants';
 import { filterHospitalStaffRecords } from '@/features/manager/utils/hospitalManagerRoles';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { STAFF_MODULES, isStaffModuleKey } from '@/shared/modules/moduleAccess';
+import { asDepartmentList } from '@/shared/utils/labDepartments';
 import {
   getModuleCatalog,
   getStaffModuleAccess,
@@ -21,14 +26,19 @@ const ROLE_BY_MODULE = {
   pharmacy: 'pharmacist', lab: 'lab_technician', reception: 'receptionist',
 };
 
-function SummaryCard({ icon: Icon, label, value, tone }) {
-  return (
-    <article className={`module-access-summary-card module-access-summary-card--${tone}`}>
+function SummaryCard({ icon: Icon, label, value, tone, onClick }) {
+  const className = `module-access-summary-card module-access-summary-card--${tone}${onClick ? ' module-access-summary-card--interactive' : ''}`;
+  const content = (
+    <>
       <span className="module-access-summary-card__icon"><Icon size={19} aria-hidden /></span>
       <span className="module-access-summary-card__label">{label}</span>
       <strong className="module-access-summary-card__value">{value}</strong>
-    </article>
+    </>
   );
+  if (onClick) {
+    return <button type="button" className={className} onClick={onClick} aria-haspopup="dialog">{content}</button>;
+  }
+  return <article className={className}>{content}</article>;
 }
 
 function AccessToggle({ module, checked, disabled, locked, onChange }) {
@@ -59,6 +69,56 @@ function AccessToggle({ module, checked, disabled, locked, onChange }) {
   );
 }
 
+function DepartmentMultiSelect({ id, label, options, values, onChange, placeholder, disabled }) {
+  const [open, setOpen] = useState(false);
+  const selected = options.filter((option) => values.includes(option.value));
+  const toggleValue = (value) => {
+    onChange(values.includes(value)
+      ? values.filter((current) => current !== value)
+      : [...values, value]);
+  };
+
+  return (
+    <div className="module-access-department-picker">
+      <span className="module-access-department-picker__label" id={`${id}-label`}>{label}</span>
+      <button
+        type="button"
+        id={id}
+        className="module-access-department-picker__trigger"
+        aria-expanded={open}
+        aria-controls={`${id}-options`}
+        aria-labelledby={`${id}-label`}
+        disabled={disabled}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span>{selected.length ? `${selected.length} ${selected.length === 1 ? 'department' : 'departments'} selected` : placeholder}</span>
+        <ChevronDown size={17} aria-hidden />
+      </button>
+      {open && !disabled && (
+        <div className="module-access-department-picker__options" id={`${id}-options`} role="group" aria-labelledby={`${id}-label`}>
+          {options.length ? options.map((option) => (
+            <label key={option.value} className="module-access-department-picker__option">
+              <input
+                type="checkbox"
+                checked={values.includes(option.value)}
+                onChange={() => toggleValue(option.value)}
+              />
+              <span>{option.label}</span>
+            </label>
+          )) : <p className="module-access-department-picker__empty">No departments available.</p>}
+        </div>
+      )}
+      {selected.length > 0 && (
+        <div className="module-access-department-picker__selected" aria-label={`Selected ${label.toLowerCase()}`}>
+          {selected.map((option) => (
+            <span key={option.value}>{option.label}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function staffName(user) {
   const raw = user?.full_name || `${user?.first_name || ''} ${user?.last_name || ''}`.trim();
   return formatPersonName(raw) || user?.email || 'Staff member';
@@ -82,14 +142,30 @@ function errorMessage(error) {
   return error?.message || 'Unable to load module access. Check your connection and try again.';
 }
 
+function assignmentIdsByModule(assignments) {
+  return ['doctor', 'lab'].reduce((result, moduleKey) => {
+    const list = Array.isArray(assignments?.[moduleKey]) ? assignments[moduleKey] : [];
+    result[moduleKey] = list
+      .map((department) => department?.id ?? department?.department_id ?? department)
+      .filter((id) => id != null)
+      .map(String);
+    return result;
+  }, { doctor: [], lab: [] });
+}
+
 export default function AdminModuleAccessPage() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const panel = adminPanelRoutes(pathname);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [selectedUser, setSelectedUser] = useState(null);
   const [access, setAccess] = useState(null);
   const [catalog, setCatalog] = useState([]);
+  const [departmentCatalog, setDepartmentCatalog] = useState([]);
   const [draftGrants, setDraftGrants] = useState([]);
+  const [departmentSelections, setDepartmentSelections] = useState({ doctor: [], lab: [] });
   const [loadingAccess, setLoadingAccess] = useState(false);
   const [accessError, setAccessError] = useState(null);
   const [confirming, setConfirming] = useState(false);
@@ -105,11 +181,31 @@ export default function AdminModuleAccessPage() {
   }), [page, roleFilter, search]);
   const rolesQuery = useAdminRolesQuery();
   const staffQuery = useAdminStaffListQuery(queryParams);
+  const moduleCatalogQuery = useQuery({
+    queryKey: queryKeys.admin.moduleAccessCatalog,
+    queryFn: getModuleCatalog,
+  });
   const users = useMemo(
     () => filterHospitalStaffRecords(staffQuery.data?.staff ?? []),
     [staffQuery.data?.staff],
   );
   const total = staffQuery.data?.total ?? 0;
+  const moduleCatalog = useMemo(
+    () => (Array.isArray(moduleCatalogQuery.data?.modules)
+      ? moduleCatalogQuery.data.modules
+      : []),
+    [moduleCatalogQuery.data?.modules],
+  );
+  const departmentOptionsByKind = useMemo(
+    () => asDepartmentList(departmentCatalog).reduce((groups, department) => {
+      if (department?.id == null || !department?.name || !department?.kind) return groups;
+      const kind = String(department.kind).toLowerCase();
+      groups[kind] ??= [];
+      groups[kind].push({ value: String(department.id), label: department.name });
+      return groups;
+    }, {}),
+    [departmentCatalog],
+  );
   const roleOptions = useMemo(() => [
     { value: 'all', label: 'All roles' },
     ...(rolesQuery.data ?? [])
@@ -117,9 +213,16 @@ export default function AdminModuleAccessPage() {
       .map((role) => ({ value: String(role.id), label: roleLabel({ role_name: role.name }) })),
   ], [rolesQuery.data]);
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const savedDepartmentSelections = assignmentIdsByModule(access?.department_assignments);
+  const departmentChanges = ['doctor', 'lab'].some((moduleKey) => {
+    const current = [...(departmentSelections[moduleKey] ?? [])].map(String).sort();
+    const saved = [...(savedDepartmentSelections[moduleKey] ?? [])].map(String).sort();
+    return current.length !== saved.length || current.some((id, index) => id !== saved[index]);
+  });
   const hasDraftChanges = Boolean(access) && (
     draftGrants.length !== (access.grants ?? []).length
     || draftGrants.some((key) => !(access.grants ?? []).includes(key))
+    || departmentChanges
   );
   const supportedCatalog = useMemo(() => {
     const byKey = new Map(catalog.filter((item) => isStaffModuleKey(item?.key)).map((item) => [item.key, item]));
@@ -132,14 +235,16 @@ export default function AdminModuleAccessPage() {
     setSelectedUser(user);
     setAccess(null);
     setCatalog([]);
+    setDepartmentCatalog([]);
     setDraftGrants([]);
+    setDepartmentSelections({ doctor: [], lab: [] });
     setAccessError(null);
     setConfirming(false);
     setLoadingAccess(true);
     try {
       const [staffAccess, catalogResponse] = await Promise.all([
         getStaffModuleAccess(user.id ?? user.user_id),
-        getModuleCatalog(),
+        moduleCatalogQuery.data ?? getModuleCatalog(),
       ]);
       if (currentRequest !== requestId.current) return;
       const normalizedAccess = {
@@ -150,7 +255,11 @@ export default function AdminModuleAccessPage() {
       };
       setAccess(normalizedAccess);
       setCatalog(Array.isArray(catalogResponse?.modules) ? catalogResponse.modules : []);
+      setDepartmentCatalog(asDepartmentList(catalogResponse?.departments).length
+        ? catalogResponse.departments
+        : staffAccess?.departments ?? []);
       setDraftGrants(normalizedAccess.grants.filter((key) => key !== normalizedAccess.primary_module));
+      setDepartmentSelections(assignmentIdsByModule(staffAccess?.department_assignments));
       setAccessByUser((previous) => ({ ...previous, [user.id ?? user.user_id]: normalizedAccess }));
     } catch (error) {
       if (currentRequest === requestId.current) setAccessError(error);
@@ -165,13 +274,18 @@ export default function AdminModuleAccessPage() {
     setSelectedUser(null);
     setAccess(null);
     setCatalog([]);
+    setDepartmentCatalog([]);
     setDraftGrants([]);
+    setDepartmentSelections({ doctor: [], lab: [] });
     setLoadingAccess(false);
     setAccessError(null);
     setConfirming(false);
   };
 
   const toggleModule = (moduleKey) => {
+    if (draftGrants.includes(moduleKey) && (moduleKey === 'doctor' || moduleKey === 'lab')) {
+      setDepartmentSelections((current) => ({ ...current, [moduleKey]: [] }));
+    }
     setDraftGrants((current) => current.includes(moduleKey)
       ? current.filter((key) => key !== moduleKey)
       : [...current, moduleKey]);
@@ -185,12 +299,23 @@ export default function AdminModuleAccessPage() {
       .filter((key) => isStaffModuleKey(key) && key !== access.primary_module && enabledKeys.has(key));
     setSaving(true);
     try {
-      const updatedAccess = await updateStaffModuleAccess(userId, moduleKeys);
+      const heldDepartmentModules = new Set([
+        ...moduleKeys,
+        ...(access.primary_module ? [access.primary_module] : []),
+      ]);
+      const departmentAssignments = ['doctor', 'lab'].reduce((result, moduleKey) => {
+        if (heldDepartmentModules.has(moduleKey)) {
+          result[moduleKey] = (departmentSelections[moduleKey] ?? []).map(Number).filter(Number.isFinite);
+        }
+        return result;
+      }, {});
+      const updatedAccess = await updateStaffModuleAccess(userId, moduleKeys, departmentAssignments);
       const normalizedAccess = {
         ...updatedAccess,
         grants: Array.isArray(updatedAccess?.grants) ? updatedAccess.grants.filter(isStaffModuleKey) : [],
       };
       setAccess(normalizedAccess);
+      setDepartmentSelections(assignmentIdsByModule(normalizedAccess?.department_assignments));
       setDraftGrants(normalizedAccess.grants.filter((key) => key !== normalizedAccess.primary_module));
       setAccessByUser((previous) => ({ ...previous, [userId]: normalizedAccess }));
       setConfirming(false);
@@ -212,21 +337,25 @@ export default function AdminModuleAccessPage() {
       <div className="admin-page admin-page--compact admin-module-access-page">
         <PageHeader
           title="Module Access Management"
-          subtitle="Manage which hospital desks staff can access. Each person keeps their existing account and primary role."
-          eyebrow="Hospital administration"
         />
 
         <section className="module-access-summary" aria-label="Module access overview">
           <SummaryCard icon={Users} label="Hospital Staff" value={total} tone="blue" />
           <SummaryCard icon={Users} label="Staff on This Page" value={users.length} tone="green" />
           <SummaryCard icon={KeyRound} label="Supported Desks" value={STAFF_MODULES.length} tone="purple" />
+          <SummaryCard
+            icon={Layers}
+            label="Total Modules"
+            value={moduleCatalogQuery.isLoading ? '…' : moduleCatalogQuery.isError ? '—' : moduleCatalog.length}
+            tone="teal"
+            onClick={() => navigate(panel.roles)}
+          />
         </section>
 
         <section className="admin-card admin-panel-panel-card module-access-table-card" aria-label="Hospital users">
           <div className="module-access-toolbar">
             <div className="module-access-toolbar__intro">
               <h2>Hospital users</h2>
-              <p>{total} {total === 1 ? 'staff member' : 'staff members'} found</p>
             </div>
             <div className="module-access-filters">
               <div className="module-access-search">
@@ -262,6 +391,11 @@ export default function AdminModuleAccessPage() {
                         const loadedAccess = accessByUser[userId];
                         const moduleCount = loadedAccess?.allowed_modules?.length;
                         const grantable = isGrantableStaff(user);
+                        const departmentName = loadedAccess
+                          ? loadedAccess.department?.name
+                          : typeof user.department === 'object'
+                            ? user.department?.name
+                            : user.department_name || user.department;
                         return (
                           <tr key={userId}>
                             <td data-label="User">
@@ -272,7 +406,12 @@ export default function AdminModuleAccessPage() {
                             </td>
                             <td data-label="Employee ID">{user.employee_id || '—'}</td>
                             <td data-label="Role"><span className="module-access-role">{roleLabel(user)}</span></td>
-                            <td data-label="Department">{user.department_name || '—'}</td>
+                            <td
+                              data-label="Department"
+                              title={departmentName ? undefined : 'Department not applied'}
+                            >
+                              {departmentName || 'N/A'}
+                            </td>
                             <td data-label="Assigned Desks">
                               <span className="module-access-count">{moduleCount == null ? 'Open to view' : moduleCount}</span>
                             </td>
@@ -334,7 +473,7 @@ export default function AdminModuleAccessPage() {
               <Avatar name={staffName(selectedUser)} size={48} />
               <div>
                 <h3>{staffName(selectedUser)}</h3>
-                <p>{selectedUser.employee_id || selectedUser.email || 'Staff account'} <span>·</span> {roleLabel(selectedUser)} <span>·</span> {selectedUser.department_name || 'No department'}</p>
+                <p>{selectedUser.employee_id || selectedUser.email || 'Staff account'} <span>·</span> {roleLabel(selectedUser)} <span>·</span> {access ? access.department?.name || 'No department' : selectedUser.department_name || (typeof selectedUser.department === 'object' ? selectedUser.department?.name : selectedUser.department) || 'No department'}</p>
               </div>
             </div>
             {(loadingAccess || accessError) && (
@@ -347,13 +486,28 @@ export default function AdminModuleAccessPage() {
             )}
             {access && !loadingAccess && !accessError && (confirming ? (
               <div className="module-access-confirm">
-                <span className="module-access-confirm__icon"><ShieldCheck size={23} aria-hidden /></span>
-                <h3>Save module access for {staffName(selectedUser)}?</h3>
-                <p>The primary desk remains assigned. This replaces only the additional desk grants.</p>
-                <div className="module-access-confirm__summary">
-                  <strong>{draftGrants.length} additional {draftGrants.length === 1 ? 'desk' : 'desks'} selected</strong>
-                  <span>{draftGrants.length ? draftGrants.map((key) => STAFF_MODULES.find((item) => item.key === key)?.label || key).join(', ') : 'All additional desk access will be cleared.'}</span>
+                <div className="module-access-confirm__intro">
+                  <span className="module-access-confirm__icon"><ShieldCheck size={22} aria-hidden /></span>
+                  <div>
+                    <h3>Confirm desk access</h3>
+                    <p>Review the additional desks for {staffName(selectedUser)}. Their primary desk stays assigned.</p>
+                  </div>
                 </div>
+                <section className="module-access-confirm__summary" aria-label="Additional desk access summary">
+                  <div className="module-access-confirm__summary-head">
+                    <strong>Additional desks</strong>
+                    <span className="module-access-confirm__count">{draftGrants.length} selected</span>
+                  </div>
+                  {draftGrants.length ? (
+                    <ul className="module-access-confirm__desks">
+                      {draftGrants.map((key) => (
+                        <li key={key}>{STAFF_MODULES.find((item) => item.key === key)?.label || key}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="module-access-confirm__empty">No additional desk access will remain.</p>
+                  )}
+                </section>
               </div>
             ) : (
               <>
@@ -374,12 +528,43 @@ export default function AdminModuleAccessPage() {
                     );
                   })}
                 </div>
+                {supportedCatalog.some((module) => module.needs_department === true
+                  && (access.primary_module === module.key || draftGrants.includes(module.key))) && (
+                  <div className={`module-access-departments${supportedCatalog.filter((module) => module.needs_department === true
+                    && (access.primary_module === module.key || draftGrants.includes(module.key))).length > 1 ? ' is-paired' : ''}`}>
+                    {supportedCatalog.filter((module) => module.needs_department === true
+                      && (access.primary_module === module.key || draftGrants.includes(module.key))).map((module) => {
+                      const kind = String(module.department_kind || '').toLowerCase();
+                      const fieldKey = module.key === 'lab' ? 'lab' : module.key;
+                      const label = kind === 'lab' ? 'Lab Department' : `${module.label} Department`;
+                      const options = departmentOptionsByKind[kind] ?? [];
+                      return (
+                        <div className="module-access-department-field" key={module.key}>
+                          <DepartmentMultiSelect
+                            id={`module-access-${module.key}-department`}
+                            label={label}
+                            options={options}
+                            values={departmentSelections[fieldKey] ?? []}
+                            onChange={(values) => setDepartmentSelections((current) => ({ ...current, [fieldKey]: values }))}
+                            placeholder={moduleCatalogQuery.isLoading ? 'Loading departments…' : `Select ${kind || module.label.toLowerCase()} department`}
+                            disabled={moduleCatalogQuery.isLoading || moduleCatalogQuery.isError || saving}
+                          />
+                          {moduleCatalogQuery.isError && <p className="module-access-department-field__error" role="alert">Could not load departments.</p>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+                {(access.primary_module === 'doctor' || access.primary_module === 'lab' || draftGrants.includes('doctor') || draftGrants.includes('lab')) && (
+                  <p className="module-access-department-note">Department assignments apply to the selected Doctor or Lab module.</p>
+                )}
                 <p className="module-access-selected-count">{draftGrants.length} additional {draftGrants.length === 1 ? 'desk' : 'desks'} selected</p>
               </>
             ))}
           </>
         )}
       </Modal>
+
     </AdminLayout>
   );
 }
