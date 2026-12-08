@@ -21,7 +21,6 @@ import {
 import { useDoctorSectionAccess } from '@/features/doctor/hooks/useDoctorPermission';
 import { useQueryToken } from '@/shared/hooks/useQueryToken';
 import { ROUTES } from '@/shared/constants';
-import ModuleDepartmentSummary from '@/shared/components/layout/ModuleDepartmentSummary';
 import { activeModuleMode } from '@/shared/api/moduleAccess';
 import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
 import '../styles/doctor-ui.css';
@@ -132,7 +131,6 @@ export default function DoctorDashboardPage() {
     >
       <Suspense fallback={<PageSpinner />}>
       <ErrorBoundary variant="route">
-      {section === 'dashboard' && <ModuleDepartmentSummary moduleKey="doctor" />}
       {section === 'dashboard' && (
         <DashboardSection
           key={`dashboard-${encounterMode}`}

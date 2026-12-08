@@ -10,7 +10,7 @@ import './ModuleDepartmentSummary.css';
 
 const LABELS = { doctor: 'Doctor department', lab: 'Lab department' };
 
-export default function ModuleDepartmentSummary({ moduleKey }) {
+export default function ModuleDepartmentSummary({ moduleKey, className = '' }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,7 +52,7 @@ export default function ModuleDepartmentSummary({ moduleKey }) {
   };
 
   return (
-    <div className="module-department-summary" aria-live="polite">
+    <div className={`module-department-summary${className ? ` ${className}` : ''}`} aria-live="polite">
       <label htmlFor={`active-${moduleKey}-department`}>{LABELS[moduleKey] ?? 'Department'}</label>
       {departments.length > 1 ? (
         <select

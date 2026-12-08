@@ -8,6 +8,7 @@ import HospitalName from '@/shared/components/common/HospitalName';
 import UserProfileMenu from '@/shared/components/common/UserProfileMenu';
 import DoctorNotificationsBell from './DoctorNotificationsBell';
 import DoctorEncounterModeToggle from './DoctorEncounterModeToggle';
+import ModuleDepartmentSummary from '@/shared/components/layout/ModuleDepartmentSummary';
 import ModuleAccessMenu from '@/shared/components/layout/ModuleAccessMenu';
 import './DoctorShell.css';
 import '../styles/doctor-mobile.css';
@@ -40,18 +41,21 @@ export default function DoctorShell({
         <p className="doctor-shell__mobile-title">{DOCTOR_HEADER_TITLE}</p>
         <div className="doctor-shell__mobile-actions">
           <ModuleAccessMenu compact />
-          {showEncounterToggle ? (
-            <DoctorEncounterModeToggle
-              className="doc-encounter-mode--compact"
-              value={encounterMode}
-              onChange={onEncounterModeChange}
-            />
-          ) : null}
           <DoctorNotificationsBell onViewAll={() => onSelect('notifications')} />
           <button type="button" className="doctor-shell__menu-btn" onClick={() => setMobileOpen(true)} aria-label="Open menu">
             <Menu size={22} />
           </button>
         </div>
+        {showEncounterToggle ? (
+          <div className="doctor-shell__mobile-module-controls">
+            <DoctorEncounterModeToggle
+              className="doc-encounter-mode--compact"
+              value={encounterMode}
+              onChange={onEncounterModeChange}
+            />
+            <ModuleDepartmentSummary moduleKey="doctor" className="module-department-summary--navbar" />
+          </div>
+        ) : null}
       </div>
 
       {mobileOpen && (
@@ -105,6 +109,9 @@ export default function DoctorShell({
                 value={encounterMode}
                 onChange={onEncounterModeChange}
               />
+            ) : null}
+            {showEncounterToggle ? (
+              <ModuleDepartmentSummary moduleKey="doctor" className="module-department-summary--navbar" />
             ) : null}
           </div>
           <div className="doctor-shell__header-actions">

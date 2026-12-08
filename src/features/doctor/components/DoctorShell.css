@@ -253,6 +253,22 @@
   gap: 0.35rem;
 }
 
+.doctor-shell__mobile-module-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.doctor-shell__mobile-module-controls .module-department-summary strong {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .doctor-shell__content{
   flex: 1;
   padding: 1rem;
