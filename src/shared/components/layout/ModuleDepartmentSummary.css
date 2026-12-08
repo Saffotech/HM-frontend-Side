@@ -17,6 +17,16 @@
   font-weight: 650;
 }
 
+.module-department-summary__mode {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-muted, #edf4f0);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
 .module-department-summary select {
   min-width: 13rem;
   max-width: 100%;

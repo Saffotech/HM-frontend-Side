@@ -163,6 +163,7 @@ function LabTestsList({
   onEdit,
   onCancel,
   onViewReport,
+  readOnly = false,
 }) {
   const [page, setPage] = useState(1);
 
@@ -300,7 +301,7 @@ function LabTestsList({
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="doc-labs-table__actions-inner">
-                        {(t.canUpdate || t.canCancel) && (
+                        {!readOnly && (t.canUpdate || t.canCancel) && (
                           <div className="doc-labs-table__actions-btns">
                             {t.canUpdate && (
                               <Button size="sm" variant="outline" className="doc-labs-edit-btn" onClick={() => onEdit(t)}>
@@ -355,6 +356,7 @@ function LabTestsList({
 
 export default function LabsSection({
   encounterMode = DOCTOR_ENCOUNTER_MODE.OPD,
+  departmentReadOnly = false,
   requestedReport = null,
   onReportRequestHandled,
 }) {
@@ -451,6 +453,7 @@ export default function LabsSection({
   ]);
 
   const handleCancel = async (test) => {
+    if (departmentReadOnly) return;
     if (!window.confirm(`Cancel lab order "${test.testName}"?`)) return;
     try {
       await cancelLab.mutateAsync(test.id);
@@ -461,7 +464,7 @@ export default function LabsSection({
   };
 
   const handleSaveEdit = async (payload) => {
-    if (!editTest) return;
+    if (!editTest || departmentReadOnly) return;
     try {
       await updateLab.mutateAsync({ testId: editTest.id, payload });
       toast.success('Lab order updated');
@@ -478,6 +481,7 @@ export default function LabsSection({
         onBack={() => setProfilePatient(null)}
         backLabel="Back to Lab Tests"
         encounterMode={encounterMode}
+        departmentReadOnly={departmentReadOnly}
       />
     );
   }
@@ -497,14 +501,15 @@ export default function LabsSection({
         onEdit={setEditTest}
         onCancel={handleCancel}
         onViewReport={setReportTest}
+        readOnly={departmentReadOnly}
       />
-      <LabEditModal
+      {!departmentReadOnly ? <LabEditModal
         test={editTest}
         open={!!editTest}
         onClose={() => setEditTest(null)}
         onSave={handleSaveEdit}
         saving={updateLab.isPending}
-      />
+      /> : null}
       <DoctorLabReportModal
         test={reportTest}
         open={reportTest != null}

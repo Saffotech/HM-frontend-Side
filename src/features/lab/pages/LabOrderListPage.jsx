@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import LabLayout from '@/features/lab/components/LabLayout';
 import { useLabPermissionSet } from '@/features/lab/hooks/useLabPermission';
-import { useLabTechnicianProfileQuery } from '@/features/lab/hooks/useLabTechnicianProfileQuery';
 import { useLabOrderQuery, useLabOrdersQuery } from '@/shared/hooks/queries/useLabQuery';
-import { useAuth } from '@/shared/hooks/useAuth';
 import {
   LAB_STATUS_META,
   LAB_ORDER_STATUS,
@@ -16,12 +14,10 @@ import { formatCurrency } from '@/shared/utils/formatCurrency';
 import {
   departmentCode,
   isLabOrRadCode,
-  labDepartmentLabelFromUser,
   labOrderCategoryOptionsForDept,
   isOrderForLabDept,
   isApiLabOrderCategory,
   orderMatchesCategoryFilter,
-  LAB_DEPT_CODE,
 } from '@/shared/utils/labDepartments';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { DateInput, EmptyState, QueryFeedback, TablePagination } from '@/shared/components/common';
@@ -32,6 +28,8 @@ import { toast } from '@/shared/utils/toast';
 import { visitLocationLabel, normalizeEncounterType } from '@/features/lab/utils/visitLocation';
 import '../styles/lab.css';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
+import { activeModuleDepartment, activeModuleMode } from '@/shared/api/moduleAccess';
+import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
 
 const labUploadPath = (id) => `/lab/orders/${id}/upload`;
 const PAGE_SIZE = 10;
@@ -79,31 +77,15 @@ function orderCreatedAtMs(order) {
   return Number.isFinite(ms) ? ms : 0;
 }
 
-function resolveTechDeptCode(user, profileData) {
-  const profile = profileData?.profile ?? profileData;
-  const label = labDepartmentLabelFromUser(profile) || labDepartmentLabelFromUser(user);
-  if (label === 'Radiology') return LAB_DEPT_CODE.RAD;
-  if (label === 'Laboratory') return LAB_DEPT_CODE.LAB;
-
-  const sources = [profile, profile?.department, user, user?.department];
-  for (const src of sources) {
-    const code = departmentCode(src);
-    if (isLabOrRadCode(code)) return code;
-  }
-  return '';
-}
-
 export default function LabOrderListPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuth();
   const { canViewLab } = useLabPermissionSet();
-  const profileQuery = useLabTechnicianProfileQuery({ enabled: canViewLab });
-
-  const techDeptCode = useMemo(
-    () => resolveTechDeptCode(user, profileQuery.data),
-    [user, profileQuery.data],
-  );
+  const moduleAccessQuery = useMyModuleAccessQuery();
+  const departmentReadOnly = activeModuleMode(moduleAccessQuery.data, 'lab') === 'view'
+    || !moduleAccessQuery.data;
+  const activeLabDepartment = activeModuleDepartment(moduleAccessQuery.data, 'lab');
+  const techDeptCode = departmentCode(activeLabDepartment);
 
   const categoryOptions = useMemo(
     () => labOrderCategoryOptionsForDept(techDeptCode),
@@ -242,6 +224,7 @@ export default function LabOrderListPage() {
       setViewOrder(order);
       return;
     }
+    if (departmentReadOnly) return;
     navigate(labUploadPath(order.id));
   };
 
@@ -410,7 +393,7 @@ export default function LabOrderListPage() {
                           </span>
                         </td>
                         <td data-label="Action">
-                          <button
+                          {(!departmentReadOnly || o.status === LAB_ORDER_STATUS.COMPLETED) ? <button
                             type="button"
                             className={`lab-btn lab-btn-sm ${
                               o.status === LAB_ORDER_STATUS.COMPLETED || o.status === LAB_ORDER_STATUS.CANCELLED
@@ -431,7 +414,7 @@ export default function LabOrderListPage() {
                             {openingReport && openingOrderId === o.id
                               ? 'Opening…'
                               : uploadActionLabel(o.status)}
-                          </button>
+                          </button> : null}
                         </td>
                       </tr>
                       );

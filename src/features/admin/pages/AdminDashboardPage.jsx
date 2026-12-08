@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
+  ArrowRight,
   ClipboardList,
-  Settings,
-  ShieldPlus,
   UserCheck,
   UserPlus,
   Users,
-  Shield,
 } from 'lucide-react';
 import AdminLayout from '@/features/admin/components/AdminLayout';
 import ManagerStatCard from '@/features/manager/components/ManagerStatCard';
@@ -16,55 +14,19 @@ import ManagerStaffStatusBadge from '@/features/manager/components/ManagerStaffS
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import {
   useAdminDashboardQuery,
-  useAdminRolesQuery,
   useAdminStaffListQuery,
 } from '@/shared/hooks/queries/useAdminQuery';
 import { useAdminAuditQuery } from '@/features/admin/hooks/useAdminQuery';
 import { QueryFeedback, SearchBar, TablePagination } from '@/shared/components/common';
 import { adminPanelRoutes } from '@/shared/constants';
-import { filterHospitalRoleRecords } from '@/features/manager/utils/hospitalManagerRoles';
 import { getAuditActionBadgeClass, formatAuditActionLabel } from '@/features/admin/utils/auditActionBadges';
 import {
   DASHBOARD_FILTERS,
   DASHBOARD_FILTER_META,
-  filterDashboardTableRows,
   getDashboardTableRows,
 } from '@/features/admin/utils/adminDashboardFilters';
 
 const PAGE_SIZE = 20;
-
-function quickActions(panel) {
-  return [
-    {
-      to: panel.staffNew,
-      icon: UserPlus,
-      title: 'Register Staff',
-      description: 'Add a new employee',
-      tone: 'primary',
-    },
-    {
-      to: panel.rolesNew,
-      icon: ShieldPlus,
-      title: 'Create Role',
-      description: 'Define a new role',
-      tone: 'success',
-    },
-    {
-      to: panel.settingsOpd,
-      icon: Settings,
-      title: 'Settings',
-      description: 'Module role permissions',
-      tone: 'info',
-    },
-    {
-      to: panel.audit,
-      icon: ClipboardList,
-      title: 'Audit Log',
-      description: 'Full activity history',
-      tone: 'warning',
-    },
-  ];
-}
 
 const EMPTY_CELL = new Set(['', '—', '–', '-']);
 
@@ -108,13 +70,11 @@ export default function AdminDashboardPage() {
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
   const apiQuery = useAdminDashboardQuery();
-  const rolesQuery = useAdminRolesQuery();
 
   const isStaffTab =
     activeFilter === DASHBOARD_FILTERS.TOTAL_STAFF
     || activeFilter === DASHBOARD_FILTERS.ACTIVE_STAFF;
   const isAuditTab = activeFilter === DASHBOARD_FILTERS.TODAY_EVENTS;
-  const isRolesTab = activeFilter === DASHBOARD_FILTERS.TOTAL_ROLES;
 
   useEffect(() => {
     setPage(1);
@@ -158,10 +118,6 @@ export default function AdminDashboardPage() {
   const staff = useMemo(() => staffQuery.data?.staff ?? [], [staffQuery.data?.staff]);
   const staffTotal = staffQuery.data?.total ?? 0;
   const staffTotalPages = Math.max(1, Math.ceil(staffTotal / PAGE_SIZE));
-  const roles = useMemo(
-    () => filterHospitalRoleRecords(rolesQuery.data ?? []),
-    [rolesQuery.data],
-  );
   const auditLogs = useMemo(
     () => auditQuery.data?.entries ?? [],
     [auditQuery.data?.entries],
@@ -170,17 +126,16 @@ export default function AdminDashboardPage() {
   const auditTotalPages = Math.max(1, Math.ceil(auditTotal / PAGE_SIZE));
   const todayEventsTotal = todayAuditCountQuery.data?.total ?? 0;
 
-  const isLoading = apiQuery.isLoading || rolesQuery.isLoading;
-  const isError = apiQuery.isError || rolesQuery.isError;
-  const error = apiQuery.error || rolesQuery.error;
+  const isLoading = apiQuery.isLoading;
+  const isError = apiQuery.isError;
+  const error = apiQuery.error;
 
   const refetch = useCallback(() => {
     apiQuery.refetch();
-    rolesQuery.refetch();
     if (isStaffTab) staffQuery.refetch();
     if (isAuditTab) auditQuery.refetch();
     todayAuditCountQuery.refetch();
-  }, [apiQuery, rolesQuery, staffQuery, auditQuery, todayAuditCountQuery, isStaffTab, isAuditTab]);
+  }, [apiQuery, staffQuery, auditQuery, todayAuditCountQuery, isStaffTab, isAuditTab]);
 
   useEffect(() => {
     setSearchQuery('');
@@ -208,14 +163,6 @@ export default function AdminDashboardPage() {
         icon: <UserCheck size={18} />,
       },
       {
-        key: DASHBOARD_FILTERS.TOTAL_ROLES,
-        label: 'Total Roles',
-        value: rolesQuery.isLoading ? '—' : roles.length,
-        sub: 'Defined role types',
-        tone: 'warning',
-        icon: <Shield size={18} />,
-      },
-      {
         key: DASHBOARD_FILTERS.TODAY_EVENTS,
         label: "Today's Events",
         value: todayEventsTotal ?? '—',
@@ -224,7 +171,7 @@ export default function AdminDashboardPage() {
         icon: <ClipboardList size={18} />,
       },
     ],
-    [data, roles.length, rolesQuery.isLoading, todayEventsTotal],
+    [data, todayEventsTotal],
   );
 
   const tableMeta = DASHBOARD_FILTER_META[activeFilter];
@@ -232,22 +179,14 @@ export default function AdminDashboardPage() {
     () =>
       getDashboardTableRows(activeFilter, {
         staff,
-        roles,
         auditLogs,
-        staffByRole: data?.staff_by_role ?? [],
       }),
-    [activeFilter, auditLogs, data?.staff_by_role, roles, staff],
+    [activeFilter, auditLogs, staff],
   );
-
-  const displayRows = useMemo(() => {
-    if (isRolesTab) return filterDashboardTableRows(tableRows, searchQuery);
-    return tableRows;
-  }, [isRolesTab, searchQuery, tableRows]);
 
   const tableLoading =
     (isStaffTab && staffQuery.isLoading)
-    || (isAuditTab && auditQuery.isLoading)
-    || (isRolesTab && rolesQuery.isLoading);
+    || (isAuditTab && auditQuery.isLoading);
 
   const paginationProps = useMemo(() => {
     if (isStaffTab) {
@@ -304,9 +243,19 @@ export default function AdminDashboardPage() {
                 />
               </button>
             ))}
+            <Link to={panel.staffNew} className="admin-panel-register-staff-card">
+              <span className="admin-panel-register-staff-card__icon" aria-hidden="true">
+                <UserPlus size={20} />
+              </span>
+              <span className="admin-panel-register-staff-card__copy">
+                <strong>Register Staff</strong>
+                <span>Add a new employee</span>
+              </span>
+              <ArrowRight className="admin-panel-register-staff-card__arrow" size={19} aria-hidden="true" />
+            </Link>
           </div>
 
-          <div className="admin-detail-grid admin-panel-dashboard-grid">
+          <div className="admin-detail-grid admin-detail-grid--single admin-panel-dashboard-grid">
             <div className="admin-card admin-panel-panel-card admin-panel-dashboard-table-card">
               <div className="admin-card__body admin-panel-dashboard-table-body">
                 <SearchBar
@@ -319,8 +268,6 @@ export default function AdminDashboardPage() {
                   <div className="admin-empty-state"><p>Loading records…</p></div>
                 ) : !tableRows.length ? (
                   <div className="admin-empty-state"><p>{tableMeta.emptyMessage}</p></div>
-                ) : !displayRows.length ? (
-                  <div className="admin-empty-state"><p>{tableMeta.noResultsMessage}</p></div>
                 ) : (
                   <>
                     <div className="admin-table-wrap admin-panel-dashboard-table-wrap">
@@ -338,7 +285,7 @@ export default function AdminDashboardPage() {
                           </tr>
                         </thead>
                         <tbody>
-                          {displayRows.map((row) => (
+                          {tableRows.map((row) => (
                             <tr key={row.id}>
                               {tableMeta.columns.map((col) => (
                                 <td key={col.key} data-label={col.label}>
@@ -358,33 +305,6 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="admin-card admin-panel-panel-card admin-panel-dashboard-quick-card">
-              <div className="admin-card__header">
-                <h2 className="admin-card__title">Quick Actions</h2>
-              </div>
-              <div className="admin-card__body admin-panel-dashboard-quick-body">
-                <div className="admin-panel-dashboard-quick-actions">
-                  {quickActions(panel).map((action) => {
-                    const Icon = action.icon;
-                    return (
-                      <Link
-                        key={action.to}
-                        to={action.to}
-                        className={`admin-quick-action admin-quick-action--${action.tone} admin-panel-dashboard-quick-action`}
-                      >
-                        <div className="admin-quick-action__icon" aria-hidden>
-                          <Icon size={20} />
-                        </div>
-                        <div className="admin-quick-action__text">
-                          <span className="admin-quick-action__title">{action.title}</span>
-                          <span className="admin-quick-action__desc">{action.description}</span>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
           </div>
         </QueryFeedback>
       </div>

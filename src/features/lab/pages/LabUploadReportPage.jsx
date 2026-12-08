@@ -20,6 +20,17 @@ import LabEncounterBadge from '@/features/lab/components/LabEncounterBadge';
 import { visitLocationLabel } from '@/features/lab/utils/visitLocation';
 import '../styles/lab.css';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
+import VoiceInput from '@/shared/components/voice/VoiceInput';
+import { activeModuleMode } from '@/shared/api/moduleAccess';
+import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
+
+function appendVoiceTranscript(currentText, transcript) {
+  const existing = String(currentText || '');
+  const incoming = String(transcript || '').trim();
+  if (!incoming) return existing;
+  const needsSpace = existing.length > 0 && !/\s$/.test(existing) && !/^[,.;:!?]/.test(incoming);
+  return `${existing}${needsSpace ? ' ' : ''}${incoming}`;
+}
 
 function makeId() {
   return Math.random().toString(36).slice(2, 8);
@@ -92,7 +103,10 @@ export default function LabUploadReportPage() {
   const orderId = Number(id);
   const navigate = useNavigate();
   const { canViewLab, canUpdateLab, canUploadReport } = useLabPermissionSet();
-  const canRunWorkflow = canUpdateLab && canUploadReport;
+  const moduleAccessQuery = useMyModuleAccessQuery();
+  const departmentReadOnly = activeModuleMode(moduleAccessQuery.data, 'lab') === 'view'
+    || !moduleAccessQuery.data;
+  const canRunWorkflow = canUpdateLab && canUploadReport && !departmentReadOnly;
   const orderQuery = useLabOrderQuery(orderId, {
     enabled: Number.isFinite(orderId) && canViewLab,
   });
@@ -269,6 +283,23 @@ export default function LabUploadReportPage() {
           title="Lab access denied"
           description="You do not have permission to view this lab order."
         />
+      </LabLayout>
+    );
+  }
+
+  if (departmentReadOnly) {
+    return (
+      <LabLayout pageTitle="Upload Report">
+        <EmptyState
+          icon={FlaskConical}
+          title="View-only department"
+          description="This department is in view mode. Report entry and test completion are disabled."
+        />
+        <div style={{ marginTop: '1rem' }}>
+          <Link to={ROUTES.LAB_ORDERS} className="lab-btn lab-btn-secondary">
+            ← Back to Orders
+          </Link>
+        </div>
       </LabLayout>
     );
   }
@@ -545,7 +576,15 @@ export default function LabUploadReportPage() {
             </div>
 
             <div className="lab-field">
-              <label htmlFor="remarks">Remarks / Notes</label>
+              <div className="lab-field__label-row">
+                <label htmlFor="remarks">Remarks / Notes</label>
+                {order.status !== LAB_ORDER_STATUS.COMPLETED ? (
+                  <VoiceInput
+                    label="Remarks and notes"
+                    onTranscript={(transcript) => setRemarks((current) => appendVoiceTranscript(current, transcript))}
+                  />
+                ) : null}
+              </div>
               <textarea
                 id="remarks"
                 value={remarks}

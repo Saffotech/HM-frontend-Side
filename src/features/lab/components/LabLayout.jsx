@@ -5,13 +5,9 @@ import { ROUTES } from '@/shared/constants';
 import RoleLayout from '@/shared/components/layout/RoleLayout';
 import LabNotificationsBell from '@/features/lab/components/LabNotificationsBell';
 import { useLabPermissionSet } from '@/features/lab/hooks/useLabPermission';
-import { useLabTechnicianProfileQuery } from '@/features/lab/hooks/useLabTechnicianProfileQuery';
-import { useAuth } from '@/shared/hooks/useAuth';
-import {
-  labDepartmentLabelFromUser,
-  departmentCode,
-  LAB_DEPT_CODE,
-} from '@/shared/utils/labDepartments';
+import { activeModuleDepartment } from '@/shared/api/moduleAccess';
+import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
+import { labDepartmentLabel } from '@/shared/utils/labDepartments';
 import '../styles/lab.css';
 import '../styles/lab-mobile.css';
 
@@ -51,21 +47,6 @@ function resolveTitle(pathname, pageTitleOverride) {
   return match?.title || 'Lab Portal';
 }
 
-/** Header only — Radiology / Laboratory from tech department. */
-function resolveLabDepartmentHeaderTitle(user, profile) {
-  const profileRow = profile?.profile ?? profile;
-  const label = labDepartmentLabelFromUser(profileRow) || labDepartmentLabelFromUser(user);
-  if (label === 'Radiology' || label === 'Laboratory') return label;
-
-  const sources = [profileRow, profileRow?.department, user, user?.department];
-  for (const src of sources) {
-    const code = departmentCode(src);
-    if (code === LAB_DEPT_CODE.RAD) return 'Radiology';
-    if (code === LAB_DEPT_CODE.LAB) return 'Laboratory';
-  }
-  return '';
-}
-
 function isNavLinkActive(pathname, link) {
   if (link.href === ROUTES.LAB_ORDERS) {
     return pathname === ROUTES.LAB_ORDERS || pathname.startsWith('/lab/orders/');
@@ -76,15 +57,11 @@ function isNavLinkActive(pathname, link) {
 export default function LabLayout({ children, pageTitle, compact = false }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useAuth();
   const onProfilePage = location.pathname === ROUTES.LAB_PROFILE;
   const { canViewLab, canViewNotifications } = useLabPermissionSet();
-  const profileQuery = useLabTechnicianProfileQuery();
-
-  const departmentHeaderTitle = useMemo(
-    () => resolveLabDepartmentHeaderTitle(user, profileQuery.data),
-    [user, profileQuery.data],
-  );
+  const moduleAccessQuery = useMyModuleAccessQuery();
+  const activeLabDepartment = activeModuleDepartment(moduleAccessQuery.data, 'lab');
+  const departmentHeaderTitle = labDepartmentLabel(activeLabDepartment);
 
   const resolveLayoutTitle = useCallback(
     (pathname, pageTitleOverride) => {

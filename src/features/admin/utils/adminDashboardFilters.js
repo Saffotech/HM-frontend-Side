@@ -1,10 +1,9 @@
-import { filterHospitalRoleRecords, filterHospitalStaffRecords } from '../../manager/utils/hospitalManagerRoles.js';
+import { filterHospitalStaffRecords } from '../../manager/utils/hospitalManagerRoles.js';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export const DASHBOARD_FILTERS = {
   TOTAL_STAFF: 'total_staff',
   ACTIVE_STAFF: 'active_staff',
-  TOTAL_ROLES: 'total_roles',
   TODAY_EVENTS: 'today_events',
 };
 
@@ -33,17 +32,6 @@ export const DASHBOARD_FILTER_META = {
       { key: 'role', label: 'Role' },
       { key: 'department', label: 'Department' },
       { key: 'joined', label: 'Joined' },
-    ],
-  },
-  [DASHBOARD_FILTERS.TOTAL_ROLES]: {
-    tableTitle: 'System roles',
-    emptyMessage: 'No roles defined.',
-    searchPlaceholder: 'Search by role name or description…',
-    noResultsMessage: 'No roles match your search.',
-    columns: [
-      { key: 'role', label: 'Role' },
-      { key: 'description', label: 'Description' },
-      { key: 'staffCount', label: 'Staff assigned' },
     ],
   },
   [DASHBOARD_FILTERS.TODAY_EVENTS]: {
@@ -84,12 +72,6 @@ function formatAuditTime(value) {
   });
 }
 
-function formatRoleLabel(name) {
-  if (!name) return '—';
-  if (name === 'admin') return 'Admin';
-  return name.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
 export function buildStaffRows(staff = [], { activeOnly = false } = {}) {
   const visible = filterHospitalStaffRecords(staff);
   const rows = activeOnly ? visible.filter((s) => s.is_active) : visible;
@@ -102,26 +84,6 @@ export function buildStaffRows(staff = [], { activeOnly = false } = {}) {
     status: user.is_active ? 'Active' : 'Inactive',
     joined: formatJoinedDate(user.created_at),
     isActive: Boolean(user.is_active),
-  }));
-}
-
-export function buildRoleRows(roles = [], staffByRole = []) {
-  const counts = Array.isArray(staffByRole) && staffByRole.length
-    ? staffByRole.reduce((acc, row) => {
-        if (row.role_name) acc[row.role_name] = row.count ?? 0;
-        return acc;
-      }, {})
-    : {};
-
-  return filterHospitalRoleRecords(roles).map((role) => ({
-    id: role.id,
-    role: role.name,
-    description:
-      role.description
-      || (Array.isArray(role.permissions) && role.permissions.length > 0
-        ? `${role.permissions.length} permissions`
-        : '—'),
-    staffCount: counts[role.name] ?? 0,
   }));
 }
 
@@ -138,13 +100,11 @@ export function buildAuditRows(logs = []) {
 
 export function getDashboardTableRows(
   filter,
-  { staff = [], roles = [], auditLogs = [], staffByRole = [] } = {},
+  { staff = [], auditLogs = [] } = {},
 ) {
   switch (filter) {
     case DASHBOARD_FILTERS.ACTIVE_STAFF:
       return buildStaffRows(staff);
-    case DASHBOARD_FILTERS.TOTAL_ROLES:
-      return buildRoleRows(roles, staffByRole);
     case DASHBOARD_FILTERS.TODAY_EVENTS:
       return buildAuditRows(auditLogs);
     case DASHBOARD_FILTERS.TOTAL_STAFF:
@@ -153,18 +113,3 @@ export function getDashboardTableRows(
   }
 }
 
-const SEARCH_SKIP_KEYS = new Set(['id', 'isActive', 'actionKey']);
-
-export function filterDashboardTableRows(rows, query) {
-  const term = query.trim().toLowerCase();
-  if (!term) return rows;
-
-  return rows.filter((row) =>
-    Object.entries(row).some(([key, value]) => {
-      if (SEARCH_SKIP_KEYS.has(key)) return false;
-      return String(value ?? '').toLowerCase().includes(term);
-    }),
-  );
-}
-
-export { formatRoleLabel };

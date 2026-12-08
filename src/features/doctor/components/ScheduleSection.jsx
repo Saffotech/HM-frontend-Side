@@ -49,7 +49,7 @@ function ipdRowUiDate(row) {
   return formatOpdDate(d);
 }
 
-export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.OPD }) {
+export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.OPD, departmentReadOnly = false }) {
   const isIpdMode = encounterMode === DOCTOR_ENCOUNTER_MODE.IPD;
   const { days, byDate, isLoading: weekLoading, isError: weekError } =
     useDoctorWeekAppointmentsQueries(7);
@@ -124,6 +124,7 @@ export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.
         onBack={() => setProfilePatient(null)}
         backLabel="Back to Calendar"
         encounterMode={encounterMode}
+        departmentReadOnly={departmentReadOnly}
       />
     );
   }
@@ -230,6 +231,7 @@ export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.
           appointmentDbId={viewAppointmentDbId}
           open={viewAppointmentDbId != null}
           onClose={() => setViewAppointmentDbId(null)}
+          readOnly={departmentReadOnly}
         />
       ) : null}
     </div>

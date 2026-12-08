@@ -18,6 +18,8 @@ import { isOpenStatus } from '@/features/lab/utils/labOrderStatus';
 import { EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
 import ModuleDepartmentSummary from '@/shared/components/layout/ModuleDepartmentSummary';
+import { activeModuleMode } from '@/shared/api/moduleAccess';
+import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
 import './LabDashboardPage.css';
 
 function priorityRank(priority) {
@@ -31,6 +33,9 @@ export default function LabDashboardPage() {
   const navigate = useNavigate();
   const { canViewLab } = useLabPermissionSet();
   const [ready, setReady] = useState(false);
+  const moduleAccessQuery = useMyModuleAccessQuery();
+  const departmentReadOnly = activeModuleMode(moduleAccessQuery.data, 'lab') === 'view'
+    || !moduleAccessQuery.data;
 
   const dashboardQuery = useLabDashboardQuery({ enabled: canViewLab });
   const stats = dashboardQuery.data;
@@ -187,7 +192,7 @@ export default function LabDashboardPage() {
             error={remainingQuery.error}
             onRetry={remainingQuery.refetch}
           >
-            <LabDashboardRemainingTests orders={remainingOrders} />
+            <LabDashboardRemainingTests orders={remainingOrders} readOnly={departmentReadOnly} />
           </QueryFeedback>
         </div>
       </div>

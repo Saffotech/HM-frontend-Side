@@ -45,9 +45,9 @@ function AppointmentDetailView({ detail, doctorLabel }) {
   );
 }
 
-export default function AppointmentDetailModal({ appointmentDbId, open, onClose }) {
+export default function AppointmentDetailModal({ appointmentDbId, open, onClose, readOnly = false }) {
   const { user } = useAuth();
-  const canUpdateStatus = canAccessAction(user, ACTIONS.CONSULT);
+  const canUpdateStatus = !readOnly && canAccessAction(user, ACTIONS.CONSULT);
   const doctorLabel = formatPersonName(user?.full_name || user?.name) || null;
 
   const {

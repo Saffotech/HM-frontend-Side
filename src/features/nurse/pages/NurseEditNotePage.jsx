@@ -124,7 +124,7 @@ export default function NurseEditNotePage() {
               <section className="nurse-vital-detail__section">
                 <h2 className="nurse-vital-detail__section-title">Update Nursing Note</h2>
                 <form className="nurse-clinical-panel nurse-card nurse-card--padded" onSubmit={onSubmit}>
-                  <NurseNoteFormFields form={form} onChange={set} idPrefix="note" />
+                  <NurseNoteFormFields form={form} onChange={set} idPrefix="note" voiceInputEnabled />
                   <div className="nurse-form-actions">
                     <button type="button" className="nurse-btn nurse-btn--secondary" onClick={() => navigate(-1)}>
                       Cancel

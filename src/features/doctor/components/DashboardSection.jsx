@@ -108,7 +108,7 @@ function comparePatientQueueDashboard(a, b, queueMetaByAppointmentId) {
   return compareAppointmentsByDateTime(a, b);
 }
 
-function DashboardSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.OPD, onViewAllPatients }) {
+function DashboardSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.OPD, onViewAllPatients, departmentReadOnly = false }) {
 
   const token = useQueryToken();
   const queryClient = useQueryClient();
@@ -730,6 +730,7 @@ const [dateRangeError, setDateRangeError] = useState('');
         onBack={() => setProfilePatient(null)}
         backLabel="Back to Dashboard"
         encounterMode={encounterMode}
+        departmentReadOnly={departmentReadOnly}
       />
     );
   }
@@ -783,7 +784,7 @@ const [dateRangeError, setDateRangeError] = useState('');
 
             isLoading={isDashboardInitialLoad}
 
-            showActions={activeFilter === DASHBOARD_FILTER.SCHEDULED}
+            showActions={!departmentReadOnly && activeFilter === DASHBOARD_FILTER.SCHEDULED}
             actionMode="consult"
 
             startingConsult={startingConsult}
@@ -921,7 +922,7 @@ const [dateRangeError, setDateRangeError] = useState('');
             onPageChange={setIpdPage}
             onOpenPatient={handleOpenPatient}
             showWardBedColumn
-            showActions={ipdStatusFilter === IPD_STATUS_FILTER.ADMITTED}
+            showActions={!departmentReadOnly && ipdStatusFilter === IPD_STATUS_FILTER.ADMITTED}
             onConsult={beginIpdConsultation}
             startingConsult={startingConsult}
             visitCounts={ipdVisitCounts}
@@ -932,7 +933,7 @@ const [dateRangeError, setDateRangeError] = useState('');
 
 
 
-      <DashboardModals
+      {!departmentReadOnly ? <DashboardModals
         consultFor={consultFor}
         onCloseConsult={() => setConsultFor(null)}
         rxFor={rxFor}
@@ -951,7 +952,7 @@ const [dateRangeError, setDateRangeError] = useState('');
 
         onCloseNotes={() => setNotesFor(null)}
 
-      />
+      /> : null}
 
       <AppointmentDetailModal
 
@@ -960,6 +961,8 @@ const [dateRangeError, setDateRangeError] = useState('');
         open={viewAppointmentDbId != null}
 
         onClose={closeAppointmentDetail}
+
+        readOnly={departmentReadOnly}
 
       />
 

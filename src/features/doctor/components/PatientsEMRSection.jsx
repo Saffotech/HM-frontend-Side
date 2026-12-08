@@ -323,6 +323,7 @@ export default function PatientsEMRSection({
 
   initialCategoryFilter = PATIENT_CATEGORY_FILTER.COMPLETED,
   encounterMode = DOCTOR_ENCOUNTER_MODE.OPD,
+  departmentReadOnly = false,
 
 }) {
 
@@ -623,6 +624,7 @@ export default function PatientsEMRSection({
         onBack={closePatient}
         backLabel="Back to Patients"
         encounterMode={encounterMode}
+        departmentReadOnly={departmentReadOnly}
       />
     );
   }

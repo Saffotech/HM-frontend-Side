@@ -485,7 +485,6 @@ export default function BookAppointmentPage() {
                     <Label>Doctor *</Label>
                     <SearchableSelect
                       options={doctors
-                        .filter((d) => !deptId || String(d.deptId) === String(deptId))
                         .map((d) => {
                           const consultFee = Number(resolveConsultationFee(d.id, deptId)) || 0;
                           const specialization = String(d.specialization || '').trim();

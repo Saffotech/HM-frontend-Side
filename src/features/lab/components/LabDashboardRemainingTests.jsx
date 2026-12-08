@@ -49,7 +49,7 @@ function orderTimeMs(order) {
  * Dashboard list of open / remaining lab tests (not completed).
  * Row → Pending Tests; Start / Upload → upload page.
  */
-export default function LabDashboardRemainingTests({ orders = [] }) {
+export default function LabDashboardRemainingTests({ orders = [], readOnly = false }) {
   const navigate = useNavigate();
   const [filterSource, setFilterSource] = useState('all');
   const [page, setPage] = useState(1);
@@ -179,14 +179,14 @@ export default function LabDashboardRemainingTests({ orders = [] }) {
                       </span>
                     </div>
                   </button>
-                  <button
+                  {!readOnly ? <button
                     type="button"
                     className="lab-dash-remaining__action"
                     onClick={() => navigate(labUploadPath(order.id))}
                   >
                     {uploadActionLabel(order.status)}
                     <ArrowRight size={14} aria-hidden />
-                  </button>
+                  </button> : null}
                 </div>
               </li>
               );

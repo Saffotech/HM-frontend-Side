@@ -764,15 +764,27 @@ export default function ConsultationModal({
       </div>
       {tab === 'clinical' && (
         <div className="doc-consult-panel doc-consult-panel--clinical">
-          <Input
-            label="Diagnosis *"
-            value={diagnosis}
-            onChange={(e) => {
-              setDiagnosis(e.target.value);
-              if (fieldErrors.diagnosis) setFieldErrors({});
-            }}
-            error={fieldErrors.diagnosis}
-          />
+          <div className="doc-consult-voice-field">
+            <div className="doc-consult-voice-field__label-row">
+              <label className="textarea-field__label" htmlFor="consult-diagnosis">Diagnosis *</label>
+              <VoiceInput
+                label="Diagnosis"
+                onTranscript={(transcript) => {
+                  setDiagnosis((current) => appendVoiceTranscript(current, transcript));
+                  if (fieldErrors.diagnosis) setFieldErrors({});
+                }}
+              />
+            </div>
+            <Input
+              id="consult-diagnosis"
+              value={diagnosis}
+              onChange={(e) => {
+                setDiagnosis(e.target.value);
+                if (fieldErrors.diagnosis) setFieldErrors({});
+              }}
+              error={fieldErrors.diagnosis}
+            />
+          </div>
           <div className="doc-consult-voice-field">
             <div className="doc-consult-voice-field__label-row">
               <label className="textarea-field__label" htmlFor="consult-symptoms">Symptoms</label>

@@ -22,6 +22,8 @@ import { useDoctorSectionAccess } from '@/features/doctor/hooks/useDoctorPermiss
 import { useQueryToken } from '@/shared/hooks/useQueryToken';
 import { ROUTES } from '@/shared/constants';
 import ModuleDepartmentSummary from '@/shared/components/layout/ModuleDepartmentSummary';
+import { activeModuleMode } from '@/shared/api/moduleAccess';
+import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
 import '../styles/doctor-ui.css';
 import './DoctorDashboardPage.css';
 
@@ -41,6 +43,9 @@ export default function DoctorDashboardPage() {
   const [patientsCategoryFilter, setPatientsCategoryFilter] = useState(
     PATIENT_CATEGORY_FILTER.COMPLETED
   );
+  const moduleAccessQuery = useMyModuleAccessQuery();
+  const departmentReadOnly = activeModuleMode(moduleAccessQuery.data, 'doctor') === 'view'
+    || !moduleAccessQuery.data;
 
   const showEncounterToggle = ['dashboard', 'patients', 'labs', 'schedule'].includes(active);
 
@@ -132,6 +137,7 @@ export default function DoctorDashboardPage() {
         <DashboardSection
           key={`dashboard-${encounterMode}`}
           encounterMode={encounterMode}
+          departmentReadOnly={departmentReadOnly}
           onViewAllPatients={openPatientsWithFilter}
         />
       )}
@@ -140,16 +146,18 @@ export default function DoctorDashboardPage() {
           key={`${patientsCategoryFilter}-${encounterMode}`}
           initialCategoryFilter={patientsCategoryFilter}
           encounterMode={encounterMode}
+          departmentReadOnly={departmentReadOnly}
         />
       )}
       {section === 'labs' && (
         <LabsSection
           key={`labs-${encounterMode}`}
           encounterMode={encounterMode}
+          departmentReadOnly={departmentReadOnly}
         />
       )}
       {section === 'schedule' && (
-        <ScheduleSection key={`schedule-${encounterMode}`} encounterMode={encounterMode} />
+        <ScheduleSection key={`schedule-${encounterMode}`} encounterMode={encounterMode} departmentReadOnly={departmentReadOnly} />
       )}
       {section === 'notifications' && (
         <NotificationsSection />

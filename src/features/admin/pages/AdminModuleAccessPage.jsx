@@ -10,6 +10,7 @@ import { useAdminRolesQuery, useAdminStaffListQuery } from '@/shared/hooks/queri
 import { queryKeys } from '@/shared/api/queryKeys';
 import { adminPanelRoutes } from '@/shared/constants';
 import { filterHospitalRoleRecords, filterHospitalStaffRecords } from '@/features/manager/utils/hospitalManagerRoles';
+import ManagerRoleBadge from '@/features/manager/components/ManagerRoleBadge';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { STAFF_MODULES, isStaffModuleKey } from '@/shared/modules/moduleAccess';
 import { asDepartmentList } from '@/shared/utils/labDepartments';
@@ -405,7 +406,7 @@ export default function AdminModuleAccessPage() {
                               </span>
                             </td>
                             <td data-label="Employee ID">{user.employee_id || '—'}</td>
-                            <td data-label="Role"><span className="module-access-role">{roleLabel(user)}</span></td>
+                            <td data-label="Role"><ManagerRoleBadge roleName={user.role || user.role_name} /></td>
                             <td
                               data-label="Department"
                               title={departmentName ? undefined : 'Department not applied'}

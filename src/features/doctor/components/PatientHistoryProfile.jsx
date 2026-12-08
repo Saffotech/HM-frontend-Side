@@ -61,6 +61,7 @@ export default function PatientHistoryProfile({
   backLabel = 'Back to Patients',
   placeholderVisits,
   encounterMode = DOCTOR_ENCOUNTER_MODE.OPD,
+  departmentReadOnly = false,
 }) {
   const token = useQueryToken();
   const { user } = useAuth();
@@ -68,8 +69,8 @@ export default function PatientHistoryProfile({
   const canCreateLabTest = useDoctorPermission(DOCTOR_PERMISSIONS.labCreate);
   const isOpdMode = encounterMode === DOCTOR_ENCOUNTER_MODE.OPD;
   const isIpdMode = encounterMode === DOCTOR_ENCOUNTER_MODE.IPD;
-  const showAddLabTest = canCreateLabTest && isOpdMode;
-  const showEditPrescription = canEditPrescription && isOpdMode;
+  const showAddLabTest = canCreateLabTest && isOpdMode && !departmentReadOnly;
+  const showEditPrescription = canEditPrescription && isOpdMode && !departmentReadOnly;
   const patientUid = patient?.patientUid ?? patient?.id;
   const resolvedPatientId = patient?.patientId ?? null;
 
@@ -435,7 +436,7 @@ export default function PatientHistoryProfile({
         clinicalByAdmissionId={clinicalByAdmissionId}
         visitTimeline={visits}
         fallbackAdmissionId={viewingPrescription?.admissionId ?? null}
-        readOnly={!isOpdMode}
+        readOnly={!isOpdMode || departmentReadOnly}
         addMedicineOnly={isOpdMode}
       />
 

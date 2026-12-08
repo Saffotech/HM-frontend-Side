@@ -134,7 +134,6 @@ export default function AdminDepartmentDetailPage() {
               <div className="admin-card admin-panel-panel-card">
                 <div className="admin-card__header">
                   <h2 className="admin-card__title">Department details</h2>
-                  <p className="admin-card__desc">Core information for this hospital unit.</p>
                 </div>
                 <div className="admin-card__body">
                   {isEditing ? (
@@ -187,11 +186,6 @@ export default function AdminDepartmentDetailPage() {
                       ? 'Lab technicians in this department'
                       : 'Doctors in this department'}
                   </h2>
-                  <p className="admin-card__desc">
-                    {isLabDept
-                      ? `Staff with the Lab Technician role assigned to ${department.name}.`
-                      : `Staff with the Doctor role assigned to ${department.name}.`}
-                  </p>
                 </div>
                 <div className="admin-card__body">
                   {!assignedStaff.length ? (
