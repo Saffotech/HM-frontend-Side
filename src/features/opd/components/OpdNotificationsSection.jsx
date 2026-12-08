@@ -135,7 +135,7 @@ export default function OpdNotificationsSection() {
           <input
             className="opd-notif-search__input"
             type="search"
-            placeholder="Search title, message, or sender…"
+            placeholder="Search Title, Message, or Sender…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Search notifications"

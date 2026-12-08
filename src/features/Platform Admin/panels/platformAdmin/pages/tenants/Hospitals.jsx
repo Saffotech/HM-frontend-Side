@@ -208,7 +208,7 @@ export default function Hospitals() {
         <div className="hospitals-toolbar">
           <div className="hospitals-search">
             <label className="field-label" htmlFor="hospital-search">Search</label>
-            <SearchBar id="hospital-search" value={filters.query} onChange={(value) => setFilter("query", value)} placeholder="Name, code, or email" />
+            <SearchBar id="hospital-search" value={filters.query} onChange={(value) => setFilter("query", value)} placeholder="Name, Code, or Email" />
           </div>
           <Select label="Plan" value={filters.plan} onChange={(event) => setFilter("plan", event.target.value)}>
             <option value="">All plans</option>

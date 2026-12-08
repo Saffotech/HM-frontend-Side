@@ -173,7 +173,7 @@ export default function HospitalBilling() {
           })}
         </div>
         <div className="inv-toolbar">
-          <SearchBar value={query} onChange={setQuery} placeholder="Search invoice number" />
+          <SearchBar value={query} onChange={setQuery} placeholder="Search Invoice Number" />
           <Select label="Period" value={period} onChange={(event) => setPeriod(event.target.value)}>
             <option value="">All dates</option>
             <option value="month">This month</option>

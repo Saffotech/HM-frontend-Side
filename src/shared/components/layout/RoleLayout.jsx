@@ -28,6 +28,7 @@ function StandardRoleLayout({
   isNavLinkActive,
   showBell = true,
   layoutClassName = '',
+  headerTitleAddon = null,
   // Nurse Phase 2 by Atharva — optional profile name-click + custom bell slot
   profileHref,
   logoutMenuOnly = false,
@@ -60,7 +61,14 @@ function StandardRoleLayout({
           <BrandLogo size={28} />
           <BrandName className="layout-mobile-bar__brand-text" />
         </Link>
-        <h1 className="layout-mobile-bar__title">{title}</h1>
+        {headerTitleAddon ? (
+          <div className="layout-mobile-bar__title-group">
+            <h1 className="layout-mobile-bar__title">{title}</h1>
+            {headerTitleAddon}
+          </div>
+        ) : (
+          <h1 className="layout-mobile-bar__title">{title}</h1>
+        )}
         <div className="layout-mobile-bar__actions">
           <ModuleAccessMenu compact />
           {showBell && headerBell ? headerBell : null}
@@ -134,7 +142,14 @@ function StandardRoleLayout({
 
       <div className="layout-main">
         <header className="layout-header no-print">
-          <h1 className="layout-header__title">{title}</h1>
+          {headerTitleAddon ? (
+            <div className="layout-header__title-group">
+              <h1 className="layout-header__title">{title}</h1>
+              {headerTitleAddon}
+            </div>
+          ) : (
+            <h1 className="layout-header__title">{title}</h1>
+          )}
           <div className="layout-header__actions">
             <span className="layout-header__date">{today}</span>
             <ModuleAccessMenu />
@@ -169,6 +184,7 @@ export default function RoleLayout({
   isNavLinkActive,
   showBell = true,
   layoutClassName = '',
+  headerTitleAddon = null,
   profileHref,
   logoutMenuOnly = false,
   headerBell = null,
@@ -186,6 +202,7 @@ export default function RoleLayout({
       isNavLinkActive={isNavLinkActive}
       showBell={showBell}
       layoutClassName={layoutClassName}
+      headerTitleAddon={headerTitleAddon}
       profileHref={profileHref}
       logoutMenuOnly={logoutMenuOnly}
       headerBell={headerBell}

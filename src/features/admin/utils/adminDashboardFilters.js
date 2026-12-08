@@ -11,7 +11,7 @@ export const DASHBOARD_FILTER_META = {
   [DASHBOARD_FILTERS.TOTAL_STAFF]: {
     tableTitle: 'All staff',
     emptyMessage: 'No staff records found.',
-    searchPlaceholder: 'Search by name, email, role, department…',
+    searchPlaceholder: 'Search by Name, Email, Role, Department…',
     noResultsMessage: 'No staff match your search.',
     columns: [
       { key: 'name', label: 'Name' },
@@ -24,7 +24,7 @@ export const DASHBOARD_FILTER_META = {
   [DASHBOARD_FILTERS.ACTIVE_STAFF]: {
     tableTitle: 'Active staff',
     emptyMessage: 'No active staff found.',
-    searchPlaceholder: 'Search by name, email, role, department…',
+    searchPlaceholder: 'Search by Name, Email, Role, Department…',
     noResultsMessage: 'No active staff match your search.',
     columns: [
       { key: 'name', label: 'Name' },
@@ -37,7 +37,7 @@ export const DASHBOARD_FILTER_META = {
   [DASHBOARD_FILTERS.TODAY_EVENTS]: {
     tableTitle: "Today's audit events",
     emptyMessage: 'No audit events recorded today.',
-    searchPlaceholder: 'Search by actor, action, target…',
+    searchPlaceholder: 'Search by Actor, Action, Target…',
     noResultsMessage: 'No events match your search.',
     columns: [
       { key: 'time', label: 'Time' },

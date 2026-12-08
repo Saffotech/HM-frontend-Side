@@ -86,7 +86,7 @@ export default function Subscriptions() {
 
       <section className="subs-panel">
         <div className="subs-toolbar">
-          <SearchBar value={filters.query} onChange={(value) => set("query", value)} placeholder="Search hospital or code" />
+          <SearchBar value={filters.query} onChange={(value) => set("query", value)} placeholder="Search Hospital or Code" />
           <Select label="Plan" value={filters.plan} onChange={(event) => set("plan", event.target.value)}>
             <option value="">All plans</option>
             {planNames.map((plan) => <option key={plan} value={plan}>{plan}</option>)}

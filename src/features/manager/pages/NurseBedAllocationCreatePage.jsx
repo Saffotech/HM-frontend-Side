@@ -277,7 +277,7 @@ export default function NurseBedAllocationCreatePage() {
               isLoading={bedsLoading}
               searchValue={bedSearch}
               onSearchChange={setBedSearch}
-              searchPlaceholder="Filter beds by number or ward…"
+              searchPlaceholder="Filter Beds by Number or Ward…"
               assignedBedIds={assignedBedIds}
             />
           </div>

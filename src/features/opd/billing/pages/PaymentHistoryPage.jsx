@@ -133,7 +133,7 @@ export default function PaymentHistoryPage() {
             <SearchBar
               value={search}
               onChange={setSearch}
-              placeholder="Search patient, ID, or bill..."
+              placeholder="Search Patient, ID, or Bill..."
               className="search-bar--wide"
             />
           </div>

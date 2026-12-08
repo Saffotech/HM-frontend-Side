@@ -352,7 +352,7 @@ export default function NurseAlertsPage() {
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Alert ID, patient, or notes…"
+                  placeholder="Alert ID, Patient, or Notes…"
                   aria-label="Search alerts"
                   autoComplete="off"
                 />

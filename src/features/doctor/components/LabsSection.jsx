@@ -38,6 +38,7 @@ import StatusPill from './StatusPill';
 import DoctorLabReportModal from './DoctorLabReportModal';
 import '../styles/doctor-ui.css';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
+import { matchesDoctorDepartment } from '@/features/doctor/utils/departmentScope';
 
 const LABS_PAGE_SIZE = 10;
 
@@ -357,6 +358,7 @@ function LabTestsList({
 export default function LabsSection({
   encounterMode = DOCTOR_ENCOUNTER_MODE.OPD,
   departmentReadOnly = false,
+  activeDepartmentId = null,
   requestedReport = null,
   onReportRequestHandled,
 }) {
@@ -370,12 +372,29 @@ export default function LabsSection({
   const updateLab = useUpdateLabTestMutation();
   const cancelLab = useCancelLabTestMutation();
   const { data: patientVisitsData } = useDoctorPatientVisitsQuery({
-    limit: 500,
+    // GET /api/patients caps page_size at 100; larger values return 422.
+    limit: 100,
     encounter_type: encounterMode,
   });
   const patientVisits = useMemo(
-    () => patientVisitsData?.visits ?? [],
-    [patientVisitsData?.visits],
+    () => (patientVisitsData?.visits ?? []).filter((visit) => (
+      matchesDoctorDepartment(visit, activeDepartmentId)
+    )),
+    [patientVisitsData?.visits, activeDepartmentId],
+  );
+  const departmentAppointmentIds = useMemo(
+    () => new Set(patientVisits
+      .map((visit) => visit.appointmentDbId)
+      .filter((id) => id != null)
+      .map(String)),
+    [patientVisits],
+  );
+  const departmentPatientIds = useMemo(
+    () => new Set(patientVisits
+      .map((visit) => visit.patientId)
+      .filter((id) => id != null)
+      .map(Number)),
+    [patientVisits],
   );
   const patientSourceByDbId = useMemo(() => {
     const map = new Map();
@@ -390,11 +409,19 @@ export default function LabsSection({
     return map;
   }, [patientVisits]);
   const modeFilteredTests = useMemo(
-    () =>
-      tests.filter((test) =>
-        labOrderMatchesEncounterMode(test, encounterMode, patientSourceByDbId),
-      ),
-    [tests, encounterMode, patientSourceByDbId],
+    () => tests
+      .filter((test) => labOrderMatchesEncounterMode(test, encounterMode, patientSourceByDbId))
+      .filter((test) => {
+        if (activeDepartmentId == null) return false;
+        if (test.appointmentId != null && departmentAppointmentIds.has(String(test.appointmentId))) {
+          return true;
+        }
+        // The lab-order list has the patient and appointment IDs, but no Doctor
+        // department ID. Some history responses omit the matching appointment
+        // key, so use the already department-scoped patient list as the fallback.
+        return departmentPatientIds.has(Number(test.patientDbId));
+      }),
+    [tests, encounterMode, patientSourceByDbId, activeDepartmentId, departmentAppointmentIds, departmentPatientIds],
   );
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');

@@ -341,7 +341,7 @@ export default function Collections() {
             {queueSubtitle ? <p>{queueSubtitle}</p> : null}
           </div>
           <div className="accounts-queue-tools">
-            <SearchBar id="collection-queue-search" value={query} onChange={setQuery} placeholder="Search hospital or invoice" />
+            <SearchBar id="collection-queue-search" value={query} onChange={setQuery} placeholder="Search Hospital or Invoice" />
             <Link to={accountsPath("/invoices")} className="accounts-text-btn">
               All invoices
             </Link>

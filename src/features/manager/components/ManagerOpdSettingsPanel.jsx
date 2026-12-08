@@ -822,7 +822,7 @@ export default function ManagerOpdSettingsPanel({ manageAdminEditLocks = false }
                     <div className="aos-slot-add-bar">
                       <div className="aos-slot-add-bar__select">
                         <SearchableSelect
-                          placeholder="Search Doctor By Name Or Department…"
+                          placeholder="Search Doctor by Name or Department…"
                           value={slotDoctorId}
                           onChange={(val) => setSlotDoctorId(val)}
                           clearable

@@ -68,7 +68,7 @@ export default function SearchSelect({ label, value, onChange, options, allValue
           aria-expanded={open}
           aria-controls={`${id}-list`}
           aria-activedescendant={open && matches[active] ? optionId(active) : undefined}
-          placeholder="Type to search"
+          placeholder="Type to Search"
           value={query ?? labelFor(value)}
           onFocus={(event) => { event.target.select(); openList(); }}
           onClick={() => { if (!open) openList(); }}

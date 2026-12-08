@@ -147,7 +147,7 @@ export default function Leads() {
         <div {...crmTabPanelProps(tabIds.panelId, tabIds.tabId(tab))}>
         <div className="crm-toolbar">
           <div className="crm-search">
-            <SearchBar value={query} onChange={(value) => update({ q: value })} placeholder={inPool ? "Search hospital, city, requirement…" : "Search name, contact, phone…"} />
+            <SearchBar value={query} onChange={(value) => update({ q: value })} placeholder={inPool ? "Search Hospital, City, Requirement…" : "Search Name, Contact, Phone…"} />
           </div>
           <Filter label="" ariaLabel="Priority" allLabel="All Priority" value={priority} onChange={(value) => update({ priority: value })} options={["High", "Medium", "Low"]} />
           <Filter label="" ariaLabel="Plan" allLabel="All Plan" value={plan} onChange={(value) => update({ plan: value })} options={plans} />

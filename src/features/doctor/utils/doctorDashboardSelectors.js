@@ -20,6 +20,7 @@ function toDashboardAppointment(appt) {
     time: appt.time,
     date: appt.date,
     scheduledAt: appt.scheduledAt,
+    deptId: appt.deptId ?? appt.departmentId ?? null,
     status: appt.status,
     displayStatus: appt.displayStatus,
     payment: appt.payment,

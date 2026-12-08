@@ -58,7 +58,7 @@ export default function ManagerBedMultiSelect({
   isLoading = false,
   searchValue,
   onSearchChange,
-  searchPlaceholder = 'Search by bed number or ward…',
+  searchPlaceholder = 'Search by Bed Number or Ward…',
   assignedBedIds = [],
   allowAssignedIds = [],
 }) {

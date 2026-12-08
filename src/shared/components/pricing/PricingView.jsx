@@ -129,7 +129,7 @@ function LabChargesPanel({ rows, labChargeSource, catalogAccessDenied }) {
         <SearchField
           value={search}
           onChange={setSearch}
-          placeholder="Search test or department..."
+          placeholder="Search Test or Department..."
         />
       </div>
       <div className="pricing-table-wrap">
@@ -486,7 +486,7 @@ export default function PricingView({
               <FeeTable
                 rows={departmentRows}
                 nameLabel="Department"
-                placeholder="Search department..."
+                placeholder="Search Department..."
               />
             )}
 
@@ -494,7 +494,7 @@ export default function PricingView({
               <FeeTable
                 rows={doctorRows}
                 nameLabel="Doctor"
-                placeholder="Search doctor..."
+                placeholder="Search Doctor..."
                 showDepartment
               />
             )}
@@ -511,7 +511,7 @@ export default function PricingView({
               <FeeTable
                 rows={billItemRows}
                 nameLabel="Service"
-                placeholder="Search service..."
+                placeholder="Search Service..."
               />
             )}
 

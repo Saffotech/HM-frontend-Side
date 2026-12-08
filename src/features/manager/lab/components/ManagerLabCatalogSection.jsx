@@ -238,7 +238,7 @@ export default function ManagerLabCatalogSection({ locked = false }) {
                 className="aos-select aos-select--sm aos-lab-catalog__search"
                 type="search"
                 value={search}
-                placeholder="Test name…"
+                placeholder="Test Name…"
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>

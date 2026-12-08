@@ -68,7 +68,7 @@ export default function NurseMedicationHistoryPage() {
               className="nurse-input"
               value={searchName}
               onChange={(e) => setSearchName(e.target.value)}
-              placeholder="Search by name…"
+              placeholder="Search by Name…"
             />
           </div>
           <div className="nurse-field">
@@ -79,7 +79,7 @@ export default function NurseMedicationHistoryPage() {
               className="nurse-input"
               value={searchUid}
               onChange={(e) => setSearchUid(e.target.value)}
-              placeholder="Search by patient ID (e.g. P-1014)…"
+              placeholder="Search by Patient ID (e.g. P-1014)…"
             />
           </div>
           <div className="nurse-field">
@@ -90,7 +90,7 @@ export default function NurseMedicationHistoryPage() {
               className="nurse-input"
               value={searchBed}
               onChange={(e) => setSearchBed(e.target.value)}
-              placeholder="Search by bed…"
+              placeholder="Search by Bed…"
             />
           </div>
           <div className="nurse-field">

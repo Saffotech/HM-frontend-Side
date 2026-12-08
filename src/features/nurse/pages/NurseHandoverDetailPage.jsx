@@ -408,7 +408,7 @@ export default function NurseHandoverDetailPage() {
                   excludePatientIds={handoverPatientIds}
                   required
                   allocationAware
-                  placeholder="Search by patient ID (e.g. P-1014) or name…"
+                  placeholder="Search by Patient ID (e.g. P-1014) or Name…"
                   hint="Patients already on this handover are hidden from the list"
                   disabled={!canUpdateHandovers}
                 />

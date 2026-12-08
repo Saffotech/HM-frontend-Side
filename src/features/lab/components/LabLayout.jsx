@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@/shared/constants';
 import RoleLayout from '@/shared/components/layout/RoleLayout';
 import LabNotificationsBell from '@/features/lab/components/LabNotificationsBell';
+import ModuleDepartmentSummary from '@/shared/components/layout/ModuleDepartmentSummary';
 import { useLabPermissionSet } from '@/features/lab/hooks/useLabPermission';
 import { activeModuleDepartment } from '@/shared/api/moduleAccess';
 import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
@@ -98,6 +99,9 @@ export default function LabLayout({ children, pageTitle, compact = false }) {
           <LabNotificationsBell onViewAll={() => navigate(ROUTES.LAB_NOTIFICATIONS)} />
         ) : null
       }
+      headerTitleAddon={(
+        <ModuleDepartmentSummary moduleKey="lab" className="module-department-summary--navbar" />
+      )}
       compact={compact}
       layoutClassName="lab-layout"
     >

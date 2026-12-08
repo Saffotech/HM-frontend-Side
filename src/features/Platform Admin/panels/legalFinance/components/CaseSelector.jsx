@@ -34,7 +34,7 @@ export default function CaseSelector() {
       </button>
       {open && (
         <div className="csp">
-          <input autoFocus placeholder="Search by name or case ID" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input autoFocus placeholder="Search by Name or Case ID" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="csl">
             {list.map((x) => (
               <div key={x.id} className={"cso" + (x.id === current.id ? " on" : "")} onClick={() => { selectCase(x.id); setOpen(false); }}>

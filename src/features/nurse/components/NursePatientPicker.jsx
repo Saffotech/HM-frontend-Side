@@ -34,7 +34,7 @@ export default function NursePatientPicker({
   excludePatientIds = [],
   required = false,
   disabled = false,
-  placeholder = 'Search by patient ID or name…',
+  placeholder = 'Search by Patient ID or Name…',
   hint = 'Patients with an assigned bed or active medications',
   allocationAware = false,
 }) {

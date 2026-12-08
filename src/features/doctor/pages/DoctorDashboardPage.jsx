@@ -20,9 +20,15 @@ import {
 } from '@/features/doctor/utils/doctorDashboardCache';
 import { useDoctorSectionAccess } from '@/features/doctor/hooks/useDoctorPermission';
 import { useQueryToken } from '@/shared/hooks/useQueryToken';
+import { useAuth } from '@/shared/hooks/useAuth';
 import { ROUTES } from '@/shared/constants';
-import { activeModuleMode } from '@/shared/api/moduleAccess';
+import {
+  activeModuleDepartment,
+  activeModuleMode,
+  assignedModuleDepartments,
+} from '@/shared/api/moduleAccess';
 import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
+import { readActiveModuleDepartment } from '@/shared/utils/activeModuleDepartment';
 import '../styles/doctor-ui.css';
 import './DoctorDashboardPage.css';
 
@@ -42,9 +48,22 @@ export default function DoctorDashboardPage() {
   const [patientsCategoryFilter, setPatientsCategoryFilter] = useState(
     PATIENT_CATEGORY_FILTER.COMPLETED
   );
+  const { user } = useAuth();
+  const userId = user?.user_id ?? user?.id;
   const moduleAccessQuery = useMyModuleAccessQuery();
-  const departmentReadOnly = activeModuleMode(moduleAccessQuery.data, 'doctor') === 'view'
-    || !moduleAccessQuery.data;
+  const departmentReadOnly = activeModuleMode(moduleAccessQuery.data, 'doctor') === 'view';
+  const doctorDepartments = assignedModuleDepartments(moduleAccessQuery.data, 'doctor');
+  const serverDoctorDepartment = activeModuleDepartment(moduleAccessQuery.data, 'doctor');
+  const savedDoctorDepartment = readActiveModuleDepartment(userId, 'doctor');
+  const activeDoctorDepartment = doctorDepartments.find((department) => (
+    String(department.id) === String(serverDoctorDepartment?.id)
+  ))
+    ?? doctorDepartments.find((department) => (
+      String(department.id) === String(savedDoctorDepartment?.id)
+    ))
+    ?? doctorDepartments[0]
+    ?? null;
+  const activeDoctorDepartmentId = activeDoctorDepartment?.id ?? null;
 
   const showEncounterToggle = ['dashboard', 'patients', 'labs', 'schedule'].includes(active);
 
@@ -136,6 +155,7 @@ export default function DoctorDashboardPage() {
           key={`dashboard-${encounterMode}`}
           encounterMode={encounterMode}
           departmentReadOnly={departmentReadOnly}
+          activeDepartmentId={activeDoctorDepartmentId}
           onViewAllPatients={openPatientsWithFilter}
         />
       )}
@@ -145,6 +165,7 @@ export default function DoctorDashboardPage() {
           initialCategoryFilter={patientsCategoryFilter}
           encounterMode={encounterMode}
           departmentReadOnly={departmentReadOnly}
+          activeDepartmentId={activeDoctorDepartmentId}
         />
       )}
       {section === 'labs' && (
@@ -152,10 +173,11 @@ export default function DoctorDashboardPage() {
           key={`labs-${encounterMode}`}
           encounterMode={encounterMode}
           departmentReadOnly={departmentReadOnly}
+          activeDepartmentId={activeDoctorDepartmentId}
         />
       )}
       {section === 'schedule' && (
-        <ScheduleSection key={`schedule-${encounterMode}`} encounterMode={encounterMode} departmentReadOnly={departmentReadOnly} />
+        <ScheduleSection key={`schedule-${encounterMode}`} encounterMode={encounterMode} departmentReadOnly={departmentReadOnly} activeDepartmentId={activeDoctorDepartmentId} />
       )}
       {section === 'notifications' && (
         <NotificationsSection />

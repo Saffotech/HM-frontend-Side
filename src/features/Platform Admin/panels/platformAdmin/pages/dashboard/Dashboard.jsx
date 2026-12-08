@@ -268,7 +268,7 @@ export default function Dashboard() {
               id="dashboard-table-search"
               value={query}
               onChange={setQuery}
-              placeholder={selected === "revenue" ? "Search hospital or plan" : "Search hospital, email, or plan"}
+              placeholder={selected === "revenue" ? "Search Hospital or Plan" : "Search Hospital, Email, or Plan"}
             />
           </div>
         </div>

@@ -94,6 +94,11 @@ export function apiToUiPatientVisitRow(api) {
     visitAt: scheduledAt,
     status: apiStatusToUiStatus(api.status) ?? api.status,
     encounterType,
+    departmentId:
+      api.department_id
+      ?? api.departmentId
+      ?? api.dept_id
+      ?? null,
     registrationSource: api.registration_source ?? api.registrationSource ?? null,
     admissionId: api.admission_id ?? api.admissionId ?? null,
     bedNumber: api.bed_number ?? api.bedNumber ?? null,
@@ -126,6 +131,7 @@ export function appointmentToVisitRow(appt) {
     visitAt: scheduledAt,
     status: appt.status ?? null,
     encounterType: appt.encounterType ?? 'OPD',
+    departmentId: appt.deptId ?? appt.departmentId ?? appt.department_id ?? null,
     registrationSource: appt.registrationSource ?? null,
     admissionId: appt.admissionId ?? null,
     bedNumber: appt.bedNumber ?? null,

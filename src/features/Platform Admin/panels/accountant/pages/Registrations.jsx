@@ -167,7 +167,7 @@ export default function Registrations() {
           ))}
         </nav>
         <div className="hr-toolbar">
-          <SearchBar value={search} onChange={setSearch} placeholder="Search hospital, city, contact or CRM name" />
+          <SearchBar value={search} onChange={setSearch} placeholder="Search Hospital, City, Contact or CRM Name" />
         </div>
         {error && (
           <div className="hr-load-error" role="alert">

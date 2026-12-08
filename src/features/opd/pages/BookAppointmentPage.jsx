@@ -397,7 +397,7 @@ export default function BookAppointmentPage() {
                   value={patientId}
                   onSearchChange={setPatientSearch}
                   onChange={handlePatientSelectChange}
-                  placeholder="Type ID, name or phone..."
+                  placeholder="Type ID, Name or Phone..."
                   keepQueryOnEmpty
                   error={errors.patientId}
                 />

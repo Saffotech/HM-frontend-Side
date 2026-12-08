@@ -328,7 +328,7 @@ export default function PlatformStaff() {
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search name or email"
+              placeholder="Search Name or Email"
               aria-label="Search staff"
             />
           </label>

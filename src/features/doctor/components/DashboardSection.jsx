@@ -77,6 +77,7 @@ import '../styles/doctor-ui.css';
 
 import './DashboardSection.css';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
+import { matchesDoctorDepartment } from '@/features/doctor/utils/departmentScope';
 
 
 
@@ -108,7 +109,7 @@ function comparePatientQueueDashboard(a, b, queueMetaByAppointmentId) {
   return compareAppointmentsByDateTime(a, b);
 }
 
-function DashboardSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.OPD, onViewAllPatients, departmentReadOnly = false }) {
+function DashboardSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.OPD, onViewAllPatients, departmentReadOnly = false, activeDepartmentId = null }) {
 
   const token = useQueryToken();
   const queryClient = useQueryClient();
@@ -209,7 +210,13 @@ const [dateRangeError, setDateRangeError] = useState('');
     useDoctorIpdAdmissionsQuery(ipdCountQueryParams, { enabled: isIpdMode });
 
   const ipdVisitCounts = useIpdPatientVisitCounts(
-    isIpdMode ? (ipdData?.items ?? []) : [],
+    isIpdMode
+      ? (ipdData?.items ?? []).filter((row) => matchesDoctorDepartment(row, activeDepartmentId))
+      : [],
+  );
+  const departmentIpdItems = useMemo(
+    () => (ipdData?.items ?? []).filter((row) => matchesDoctorDepartment(row, activeDepartmentId)),
+    [ipdData?.items, activeDepartmentId],
   );
 
   useEffect(() => {
@@ -221,8 +228,11 @@ const [dateRangeError, setDateRangeError] = useState('');
   }, [activeFilter, patientIdQuery]);
 
   const todaysAll = useMemo(
-    () => todayAppointments.filter((a) => !isIpdEncounter(a)),
-    [todayAppointments],
+    () => todayAppointments.filter((appointment) => (
+      !isIpdEncounter(appointment)
+      && matchesDoctorDepartment(appointment, activeDepartmentId)
+    )),
+    [todayAppointments, activeDepartmentId],
   );
 
   const todaysActive = useMemo(
@@ -327,7 +337,7 @@ const [dateRangeError, setDateRangeError] = useState('');
         className="doc-queue-card__patient-search-input"
         value={patientIdSearch}
         onChange={(e) => setPatientIdSearch(e.target.value)}
-        placeholder="Search patient ID…"
+        placeholder="Search Patient ID…"
         aria-label="Search today's appointments by patient ID"
       />
     </label>
@@ -648,7 +658,7 @@ const [dateRangeError, setDateRangeError] = useState('');
         className="doc-queue-card__patient-search-input"
         value={ipdSearch}
         onChange={(e) => setIpdSearch(e.target.value)}
-        placeholder="Search name, UHID, phone, admission no…"
+        placeholder="Search Name, UHID, Phone, Admission No…"
         aria-label="Search IPD patients"
       />
     </label>
@@ -902,7 +912,7 @@ const [dateRangeError, setDateRangeError] = useState('');
           {isIpdError ? (
             <InlineApiError error={ipdError} onRetry={() => refetchIpd()} />
           ) : null}
-          {!isIpdError || (ipdData?.items?.length > 0) ? (
+          {!isIpdError || (departmentIpdItems.length > 0) ? (
           <DoctorIpdPatientsTable
             title={ipdStatusFilter === IPD_STATUS_FILTER.DISCHARGED ? 'Discharged IPD' : 'Admitted IPD'}
             emptyMessage={
@@ -914,7 +924,7 @@ const [dateRangeError, setDateRangeError] = useState('');
             }
             titleExtra={ipdSearchField}
             headerEnd={ipdDateFilters}
-            rows={ipdData?.items ?? []}
+            rows={departmentIpdItems}
             isLoading={isIpdPending}
             page={ipdData?.page ?? ipdPage}
             pageSize={ipdData?.page_size ?? IPD_PAGE_SIZE}

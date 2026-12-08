@@ -559,7 +559,7 @@ export default function NurseBedAllocationEditPage() {
                   disabled={saving}
                   searchValue={bedSearch}
                   onSearchChange={setBedSearch}
-                  searchPlaceholder="Search by bed number or ward…"
+                  searchPlaceholder="Search by Bed Number or Ward…"
                   assignedBedIds={assignedBedIds}
                   allowAssignedIds={allowAssignedIds}
                 />

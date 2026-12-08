@@ -40,6 +40,15 @@
   min-width: 0;
 }
 
+.layout-mobile-bar__title-group {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
 /* Nurse Phase 2 by Atharva — room for notifications bell beside menu */
 .layout-mobile-bar__actions {
   display: inline-flex;
@@ -355,6 +364,13 @@
   font-weight: var(--text-page-title-weight);
   line-height: var(--text-page-title-leading);
   color: var(--color-text);
+}
+
+.layout-header__title-group {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
 }
 
 .layout-header__actions {

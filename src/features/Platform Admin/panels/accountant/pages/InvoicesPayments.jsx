@@ -40,7 +40,7 @@ export default function InvoicesPayments() {
     <section className="inv-page">
       <section className="inv-panel">
         <div className="inv-toolbar">
-          <SearchBar value={query} onChange={setQuery} placeholder="Search invoice or hospital" />
+          <SearchBar value={query} onChange={setQuery} placeholder="Search Invoice or Hospital" />
           <Select label="Status" value={status} onChange={(event) => setStatus(event.target.value)}>
             {STATUSES.map(([value, label]) => <option key={value || "all"} value={value}>{label}</option>)}
           </Select>

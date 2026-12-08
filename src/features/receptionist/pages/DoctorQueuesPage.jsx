@@ -457,7 +457,7 @@ export default function DoctorQueuesPage() {
             <div className="rec-filter-group__field rec-search">
               <input
                 type="text"
-                placeholder="Search doctor"
+                placeholder="Search Doctor"
                 className="rec-input"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

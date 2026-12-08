@@ -363,7 +363,7 @@ export default function AdminModuleAccessPage() {
                 <label htmlFor="module-access-user-search">Search staff</label>
                 <div className="module-access-search__control">
                   <Search size={16} aria-hidden />
-                  <SearchBar id="module-access-user-search" value={search} onChange={setFilter(setSearch)} placeholder="Name or email" />
+                  <SearchBar id="module-access-user-search" value={search} onChange={setFilter(setSearch)} placeholder="Name or Email" />
                 </div>
               </div>
               <Select label="Filter by role" value={roleFilter} onChange={setFilter(setRoleFilter)} options={roleOptions} />

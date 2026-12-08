@@ -22,6 +22,7 @@ import DoctorIpdPatientsTable from './DoctorIpdPatientsTable';
 import StatusPill from './StatusPill';
 import '../styles/doctor-ui.css';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
+import { matchesDoctorDepartment } from '@/features/doctor/utils/departmentScope';
 
 function dedupeAppointments(items) {
   const seen = new Set();
@@ -49,7 +50,7 @@ function ipdRowUiDate(row) {
   return formatOpdDate(d);
 }
 
-export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.OPD, departmentReadOnly = false }) {
+export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.OPD, departmentReadOnly = false, activeDepartmentId = null }) {
   const isIpdMode = encounterMode === DOCTOR_ENCOUNTER_MODE.IPD;
   const { days, byDate, isLoading: weekLoading, isError: weekError } =
     useDoctorWeekAppointmentsQueries(7);
@@ -70,13 +71,14 @@ export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.
   const ipdByDate = useMemo(() => {
     const map = {};
     for (const row of ipdData?.items ?? []) {
+      if (!matchesDoctorDepartment(row, activeDepartmentId)) continue;
       const day = ipdRowUiDate(row);
       if (!day) continue;
       if (!map[day]) map[day] = [];
       map[day].push(row);
     }
     return map;
-  }, [ipdData?.items]);
+  }, [ipdData?.items, activeDepartmentId]);
 
   const ipdWeekDays = useMemo(() => {
     if (!isIpdMode) return days;
@@ -98,9 +100,12 @@ export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.
   const selectedDayAppointments = useMemo(() => {
     const source = byDate[selectedDay] ?? dateAppointments;
     return dedupeAppointments(
-      source.filter(isCalendarVisible).filter((a) => !isIpdEncounter(a)),
+      source
+        .filter(isCalendarVisible)
+        .filter((a) => !isIpdEncounter(a))
+        .filter((appointment) => matchesDoctorDepartment(appointment, activeDepartmentId)),
     ).sort((a, b) => compareCalendarDayAppointments(a, b, { selectedDay, today }));
-  }, [selectedDay, byDate, dateAppointments, today]);
+  }, [selectedDay, byDate, dateAppointments, today, activeDepartmentId]);
 
   const selectedDayIpdRows = useMemo(() => {
     if (!isIpdMode) return [];
@@ -166,7 +171,8 @@ export default function ScheduleSection({ encounterMode = DOCTOR_ENCOUNTER_MODE.
                     ? (ipdByDate[d] ?? []).length
                     : (byDate[d] ?? [])
                         .filter(isCalendarVisible)
-                        .filter((a) => !isIpdEncounter(a)).length;
+                        .filter((a) => !isIpdEncounter(a))
+                        .filter((appointment) => matchesDoctorDepartment(appointment, activeDepartmentId)).length;
                   const isSelected = d === selectedDay;
                   const isToday = d === today;
                   return (

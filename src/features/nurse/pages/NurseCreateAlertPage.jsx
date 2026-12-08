@@ -114,7 +114,7 @@ export default function NurseCreateAlertPage() {
                 value={selectedPatientId}
                 onChange={setSelectedPatientId}
                 required
-                placeholder="Search by patient ID (e.g. P-1014) or name…"
+                placeholder="Search by Patient ID (e.g. P-1014) or Name…"
                 hint="Select from bed-assigned patients or patients with active medications"
               />
             </section>

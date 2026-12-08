@@ -104,7 +104,7 @@ export default function FollowUps() {
         <div {...crmTabPanelProps(tabIds.panelId, tabIds.tabId(view))}>
         <div className="crm-toolbar">
           <div className="crm-search">
-            <SearchBar value={query} onChange={(value) => update({ q: value })} placeholder="Search hospital, contact, next action…" />
+          <SearchBar value={query} onChange={(value) => update({ q: value })} placeholder="Search Hospital, Contact, Next Action…" />
           </div>
           <Filter label="" ariaLabel="Filter by priority" allLabel="All priorities" value={priority} onChange={(value) => update({ priority: value })} options={["High", "Medium", "Low"]} />
         </div>

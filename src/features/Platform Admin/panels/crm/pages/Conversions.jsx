@@ -92,7 +92,7 @@ export default function Conversions() {
         <div {...crmTabPanelProps(tabIds.panelId, tabIds.tabId(tab))}>
         <div className="crm-toolbar">
           <div className="crm-search">
-            <SearchBar value={query} onChange={(value) => update({ q: value })} placeholder="Search hospital, contact, hospital ID…" />
+          <SearchBar value={query} onChange={(value) => update({ q: value })} placeholder="Search Hospital, Contact, Hospital ID…" />
           </div>
           <div className="crm-toolbar-end"><span className="crm-count">{plural(rows.length, "hospital")}</span></div>
         </div>

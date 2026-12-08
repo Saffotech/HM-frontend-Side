@@ -42,7 +42,7 @@ export default function LabDashboardReportFinder({ onClose }) {
             setQuery(e.target.value);
             setPickedId(null);
           }}
-          placeholder="Patient, report ID, test, or doctor..."
+          placeholder="Patient, Report ID, Test, or Doctor..."
           autoFocus
         />
       </div>

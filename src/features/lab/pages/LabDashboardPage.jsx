@@ -17,7 +17,6 @@ import {
 import { isOpenStatus } from '@/features/lab/utils/labOrderStatus';
 import { EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
-import ModuleDepartmentSummary from '@/shared/components/layout/ModuleDepartmentSummary';
 import { activeModuleMode } from '@/shared/api/moduleAccess';
 import { useMyModuleAccessQuery } from '@/shared/hooks/queries/useMyModuleAccessQuery';
 import './LabDashboardPage.css';
@@ -93,7 +92,6 @@ export default function LabDashboardPage() {
         error={dashboardQuery.error}
         onRetry={dashboardQuery.refetch}
       >
-      <ModuleDepartmentSummary moduleKey="lab" />
       <div className="lab-dash">
         <div className="lab-dash-bento">
           <section

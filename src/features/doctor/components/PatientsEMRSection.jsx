@@ -46,6 +46,7 @@ import {
 
 } from '@/features/doctor/utils/patientDateFilters';
 import { DOCTOR_ENCOUNTER_MODE, matchesDoctorEncounterMode } from '@/features/doctor/utils/encounterType';
+import { matchesDoctorDepartment } from '@/features/doctor/utils/departmentScope';
 
 import {
 
@@ -324,6 +325,7 @@ export default function PatientsEMRSection({
   initialCategoryFilter = PATIENT_CATEGORY_FILTER.COMPLETED,
   encounterMode = DOCTOR_ENCOUNTER_MODE.OPD,
   departmentReadOnly = false,
+  activeDepartmentId = null,
 
 }) {
 
@@ -424,15 +426,19 @@ export default function PatientsEMRSection({
 
     return visits
       .filter((row) => matchesDoctorEncounterMode(row, encounterMode))
+      .filter((row) => matchesDoctorDepartment(row, activeDepartmentId))
       .filter((row) => matchesPatientDateFilters(row, dateFilters));
 
-  }, [visitsData?.visits, dateFilters, encounterMode]);
+  }, [visitsData?.visits, dateFilters, encounterMode, activeDepartmentId]);
 
   const dateFiltersDisabled = !isIpdMode && DATE_FILTER_DISABLED_CATEGORIES.has(categoryFilter);
 
   const list = useMemo(() => {
     if (isIpdMode) {
       const rows = (ipdData?.items ?? [])
+        .filter((appointment) => (
+          matchesDoctorDepartment(appointment, activeDepartmentId)
+        ))
         .map((appt) => {
           const row = appointmentToVisitRow(appt);
           if (!row) return null;
@@ -454,7 +460,9 @@ export default function PatientsEMRSection({
 
       todayAppointments:
         needsTodayApi || categoryFilter === PATIENT_CATEGORY_FILTER.COMPLETED
-          ? todayAppointments
+          ? todayAppointments.filter((appointment) => (
+              matchesDoctorDepartment(appointment, activeDepartmentId)
+            ))
           : [],
 
     });
@@ -491,6 +499,7 @@ export default function PatientsEMRSection({
     dateFilters,
     dateFiltersDisabled,
     encounterMode,
+    activeDepartmentId,
   ]);
 
   // Doctor list APIs only send whole-year age; fetch DOB for infants so Age/Gender can show m/d.
