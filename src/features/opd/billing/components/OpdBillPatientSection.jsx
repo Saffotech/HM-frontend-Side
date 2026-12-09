@@ -1,7 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { Label, SearchableSelect } from '@/shared/components/common';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
-import { patientAgeYears } from '@/features/opd/billing/utils/opdBillContextUtils';
 import OpdBillBillingContextPanel from '@/features/opd/billing/components/OpdBillBillingContextPanel';
 import OpdBillExistingBillAlert from '@/features/opd/billing/components/OpdBillExistingBillAlert';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
@@ -24,7 +23,6 @@ export default function OpdBillPatientSection({
   fieldErrors,
   selectedPatient,
   service,
-  billAppointment,
   patientApptsFetched,
   serviceReady,
   departments = [],
@@ -40,14 +38,7 @@ export default function OpdBillPatientSection({
   onOpenBill,
   onOpenOutstanding,
 }) {
-  const age = patientAgeYears(selectedPatient);
-  const gender = selectedPatient?.gender;
   const phone = selectedPatient?.phone;
-  const bloodGroup = selectedPatient?.bloodGroup;
-  const appointmentLabel =
-    billAppointment?.date && billAppointment?.time
-      ? `${billAppointment.date} at ${billAppointment.time}`
-      : billAppointment?.date || billAppointment?.time || null;
 
   const showExistingWarning =
     Boolean(billingContext?.openTodayCount) ||
@@ -83,18 +74,8 @@ export default function OpdBillPatientSection({
             <div className="patient-info-card__grid">
               <ContextField label="Name">{selectedPatient.name}</ContextField>
               <ContextField label="Patient ID">{selectedPatient.id}</ContextField>
-              {age != null ? <ContextField label="Age">{age}</ContextField> : null}
-              {gender ? <ContextField label="Gender">{gender}</ContextField> : null}
-              {phone ? <ContextField label="Phone">{phone}</ContextField> : null}
-              {bloodGroup ? (
-                <div>
-                  <span>Blood:</span>{' '}
-                  <strong className="text-red">{bloodGroup}</strong>
-                </div>
-              ) : null}
+              {phone ? <ContextField label="Phone Number">{phone}</ContextField> : null}
               <ContextField label="Doctor">{formatPersonName(service?.doctorName)}</ContextField>
-              <ContextField label="Department">{service?.deptName}</ContextField>
-              <ContextField label="Appointment">{appointmentLabel}</ContextField>
             </div>
           </div>
 
