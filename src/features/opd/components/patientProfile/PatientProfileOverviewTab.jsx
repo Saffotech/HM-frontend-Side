@@ -31,6 +31,10 @@ export default function PatientProfileOverviewTab({
             <dd>{patient.phone || '—'}</dd>
           </div>
           <div className="pp-dl__row">
+            <dt>Email</dt>
+            <dd>{patient.email || '—'}</dd>
+          </div>
+          <div className="pp-dl__row">
             <dt>Aadhaar</dt>
             <dd>{patient.aadhaar ? maskAadhaarDisplay(patient.aadhaar) : '—'}</dd>
           </div>

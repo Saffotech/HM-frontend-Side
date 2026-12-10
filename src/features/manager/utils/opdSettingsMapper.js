@@ -1,4 +1,3 @@
-import { QUICK_BILL_ITEMS } from '@/shared/constants/billing';
 import { normalizeAdminEdit } from '@/features/manager/constants/managerEditLocks';
 
 export { readLocalOpdSettings, writeLocalOpdSettings } from './opdSettingsStorage.js';
@@ -47,7 +46,7 @@ export function createEmptyInsuranceProvider() {
   };
 }
 
-/** Defaults matching current hardcoded OPD behaviour. */
+/** Defaults for OPD settings. Bill item suggestions are intentionally empty until configured. */
 export function getDefaultOpdSettings() {
   return {
     admin_edit: normalizeAdminEdit(),
@@ -72,12 +71,7 @@ export function getDefaultOpdSettings() {
       },
       department_consultation_fees: [],
       doctor_consultation_fees: [],
-      bill_items: QUICK_BILL_ITEMS.map((item) => ({
-        id: nextItemId('bill'),
-        name: item.name,
-        price: item.price,
-        is_active: true,
-      })),
+      bill_items: [],
     },
     discount_refund: {
       allow_discount: true,
@@ -122,7 +116,7 @@ function asNumber(value, fallback = 0) {
 
 function normalizeBillItems(items) {
   if (!Array.isArray(items) || !items.length) {
-    return getDefaultOpdSettings().pricing.bill_items;
+    return [];
   }
   return items.map((item) => ({
     id: item.id || nextItemId('bill'),

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import {
   usePatientsQuery,
   usePatientQuery,
@@ -15,7 +15,6 @@ import {
   asAppointmentList,
 } from '@/shared/hooks/queries/listDataUtils';
 import { Button, QueryFeedback } from '@/shared/components/common';
-import { QUICK_BILL_ITEMS } from '@/shared/constants/billing';
 import { ROUTES } from '@/shared/constants';
 import { calcBillTotals, generateBillId } from '@/shared/utils/billHelpers';
 import {
@@ -29,9 +28,9 @@ import {
   findLikelyDuplicateBills,
 } from '@/features/opd/billing/utils/opdBillContextUtils';
 import { toast } from '@/shared/utils/toast';
-import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { formatOpdBillCurrency } from '@/features/opd/billing/utils/opdBillCurrency';
 import { validatePaymentTransactionRef } from '@/shared/utils/validators';
-import { createEmptyBillLineRow } from '@/features/opd/billing/utils/opdBillFormUtils';
+import { createEmptyBillLineRow, insertBillLineAtTop } from '@/features/opd/billing/utils/opdBillFormUtils';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useOpdPricingControls, useOpdPaymentControls, resolveConsultationFee as resolveConsultFee } from '@/features/opd/hooks/useOpdBillingSettingsQuery';
 import OpdBillPatientSection from '@/features/opd/billing/components/OpdBillPatientSection';
@@ -81,7 +80,9 @@ export default function OpdBillPage() {
     gstPercent,
     taxRate,
     allowManualPriceEntry,
-    billItems: pricingBillItems,
+    billItems: serviceCatalog,
+    isLoading: serviceCatalogLoading,
+    isError: serviceCatalogError,
     consultationEnabled,
   } = useOpdPricingControls();
   const { enabledPaymentModes } = useOpdPaymentControls();
@@ -101,7 +102,7 @@ export default function OpdBillPage() {
   const [payLater, setPayLater] = useState(false);
   const [successBill, setSuccessBill] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [quickAddSelection, setQuickAddSelection] = useState('');
+  const [focusItemId, setFocusItemId] = useState(null);
   const itemsScrollRef = useRef(null);
   const prevItemsCountRef = useRef(1);
   const prefillDoneForPatientRef = useRef(null);
@@ -251,14 +252,6 @@ export default function OpdBillPage() {
     setPatientSearch((prev) => (prev === term ? prev : term));
   }, []);
 
-  const handleDeptChange = useCallback((id) => {
-    setDeptId(id ? String(id) : '');
-    setDoctorId('');
-  }, []);
-
-  const handleDoctorChange = useCallback((id) => {
-    setDoctorId(id ? String(id) : '');
-  }, []);
   useEffect(() => {
     const pid = searchParams.get('patientId');
     if (pid) setPatientId(pid);
@@ -315,6 +308,7 @@ export default function OpdBillPage() {
     prefillDoneForPatientRef.current = null;
     setBillAppointment(null);
     setItems([createEmptyBillLineRow()]);
+    setFocusItemId(null);
     setExistingBillAcknowledged(false);
     setBillStep('items');
     if (fieldErrors.patientId) {
@@ -345,61 +339,41 @@ export default function OpdBillPage() {
     navigate(ROUTES.BILLING);
   }, [navigate]);
 
-  const addItem = () => setItems([...items, createEmptyBillLineRow()]);
-  const removeItem = (id) => items.length > 1 && setItems(items.filter((i) => i.id !== id));
-  const updateItem = (id, field, value) =>
-    setItems(items.map((i) => (i.id === id ? { ...i, [field]: value } : i)));
-
-  const addQuickItem = (name, price) => {
-    const emptyIdx = items.findIndex((i) => !i.name && i.unitPrice === 0);
-    if (emptyIdx >= 0) {
-      const updated = [...items];
-      updated[emptyIdx] = {
-        ...updated[emptyIdx],
-        name,
-        unitPrice: price,
-        fromCatalog: true,
-      };
-      setItems(updated);
-    } else {
-      setItems([
-        ...items,
-        { ...createEmptyBillLineRow(), name, unitPrice: price, fromCatalog: true },
-      ]);
-    }
+  const addItem = () => {
+    const newItem = createEmptyBillLineRow();
+    setItems((current) => insertBillLineAtTop(current, newItem));
+    setFocusItemId(newItem.id);
   };
-
-  const handleQuickAddSelect = (value) => {
-    if (!value) return;
-
-    const catalog = pricingBillItems?.length
-      ? pricingBillItems
-      : QUICK_BILL_ITEMS;
-
-    const item = catalog.find((qi) => qi.name === value);
-
-    if (!item) {
-      setQuickAddSelection('');
-      return;
+  const handleItemDescriptionFocused = useCallback((id) => {
+    setFocusItemId((current) => current === id ? null : current);
+  }, []);
+  const removeItem = (id) => setItems((current) => (
+    current.length > 1 ? current.filter((item) => item.id !== id) : current
+  ));
+  const updateItem = (id, field, value) => {
+    let nextValue = value;
+    if (field === 'qty') {
+      const quantity = Number(value);
+      nextValue = Math.max(1, Math.trunc(Number.isFinite(quantity) ? quantity : 1));
+    } else if (field === 'unitPrice') {
+      const price = Number(value);
+      nextValue = Number.isFinite(price) ? Math.max(0, price) : 0;
     }
 
-    let price = item.price;
-
-    // Consultation is not added while consultation charges are turned off.
-    if (isConsultationLine(item.name)) {
-      if (!consultationEnabled) {
-        setQuickAddSelection('');
-        return;
-      }
-      price = resolveConsultFee(pricing, {
-        doctorId,
-        departmentId: deptId,
-      });
-    }
-
-    addQuickItem(item.name, price);
-
-    setQuickAddSelection('');
+    setItems((current) => current.map((item) => (
+      item.id === id
+        ? { ...item, [field]: nextValue, ...(field === 'name' ? { fromCatalog: false } : {}) }
+        : item
+    )));
+  };
+  const selectCatalogService = (id, serviceItem) => {
+    const price = Number(serviceItem?.price);
+    if (!serviceItem?.name || !Number.isFinite(price) || price < 0) return;
+    setItems((current) => current.map((item) => (
+      item.id === id
+        ? { ...item, name: serviceItem.name, unitPrice: price, fromCatalog: true }
+        : item
+    )));
   };
 
   const validateItemsStep = () => {
@@ -446,7 +420,7 @@ export default function OpdBillPage() {
 
     const received = payLater ? 0 : Number(amountReceived);
     if (isNaN(received) || received < 0 || received > grandTotal) {
-      toast.error(`Amount received must be between 0 and ${formatCurrency(grandTotal)}`);
+      toast.error(`Amount received must be between 0 and ${formatOpdBillCurrency(grandTotal)}`);
       return null;
     }
     const refError = validatePaymentTransactionRef(mode, paymentRef, {
@@ -609,15 +583,8 @@ export default function OpdBillPage() {
               fieldErrors={fieldErrors}
               selectedPatient={displayPatient}
               service={service}
-              billAppointment={billAppointment}
+              hasBillAppointment={hasBillAppointment}
               patientApptsFetched={patientApptsFetched}
-              serviceReady={serviceReady}
-              departments={departments}
-              doctors={doctors}
-              deptId={deptId}
-              doctorId={doctorId}
-              onDeptChange={handleDeptChange}
-              onDoctorChange={handleDoctorChange}
               billingContext={billingContext}
               duplicateBills={duplicateBills}
               existingBillAcknowledged={existingBillAcknowledged}
@@ -625,11 +592,6 @@ export default function OpdBillPage() {
               onOpenBill={handleOpenBill}
               onOpenOutstanding={handleOpenOutstanding}
             />
-            {selectedPatient && patientApptsFetched && !hasBillAppointment ? (
-              <div className="opd-alert opd-alert--warn" role="alert">
-                An OPD appointment or visit is required before generating an OPD bill.
-              </div>
-            ) : null}
             {hasActiveIpdAdmission ? (
               <div className="opd-alert opd-alert--warn" role="alert">
                 OPD billing is not allowed because this patient currently has an active IPD admission.
@@ -656,21 +618,35 @@ export default function OpdBillPage() {
 
             {billStep === 'items' ? (
               <>
-                <OpdBillItemsTable
-                  items={items}
-                  itemsScrollRef={itemsScrollRef}
-                  quickAddSelection={quickAddSelection}
-                  onQuickAddSelect={handleQuickAddSelect}
-                  onUpdateItem={updateItem}
-                  onRemoveItem={removeItem}
-                  onAddItem={addItem}
-                  billItems={
-                    consultationEnabled
-                      ? pricingBillItems
-                      : (pricingBillItems ?? []).filter((item) => !isConsultationLine(item.name))
-                  }
-                  allowManualPriceEntry={allowManualPriceEntry}
-                />
+                <section className="opd-bill-section opd-bill-section--services">
+                  <div className="opd-bill-section__heading">
+                    <span className="opd-bill-section__number">02</span>
+                    <h2>Services &amp; charges</h2>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="opd-bill-add-service"
+                      onClick={addItem}
+                    >
+                      <Plus size={16} aria-hidden /> Add Service
+                    </Button>
+                  </div>
+                  <div className="opd-bill-section__body opd-bill-section__body--services">
+                    <OpdBillItemsTable
+                      items={items}
+                      itemsScrollRef={itemsScrollRef}
+                      services={serviceCatalog}
+                      servicesLoading={serviceCatalogLoading}
+                      servicesError={serviceCatalogError}
+                      focusRowId={focusItemId}
+                      onFocusHandled={handleItemDescriptionFocused}
+                      onUpdateItem={updateItem}
+                      onRemoveItem={removeItem}
+                      onSelectService={selectCatalogService}
+                      allowManualPriceEntry={allowManualPriceEntry}
+                    />
+                  </div>
+                </section>
                 <OpdBillItemsStepFooter
                   subtotal={subtotal}
                   tax={tax}
@@ -681,13 +657,14 @@ export default function OpdBillPage() {
                 />
               </>
             ) : (
-              <>
+              <div className="opd-bill-payment-layout">
                 <OpdBillItemsRecap
                   items={items}
                   subtotal={subtotal}
                   tax={tax}
                   grandTotal={grandTotal}
                   gstPercent={gstPercent}
+                  onBack={() => setBillStep('items')}
                 />
                 <OpdBillPaymentFooter
                   mode={mode}
@@ -699,10 +676,7 @@ export default function OpdBillPage() {
                   setAmountReceived={setAmountReceived}
                   paymentRef={paymentRef}
                   fieldErrors={fieldErrors}
-                  subtotal={subtotal}
-                  tax={tax}
                   grandTotal={grandTotal}
-                  gstPercent={gstPercent}
                   createBillPending={createBill.isPending}
                   patientId={patientId}
                   serviceReady={serviceReady}
@@ -710,9 +684,8 @@ export default function OpdBillPage() {
                   patientApptsFetched={patientApptsFetched}
                   billGenerationBlocked={billGenerationBlocked}
                   enabledPaymentModes={enabledPaymentModes}
-                  onBack={() => setBillStep('items')}
                 />
-              </>
+              </div>
             )}
           </form>
         </div>

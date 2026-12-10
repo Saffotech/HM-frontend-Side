@@ -6,6 +6,272 @@
   padding: 0.75rem 0.9rem;
 }
 
+.opd-bill-section {
+  overflow: hidden;
+  border: 1px solid #dce7ed;
+  border-radius: 0.85rem;
+  background: #fff;
+}
+
+.opd-bill-section__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.7rem;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid #e4edf2;
+  background: linear-gradient(100deg, #e8f3ff 0%, #dceeff 100%);
+}
+
+.opd-bill-section__heading h2 {
+  margin: 0;
+  color: #17364c;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.opd-bill-add-service {
+  flex: 0 0 auto;
+  background: #087f8c;
+  border-color: #087f8c;
+  color: #fff;
+}
+
+.opd-bill-add-service:hover:not(:disabled) {
+  background: #066b76;
+  border-color: #066b76;
+}
+
+.opd-bill-section__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  border-radius: 0.55rem;
+  background: #c9eff1;
+  color: #075b65;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.opd-bill-section__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.65rem;
+}
+
+.opd-bill-section--services .opd-bill-section__heading {
+  background: linear-gradient(100deg, #e3f7f5 0%, #d9f2ef 100%);
+}
+
+.opd-bill-section__body--services {
+  padding: 0.55rem 0.65rem 0.65rem;
+}
+
+.opd-bill-patient-layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.88fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 0.6rem;
+}
+
+.opd-bill-patient-layout__controls,
+.opd-bill-patient-layout__summary,
+.opd-bill-patient-layout .opd-bill-context,
+.opd-bill-patient-layout .opd-bill-context__recent {
+  display: contents;
+}
+
+.opd-bill-patient-layout .field-block {
+  margin: 0;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.opd-bill-patient-layout .opd-bill-selected-patient {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.opd-bill-patient-layout__notices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.opd-bill-patient-layout .opd-bill-context__recent-title {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 2rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+}
+
+.opd-bill-patient-layout .opd-bill-context__recent.is-open .opd-bill-context__recent-title {
+  border-radius: var(--radius-md);
+}
+
+.opd-bill-patient-layout .opd-bill-context__recent-list {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #fff;
+}
+
+.opd-bill-patient-layout .opd-outstanding-banner {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+.opd-bill-patient-layout:has(.opd-outstanding-banner) .opd-bill-context__recent-list {
+  grid-row: 4;
+}
+
+.opd-bill-selected-patient {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 4rem;
+  padding: 0.45rem 0.55rem;
+  border-color: #b9e6d2;
+  border: 1px solid #b9e6d2;
+  border-radius: var(--radius-md);
+  background: #eef9f3;
+}
+
+.opd-bill-selected-patient__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #fff;
+  background: #087e78;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.opd-bill-selected-patient__details {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem 0.55rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.opd-bill-selected-patient__details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.opd-bill-selected-patient__details span {
+  color: #526978;
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.opd-bill-selected-patient__details strong {
+  overflow: hidden;
+  color: #174454;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opd-bill-patient-layout .opd-alert {
+  padding: 0.42rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.opd-bill-patient-layout .opd-bill-appointment-warning {
+  box-sizing: border-box;
+  height: 2rem;
+  min-height: 2rem;
+  max-height: 2rem;
+  padding-top: 0;
+  padding-bottom: 0;
+  align-items: center;
+  overflow: hidden;
+}
+
+.opd-bill-patient-layout .opd-alert__body--inline {
+  flex-wrap: nowrap;
+}
+
+.opd-bill-patient-layout .opd-alert__title {
+  font-size: 0.75rem;
+}
+
+.opd-bill-patient-layout .opd-alert .btn {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.7rem;
+}
+
+.opd-bill-section--patient .opd-bill-context__stats {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .opd-bill-patient-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .opd-bill-patient-layout .field-block {
+    grid-row: 1;
+  }
+
+  .opd-bill-patient-layout .opd-bill-selected-patient {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .opd-bill-patient-layout .opd-bill-context__recent-title {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .opd-bill-patient-layout__notices {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .opd-bill-patient-layout .opd-bill-context__recent-list {
+    grid-column: 1;
+    grid-row: 5;
+  }
+
+  .opd-bill-patient-layout .opd-outstanding-banner {
+    grid-column: 1;
+    grid-row: 5;
+  }
+
+  .opd-bill-patient-layout:has(.opd-outstanding-banner) .opd-bill-context__recent-list {
+    grid-row: 6;
+  }
+
+  .opd-bill-selected-patient__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .opd-bill-items-footer {
   display: flex;
   align-items: flex-end;
@@ -128,6 +394,348 @@
   color: var(--color-text);
 }
 
+.opd-bill-payment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(18rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+  width: 100%;
+}
+
+.opd-bill-payment-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.opd-bill-payment-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dce5ed;
+  border-radius: 0.8rem;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(23, 43, 77, 0.045);
+}
+
+.opd-bill-payment-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.8rem;
+  padding: 0.65rem 0.85rem;
+}
+
+.opd-bill-payment-card__header h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.opd-bill-payment-card__header--items {
+  color: #173b58;
+  background: #e3f2fd;
+}
+
+.opd-bill-items-card {
+  position: relative;
+}
+
+.opd-bill-items-card--expanded {
+  z-index: 5;
+  overflow: visible;
+}
+
+.opd-bill-payment-card__header--items {
+  position: relative;
+}
+
+.opd-bill-view-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 1.8rem;
+  margin-left: auto;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid #a8d6df;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.72);
+  color: #087f8c;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.opd-bill-view-all:hover:not(:disabled) {
+  background: #fff;
+  border-color: #087f8c;
+}
+
+.opd-bill-view-all:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.opd-bill-view-all__chevron--open {
+  transform: rotate(180deg);
+}
+
+.opd-bill-items-view-all {
+  position: absolute;
+  z-index: 6;
+  top: calc(2.8rem + 1px);
+  right: 0.65rem;
+  left: 0.65rem;
+  overflow: hidden;
+  border: 1px solid #d5e2e8;
+  border-radius: 0.65rem;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(23, 43, 77, 0.18);
+}
+
+.opd-bill-items-view-all__scroll {
+  max-height: min(18rem, 45vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.opd-bill-items-recap-table--all {
+  min-width: 33rem;
+}
+
+.opd-bill-items-recap-table--all th:nth-child(3),
+.opd-bill-items-recap-table--all td:nth-child(3) {
+  width: 3.5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.opd-bill-items-recap-table--all th:nth-child(4),
+.opd-bill-items-recap-table--all td:nth-child(4) {
+  width: 7rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.opd-bill-payment-card__header--payment {
+  color: #173b58;
+  background: #e8f2fa;
+}
+
+.opd-bill-payment-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.85rem;
+}
+
+.opd-bill-items-recap-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.opd-bill-items-recap-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #172b4d;
+}
+
+.opd-bill-items-recap-table th {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid #dce5ed;
+  background: #f8fafc;
+  color: #526579;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.opd-bill-items-recap-table td {
+  padding: 0.65rem 0.6rem;
+  border-bottom: 1px solid #edf1f5;
+  font-size: 0.85rem;
+  vertical-align: middle;
+}
+
+.opd-bill-items-recap-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.opd-bill-items-recap-table th:first-child,
+.opd-bill-items-recap-table__index {
+  width: 2.6rem;
+  color: #526579;
+}
+
+.opd-bill-items-recap-table th:last-child,
+.opd-bill-items-recap-table__amount {
+  width: 10rem;
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.opd-bill-items-recap-table__item strong,
+.opd-bill-items-recap-table__item span {
+  display: block;
+}
+
+.opd-bill-items-recap-table__item strong {
+  color: #172b4d;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.opd-bill-items-recap-table__item span {
+  margin-top: 0.15rem;
+  color: #64748b;
+  font-size: 0.74rem;
+}
+
+.opd-bill-items-recap-table__empty {
+  color: #64748b;
+  text-align: center;
+}
+
+.opd-bill-payment-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.25rem;
+}
+
+.opd-bill-payment-totals > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  color: #526579;
+  font-size: 0.84rem;
+}
+
+.opd-bill-payment-totals > div > strong {
+  flex: 0 0 auto;
+  color: #172b4d;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.opd-bill-payment-totals .opd-bill-payment-totals__grand {
+  margin-top: 0.15rem;
+  padding: 0.75rem 0.8rem;
+  border-radius: 0.6rem;
+  background: #ddf5f1;
+  color: #086b50;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.opd-bill-payment-totals__grand > strong {
+  color: #086b50;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.opd-bill-back-to-items {
+  align-self: flex-start;
+  background: #fff;
+}
+
+.opd-bill-payment-details-card__body {
+  gap: 0.85rem;
+}
+
+.opd-bill-payment-mode > .field__label {
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+.opd-bill-payment-details-card .mode-buttons {
+  gap: 0.5rem;
+  margin-bottom: 0;
+}
+
+.opd-bill-payment-details-card .mode-btn {
+  flex: 1 1 auto;
+  min-width: 5rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #dce5ed;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: #344960;
+}
+
+.opd-bill-payment-details-card .mode-btn--active {
+  border-color: #087f8c;
+  background: #e8f7f5;
+  color: #087f8c;
+}
+
+.opd-bill-payment-details-card .opd-pay-later {
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.55rem;
+  background: #fbfdff;
+}
+
+.opd-bill-payment-details-card .field {
+  width: 100%;
+}
+
+.opd-bill-payment-balance {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid #e7edf2;
+  color: #526579;
+  font-size: 0.82rem;
+}
+
+.opd-bill-payment-balance strong {
+  color: #172b4d;
+}
+
+.opd-bill-generate-submit {
+  width: 100%;
+  min-height: 3rem;
+  background: #087044;
+  border-color: #087044;
+  color: #fff;
+  font-weight: 700;
+}
+
+.opd-bill-generate-submit:hover:not(:disabled) {
+  background: #065a39;
+  border-color: #065a39;
+}
+
+@media (max-width: 900px) {
+  .opd-bill-payment-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(16rem, 1fr);
+    gap: 0.75rem;
+  }
+
+  .opd-bill-payment-card__body {
+    padding: 0.75rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .opd-bill-payment-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .opd-bill-payment-side {
+    gap: 0.75rem;
+  }
+}
+
 .opd-form__footer--payment {
   margin-top: 0.35rem;
 }
@@ -199,33 +807,6 @@
   color: var(--color-text-muted);
 }
 
-/* Quick add — label + dropdown on one row */
-.opd-quick-add-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.25rem 0.45rem;
-  flex-wrap: wrap;
-}
-
-.opd-quick-add-row__label {
-  margin: 0;
-  padding-bottom: 0.42rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.opd-quick-add-row__select {
-  flex: 1 1 13rem;
-  min-width: 11rem;
-  max-width: 20rem;
-}
-
-.opd-quick-add-row__select .searchable-select__label {
-  display: none;
-}
-
 .items-table-wrap {
   display: flex;
   flex-direction: column;
@@ -235,28 +816,172 @@
   max-height: 23rem;
 }
 
-.items-table-wrap__top {
-  padding: 0.3rem 0.45rem 0.25rem;
-  border-bottom: 1px solid var(--color-border-light);
+.opd-bill-items-table {
+  width: 100%;
+  min-width: 42rem;
+  table-layout: fixed;
+}
+
+.opd-bill-items-table__description { width: 42%; }
+.opd-bill-items-table__qty { width: 10%; }
+.opd-bill-items-table__price { width: 17%; }
+.opd-bill-items-table__subtotal { width: 21%; }
+.opd-bill-items-table__remove { width: 10%; }
+
+.opd-bill-items-table td {
+  overflow: visible;
+}
+
+.opd-bill-items-table__action-heading,
+.opd-bill-items-table td[data-label='Action'] {
+  text-align: center;
+}
+
+.opd-bill-items-table thead th:nth-child(2) {
+  text-align: center;
+}
+
+.opd-bill-items-table thead th:nth-child(4),
+.opd-bill-items-table tbody td:nth-child(4) {
+  text-align: left;
+}
+
+@media (min-width: 768px) {
+  .opd-form .opd-bill-items-table.data-table td:nth-child(4) {
+    width: 21%;
+    min-width: 0;
+    max-width: none;
+    text-align: left;
+  }
+
+  .opd-form .opd-bill-items-table.data-table td:nth-child(5) {
+    width: 10%;
+    min-width: 4rem;
+    max-width: none;
+    text-align: center;
+  }
+}
+
+.opd-service-autocomplete {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.opd-service-autocomplete__input {
+  min-width: 0;
+}
+
+.opd-service-autocomplete__listbox {
+  position: fixed;
+  z-index: 3000;
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid #cbd8df;
+  border-radius: var(--radius-md);
   background: #fff;
-  flex-shrink: 0;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+}
+
+.opd-service-autocomplete__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid #edf1f4;
+  border-radius: 0;
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.opd-service-autocomplete__option:last-child {
+  border-bottom: 0;
+}
+
+.opd-service-autocomplete__option:hover,
+.opd-service-autocomplete__option.is-active {
+  background: #e8f7f5;
+}
+
+.opd-service-autocomplete__option strong {
+  flex: 0 0 auto;
+  color: #087f8c;
+}
+
+.opd-service-autocomplete__empty {
+  padding: 0.65rem 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.opd-bill-items-table__qty-input,
+.opd-bill-items-table__price-field {
+  width: 100%;
+}
+
+.opd-bill-items-table__qty-input .field__input {
+  text-align: center;
+}
+
+.opd-bill-items-table__price-input {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.opd-bill-items-table__price-input > span {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.opd-bill-items-table__price-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.opd-bill-items-table__price-field .field__input {
+  padding-inline: 0.5rem;
+  text-align: right;
+}
+
+.opd-bill-items-table__subtotal-value {
+  display: inline-flex;
+  justify-content: flex-end;
+  margin-left: 0;
+  min-width: 5.5rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 0.5rem;
+  background: #ddf5f1;
+  color: #075b65;
+  font-weight: 700;
+}
+
+.opd-bill-items-table__delete {
+  width: 2rem;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: #c62828;
+}
+
+.opd-bill-items-table__delete:hover:not(:disabled) {
+  background: #fff0f0;
+  color: #b42318;
 }
 
 .items-table-wrap__scroll {
   overflow: auto;
   flex: 1 1 auto;
   min-height: 9rem;
-}
-
-.items-table-wrap__bottom {
-  padding: 0.22rem 0.42rem 0.28rem;
-  border-top: 1px solid var(--color-border-light);
-  background: #fff;
-  flex-shrink: 0;
-}
-
-.items-table-wrap__bottom > .btn {
-  margin: 0;
 }
 
 .items-table-wrap .data-table th,
@@ -270,6 +995,27 @@
   top: 0;
   z-index: 1;
   background: #f8fafc;
+}
+
+@media (max-width: 767px) {
+  .opd-bill-section--services .opd-bill-section__heading {
+    flex-wrap: wrap;
+  }
+
+  .opd-bill-items-table {
+    min-width: 0;
+  }
+
+  .opd-bill-items-table__price-input,
+  .opd-bill-items-table__subtotal-value {
+    justify-self: end;
+  }
+
+  .layout .opd-bill-items-table td[data-label='Action'] .opd-bill-items-table__delete {
+    width: 2rem;
+    min-width: 2rem;
+    max-width: 2rem;
+  }
 }
 
 .bill-line-status {
@@ -776,21 +1522,6 @@
   .opd-bill-confirm__row {
     grid-template-columns: 1fr;
     gap: 0.15rem;
-  }
-}
-
-@media (max-width: 640px) {
-  .opd-quick-add-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .opd-quick-add-row__label {
-    padding-bottom: 0;
-  }
-
-  .opd-quick-add-row__select {
-    max-width: none;
   }
 }
 

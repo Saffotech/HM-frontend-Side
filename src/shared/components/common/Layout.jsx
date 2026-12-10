@@ -5,7 +5,6 @@ import {
   Users,
   Calendar,
   CreditCard,
-  Receipt,
   Menu,
   X,
   History,
@@ -28,7 +27,6 @@ const NAV_LINKS = [
   { href: ROUTES.BILLING, label: 'Billing', icon: CreditCard, permission: ACTIONS.VIEW_BILLING },
   { href: ROUTES.APPOINTMENTS, label: 'Appointments', icon: Calendar, permission: ACTIONS.MANAGE_APPOINTMENTS },
   { href: ROUTES.PATIENTS, label: 'Patient Management', icon: Users, permission: ACTIONS.MANAGE_PATIENTS },
-  { href: ROUTES.BILLING_OPD_NEW, label: 'Generate Bill', icon: Receipt, permission: ACTIONS.CREATE_BILL },
   { href: ROUTES.PRICING, label: 'Pricing', icon: Tag, permission: ACTIONS.VIEW_PRICING },
   { href: ROUTES.PAYMENT_HISTORY, label: 'Payment History', icon: History, permission: ACTIONS.VIEW_PAYMENT_HISTORY },
 ];

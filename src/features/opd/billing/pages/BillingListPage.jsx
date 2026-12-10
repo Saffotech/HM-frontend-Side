@@ -26,6 +26,7 @@ import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 const STATUS_TO_API = { Unpaid: 'pending', Partial: 'partial', Paid: 'paid' };
 const STATUS_FILTERS = ['All', 'Paid', 'Unpaid', 'Partial'];
+const DATE_SCOPES = ['All', 'Today', 'Yesterday', 'Custom', 'Range'];
 
 function groupBillsByPatient(bills) {
   const map = new Map();
@@ -82,7 +83,10 @@ export default function BillingListPage() {
   const [statusFilter, setStatusFilter] = useState(() =>
     STATUS_FILTERS.includes(statusParam) ? statusParam : 'All'
   );
-  const [dateScope, setDateScope] = useState('All');
+  const dateScopeParam = searchParams.get('dateScope');
+  const [dateScope, setDateScope] = useState(() => (
+    DATE_SCOPES.includes(dateScopeParam) ? dateScopeParam : 'All'
+  ));
   const [customDate, setCustomDate] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -90,6 +94,11 @@ export default function BillingListPage() {
   const [selectedBillId, setSelectedBillId] = useState();
   const [billsModalGroup, setBillsModalGroup] = useState(null);
   const [printGroup, setPrintGroup] = useState(null);
+
+  useEffect(() => {
+    const nextDateScope = searchParams.get('dateScope');
+    if (DATE_SCOPES.includes(nextDateScope)) setDateScope(nextDateScope);
+  }, [searchParams]);
   const pageSize = BILLS_PAGE_SIZE;
   const yesterdayDate = new Date();
   yesterdayDate.setDate(yesterdayDate.getDate() - 1);
@@ -183,6 +192,9 @@ export default function BillingListPage() {
       <div className="page-header">
         <h2 className="page-title">Billing & Payments</h2>
         <div className="page-header__actions">
+          <Link to={ROUTES.BILLING_OPD_NEW}>
+            <Button>Generate Bill</Button>
+          </Link>
           <Button
             variant="success"
             onClick={() => {
@@ -192,9 +204,6 @@ export default function BillingListPage() {
           >
             + Collect Payment
           </Button>
-          <Link to={ROUTES.BILLING_OPD_NEW}>
-            <Button>Generate Bill</Button>
-          </Link>
         </div>
       </div>
 

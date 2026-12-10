@@ -1,5 +1,5 @@
-import { Modal, Button, MoneyAmount } from '@/shared/components/common';
-import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { Modal, Button } from '@/shared/components/common';
+import { formatOpdBillCurrency } from '@/features/opd/billing/utils/opdBillCurrency';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 /**
@@ -70,13 +70,13 @@ export default function OpdBillConfirmDialog({
         <div className="opd-bill-confirm__row">
           <dt>Bill amount</dt>
           <dd>
-            <MoneyAmount amount={summary.grandTotal} strong />
+            <strong>{formatOpdBillCurrency(summary.grandTotal)}</strong>
           </dd>
         </div>
         {Number(summary.outstanding) > 0.01 ? (
           <div className="opd-bill-confirm__row">
             <dt>Outstanding</dt>
-            <dd>{formatCurrency(summary.outstanding)}</dd>
+            <dd>{formatOpdBillCurrency(summary.outstanding)}</dd>
           </div>
         ) : null}
         {summary.todayBillCount > 0 ? (

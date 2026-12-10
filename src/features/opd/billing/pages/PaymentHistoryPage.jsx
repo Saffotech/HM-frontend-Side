@@ -37,10 +37,9 @@ export default function PaymentHistoryPage() {
     page,
   });
 
-  const summary = data?.summary;
   const payments = data?.payments ?? [];
   const pagination = data?.pagination;
-
+  const summary = data?.summary;
   const { sorted, sortKey, sortDir, toggleSort } = useTableSort(payments, 'dateSort', 'desc');
 
   useEffect(() => {
@@ -51,9 +50,9 @@ export default function PaymentHistoryPage() {
     if (activeFilter === 'Insurance') setActiveFilter('all');
   }, [activeFilter]);
 
-  const totalPages = pagination?.totalPages ?? 1;
-  const totalItems = pagination?.totalItems ?? sorted.length;
   const pageSize = PAYMENT_HISTORY_PAGE_SIZE;
+  const totalItems = pagination?.totalItems ?? sorted.length;
+  const totalPages = pagination?.totalPages ?? 1;
 
   const cards = [
     {

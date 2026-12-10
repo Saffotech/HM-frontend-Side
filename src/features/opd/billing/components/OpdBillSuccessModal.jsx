@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Printer, LayoutList } from 'lucide-react';
-import { Button, Modal, MoneyAmount } from '@/shared/components/common';
+import { Button, Modal } from '@/shared/components/common';
+import { formatOpdBillCurrency } from '@/features/opd/billing/utils/opdBillCurrency';
 import { ROUTES } from '@/shared/constants';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 
@@ -55,20 +56,20 @@ export default function OpdBillSuccessModal({ successBill, onClose }) {
             <div>
               <dt>Grand total</dt>
               <dd>
-                <MoneyAmount amount={successBill.grandTotal} strong />
+                <strong>{formatOpdBillCurrency(successBill.grandTotal)}</strong>
               </dd>
             </div>
             <div>
               <dt>Amount received</dt>
               <dd>
-                <MoneyAmount amount={successBill.paid} />
+                <span>{formatOpdBillCurrency(successBill.paid)}</span>
               </dd>
             </div>
             {successBill.balance > 0 && (
               <div className="bill-success-modal__details--due">
                 <dt>Balance due</dt>
                 <dd>
-                  <MoneyAmount amount={successBill.balance} strong />
+                  <strong>{formatOpdBillCurrency(successBill.balance)}</strong>
                 </dd>
               </div>
             )}

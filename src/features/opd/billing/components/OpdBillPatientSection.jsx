@@ -1,18 +1,8 @@
 import { AlertTriangle } from 'lucide-react';
 import { Label, SearchableSelect } from '@/shared/components/common';
-import { formatCurrency } from '@/shared/utils/formatCurrency';
 import OpdBillBillingContextPanel from '@/features/opd/billing/components/OpdBillBillingContextPanel';
 import OpdBillExistingBillAlert from '@/features/opd/billing/components/OpdBillExistingBillAlert';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
-
-function ContextField({ label, children }) {
-  if (children == null || children === '') return null;
-  return (
-    <div>
-      <span>{label}:</span> <strong>{children}</strong>
-    </div>
-  );
-}
 
 export default function OpdBillPatientSection({
   patientOptions,
@@ -23,14 +13,8 @@ export default function OpdBillPatientSection({
   fieldErrors,
   selectedPatient,
   service,
+  hasBillAppointment,
   patientApptsFetched,
-  serviceReady,
-  departments = [],
-  doctors = [],
-  deptId,
-  doctorId,
-  onDeptChange,
-  onDoctorChange,
   billingContext,
   duplicateBills,
   existingBillAcknowledged,
@@ -46,102 +30,105 @@ export default function OpdBillPatientSection({
     (duplicateBills?.length ?? 0) > 0;
 
   return (
-    <>
-      <div className="field-block">
-        <Label>Select Patient *</Label>
-        <SearchableSelect
-          options={patientOptions}
-          value={patientId}
-          onChange={onPatientChange}
-          onSearchChange={onPatientSearchChange}
-          serverFiltered={patientSearchSynced}
-          placeholder="Search by Name, Phone, or Patient ID..."
-          className="max-w-lg"
-          clearOnEmptyBlur
-          error={fieldErrors.patientId}
-        />
-        {fieldErrors.amount && (
-          <span className="field__error">{fieldErrors.amount}</span>
-        )}
+    <section className="opd-bill-section opd-bill-section--patient">
+      <div className="opd-bill-section__heading">
+        <span className="opd-bill-section__number">01</span>
+        <h2>Patient &amp; appointment</h2>
       </div>
-
-      {selectedPatient && (
-        <>
-          <div className="patient-info-card">
-            <div className="patient-info-card__avatar">
-              {(selectedPatient.name || '?').charAt(0)}
-            </div>
-            <div className="patient-info-card__grid">
-              <ContextField label="Name">{selectedPatient.name}</ContextField>
-              <ContextField label="Patient ID">{selectedPatient.id}</ContextField>
-              {phone ? <ContextField label="Phone Number">{phone}</ContextField> : null}
-              <ContextField label="Doctor">{formatPersonName(service?.doctorName)}</ContextField>
+      <div className="opd-bill-section__body">
+        <div className="opd-bill-patient-layout">
+          <div className="opd-bill-patient-layout__controls">
+            <div className="field-block">
+              <Label>Select Patient *</Label>
+              <SearchableSelect
+                options={patientOptions}
+                value={patientId}
+                onChange={onPatientChange}
+                onSearchChange={onPatientSearchChange}
+                serverFiltered={patientSearchSynced}
+                placeholder="Search by Name, Phone, or Patient ID..."
+                className="max-w-lg"
+                clearOnEmptyBlur
+                error={fieldErrors.patientId}
+              />
+              {fieldErrors.amount && (
+                <span className="field__error">{fieldErrors.amount}</span>
+              )}
             </div>
           </div>
 
-          <OpdBillBillingContextPanel
-            billingContext={billingContext}
-            onOpenOutstanding={onOpenOutstanding}
-            onOpenBill={onOpenBill}
-          />
-
-          {selectedPatient && !patientApptsFetched && (
-            <p className="opd-bill__service-hint text-muted">Loading appointment details…</p>
-          )}
-          {selectedPatient && patientApptsFetched && !serviceReady && (
-            <>
-              <div className="opd-alert opd-alert--warn" role="status">
-                <AlertTriangle size={18} aria-hidden />
-                <span>
-                  No scheduled appointment for this patient. An OPD appointment or visit is required
-                  before generating a bill.
-                </span>
-              </div>
-              <div className="form-grid opd-bill__service-fields">
-                <div className="field-block">
-                  <Label>Department *</Label>
-                  <SearchableSelect
-                    options={departments.map((d) => ({ value: String(d.id), label: d.name }))}
-                    value={deptId}
-                    onChange={onDeptChange}
-                    placeholder="Select department..."
-                    className="max-w-lg"
-                  />
+          <div className="opd-bill-patient-layout__summary">
+            {selectedPatient ? (
+              <>
+                <div className="opd-bill-selected-patient">
+                  <div className="opd-bill-selected-patient__avatar">
+                    {(selectedPatient.name || '?').charAt(0)}
+                  </div>
+                  <div className="opd-bill-selected-patient__details">
+                    <div>
+                      <span>Selected patient</span>
+                      <strong>{selectedPatient.name}</strong>
+                    </div>
+                    <div>
+                      <span>Patient ID</span>
+                      <strong>{selectedPatient.id}</strong>
+                    </div>
+                    {phone ? (
+                      <div>
+                        <span>Phone number</span>
+                        <strong>{phone}</strong>
+                      </div>
+                    ) : null}
+                    {service?.doctorName ? (
+                      <div>
+                        <span>Doctor</span>
+                        <strong>{formatPersonName(service.doctorName)}</strong>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="field-block">
-                  <Label>Doctor *</Label>
-                  <SearchableSelect
-                    options={doctors
-                      .filter((d) => !deptId || String(d.deptId) === String(deptId))
-                      .map((d) => ({
-                        value: String(d.id),
-                        label: formatPersonName(d.name).startsWith('Dr.') ? formatPersonName(d.name) : `Dr. ${formatPersonName(d.name)}`,
-                        sublabel: d.specialization
-                          ? `${d.specialization} — ${formatCurrency(d.fee)}`
-                          : formatCurrency(d.fee),
-                      }))}
-                    value={doctorId}
-                    onChange={onDoctorChange}
-                    disabled={!deptId}
-                    placeholder="Select doctor..."
-                    className="max-w-lg"
-                  />
-                </div>
-              </div>
-            </>
-          )}
 
-          {showExistingWarning ? (
-            <OpdBillExistingBillAlert
+              </>
+            ) : null}
+          </div>
+
+          {selectedPatient ? (
+            <OpdBillBillingContextPanel
               billingContext={billingContext}
-              duplicateBills={duplicateBills}
-              acknowledged={existingBillAcknowledged}
-              onAcknowledge={onAcknowledgeExistingBill}
+              onOpenOutstanding={onOpenOutstanding}
               onOpenBill={onOpenBill}
             />
           ) : null}
-        </>
-      )}
-    </>
+
+          {selectedPatient && (showExistingWarning || (patientApptsFetched && !hasBillAppointment)) ? (
+            <div className="opd-bill-patient-layout__notices">
+              {showExistingWarning ? (
+                <OpdBillExistingBillAlert
+                  billingContext={billingContext}
+                  duplicateBills={duplicateBills}
+                  acknowledged={existingBillAcknowledged}
+                  onAcknowledge={onAcknowledgeExistingBill}
+                  onOpenBill={onOpenBill}
+                />
+              ) : null}
+              {patientApptsFetched && !hasBillAppointment ? (
+                <div className="opd-alert opd-alert--warn opd-bill-appointment-warning" role="alert">
+                  <AlertTriangle size={16} aria-hidden />
+                  <span>No appointment for this patient</span>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        {selectedPatient && (
+          <>
+            {!patientApptsFetched ? (
+              <p className="opd-bill__service-hint text-muted">Loading appointment details…</p>
+            ) : null}
+          </>
+        )}
+      </div>
+    </section>
   );
 }

@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
-import { Button, MoneyAmount } from '@/shared/components/common';
+import { Button } from '@/shared/components/common';
+import { formatOpdBillCurrency } from '@/features/opd/billing/utils/opdBillCurrency';
 
 export default function OpdBillItemsStepFooter({
   subtotal,
@@ -14,15 +15,15 @@ export default function OpdBillItemsStepFooter({
       <div className="opd-bill-items-footer__totals">
         <div className="opd-bill-items-footer__row">
           <span>Subtotal</span>
-          <MoneyAmount amount={subtotal} />
+          <span>{formatOpdBillCurrency(subtotal)}</span>
         </div>
         <div className="opd-bill-items-footer__row">
           <span>Tax ({Number.isFinite(Number(gstPercent)) ? Number(gstPercent) : 5}%)</span>
-          <MoneyAmount amount={tax} />
+          <span>{formatOpdBillCurrency(tax)}</span>
         </div>
         <div className="opd-bill-items-footer__row opd-bill-items-footer__row--total">
           <span>Grand Total</span>
-          <MoneyAmount amount={grandTotal} strong />
+          <strong>{formatOpdBillCurrency(grandTotal)}</strong>
         </div>
       </div>
       <Button

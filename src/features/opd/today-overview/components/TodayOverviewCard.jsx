@@ -3,6 +3,7 @@ import { ChevronRight, CalendarClock } from 'lucide-react';
 import { useOpdDashboardQuery } from '@/shared/hooks/queries/useOpdDashboardQuery';
 import { MoneyAmount, Skeleton } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
+import { getTodayRangeIso } from '@/shared/utils/opdDates';
 import './TodayOverviewCard.css';
 
 /**
@@ -11,25 +12,26 @@ import './TodayOverviewCard.css';
  */
 export default function TodayOverviewCard() {
   const { data: dashboard, isLoading } = useOpdDashboardQuery();
+  const today = getTodayRangeIso().dateKey;
 
   const rows = [
     {
       key: 'visits',
       label: "Today's Visits",
       value: dashboard?.visitsToday ?? 0,
-      to: `${ROUTES.PATIENTS}?registered=today`,
+      to: `${ROUTES.APPOINTMENTS}?date=${today}`,
     },
     {
       key: 'bills',
       label: 'Bills Generated',
       value: dashboard?.todayBillsCount ?? 0,
-      to: ROUTES.BILLING,
+      to: `${ROUTES.BILLING}?dateScope=Today`,
     },
     {
       key: 'collected',
       label: 'Collected Today',
       value: <MoneyAmount amount={dashboard?.todayCollected ?? 0} exact />,
-      to: ROUTES.PAYMENT_HISTORY,
+      to: `${ROUTES.BILLING}?dateScope=Today`,
     },
     {
       key: 'pending',

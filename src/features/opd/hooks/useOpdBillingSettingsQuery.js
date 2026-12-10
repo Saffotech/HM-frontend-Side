@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { getOpdBillingSettings } from '@/features/opd/api/opdSettings';
 import { mapOpdSettingsApiResponse } from '@/shared/api/services/adminOpdSettings';
 import { queryKeys } from '@/shared/api/queryKeys';
-import { QUICK_BILL_ITEMS } from '@/shared/constants/billing';
 import { TAX_RATE } from '@/shared/constants';
 
 /**
@@ -123,7 +122,7 @@ export function useOpdPricingControls() {
         price: Number(item.price) || 0,
       }));
     }
-    return QUICK_BILL_ITEMS.map((item) => ({ ...item }));
+    return [];
   })();
 
   return {

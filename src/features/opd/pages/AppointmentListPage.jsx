@@ -73,7 +73,10 @@ export default function AppointmentListPage() {
     const next = searchParams.get('q');
     if (next) setSearch(next);
   }, [searchParams]);
-  const [filterDate, setFilterDate] = useState('');
+  const [filterDate, setFilterDate] = useState(() => searchParams.get('date') || '');
+  useEffect(() => {
+    setFilterDate(searchParams.get('date') || '');
+  }, [searchParams]);
   const [filterDept, setFilterDept] = useState('All');
   const [filterDoc, setFilterDoc] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');

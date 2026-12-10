@@ -45,13 +45,13 @@ export default function OpdBillExistingBillAlert({
         <p className="opd-alert__title">
           <AlertTriangle size={16} aria-hidden className="opd-alert__title-icon" />
           {billingContext?.appointmentHasBill && billLabel
-            ? `This appointment already has Bill #${billLabel}`
+            ? `Bill #${billLabel} already exists for this appointment`
             : billLabel
               ? `Patient already has Bill #${billLabel}`
               : 'Patient already has a bill for today'}
         </p>
         <Button type="button" size="sm" onClick={onAcknowledge}>
-          Create New Bill Anyway
+          {billingContext?.appointmentHasBill ? 'Create Another Bill' : 'Create New Bill Anyway'}
         </Button>
       </div>
     </div>

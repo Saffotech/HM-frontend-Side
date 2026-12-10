@@ -1,96 +1,104 @@
-import { Plus, X } from 'lucide-react';
-import { Button, Input, Label, Select, MoneyAmount } from '@/shared/components/common';
-import { QUICK_BILL_ITEMS } from '@/shared/constants/billing';
-import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { useCallback } from 'react';
+import { Trash2 } from 'lucide-react';
+import { Button, Input } from '@/shared/components/common';
+import OpdBillServiceDescriptionInput from './OpdBillServiceDescriptionInput';
+import { formatOpdBillCurrency } from '@/features/opd/billing/utils/opdBillCurrency';
 
 export default function OpdBillItemsTable({
   items,
   itemsScrollRef,
-  quickAddSelection,
-  onQuickAddSelect,
+  services = [],
+  servicesLoading = false,
+  servicesError = false,
+  focusRowId,
+  onFocusHandled,
   onUpdateItem,
+  onSelectService,
   onRemoveItem,
-  onAddItem,
-  billItems = QUICK_BILL_ITEMS,
   allowManualPriceEntry = true,
 }) {
-  const catalog = billItems?.length ? billItems : QUICK_BILL_ITEMS;
+  const handleDescriptionFocused = useCallback(() => {
+    if (focusRowId) onFocusHandled?.(focusRowId);
+  }, [focusRowId, onFocusHandled]);
 
   return (
     <div className="items-table-wrap">
-      <div className="items-table-wrap__top">
-        <div className="opd-quick-add-row">
-          <Label className="opd-quick-add-row__label">Quick Add Items</Label>
-          <Select
-            value={quickAddSelection}
-            onChange={onQuickAddSelect}
-            placeholder="Choose item to add..."
-            options={[
-              { value: '', label: 'Choose item to add...' },
-              ...catalog.map((qi) => ({
-                value: qi.name,
-                label: `${qi.name} (${formatCurrency(qi.price)})`,
-              })),
-            ]}
-            className="opd-quick-add-row__select"
-          />
-        </div>
-      </div>
-
       <div className="items-table-wrap__scroll" ref={itemsScrollRef}>
-        <table className="data-table data-table--stack">
+        <table className="data-table data-table--stack opd-bill-items-table">
+          <colgroup>
+            <col className="opd-bill-items-table__description" />
+            <col className="opd-bill-items-table__qty" />
+            <col className="opd-bill-items-table__price" />
+            <col className="opd-bill-items-table__subtotal" />
+            <col className="opd-bill-items-table__remove" />
+          </colgroup>
           <thead>
             <tr>
-              <th>Item</th>
-              <th>Qty</th>
-              <th>Unit Price</th>
-              <th>Subtotal</th>
-              <th />
+              <th scope="col">Description</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Unit Price</th>
+              <th scope="col">Subtotal</th>
+              <th scope="col" className="opd-bill-items-table__action-heading">Action</th>
             </tr>
           </thead>
           <tbody>
             {items.map((item) => (
               <tr key={item.id}>
-                <td data-label="Item">
-                  <Input
+                <td data-label="Description">
+                  <OpdBillServiceDescriptionInput
                     value={item.name}
-                    onChange={(e) => onUpdateItem(item.id, 'name', e.target.value)}
-                    placeholder="Description"
-                    disabled={!allowManualPriceEntry && Boolean(item.fromCatalog)}
+                    services={services}
+                    servicesLoading={servicesLoading}
+                    servicesError={servicesError}
+                    autoFocus={item.id === focusRowId}
+                    onChange={(value) => onUpdateItem(item.id, 'name', value)}
+                    onSelectService={(service) => onSelectService(item.id, service)}
+                    onAutoFocusHandled={handleDescriptionFocused}
                   />
                 </td>
                 <td data-label="Qty">
                   <Input
+                    className="opd-bill-items-table__qty-input"
                     type="number"
                     min={1}
+                    step={1}
                     value={item.qty}
                     onChange={(e) => onUpdateItem(item.id, 'qty', Number(e.target.value))}
                   />
                 </td>
                 <td data-label="Unit Price">
-                  <Input
-                    type="number"
-                    min={0}
-                    value={item.unitPrice}
-                    onChange={(e) =>
-                      onUpdateItem(item.id, 'unitPrice', Number(e.target.value))
-                    }
-                    disabled={!allowManualPriceEntry}
-                    readOnly={!allowManualPriceEntry}
-                  />
+                  <div className="opd-bill-items-table__price-input">
+                    <span aria-hidden="true">₹</span>
+                    <Input
+                      className="opd-bill-items-table__price-field"
+                      type="number"
+                      min={0}
+                      step="0.01"
+                      value={item.unitPrice}
+                      onChange={(e) =>
+                        onUpdateItem(item.id, 'unitPrice', Number(e.target.value))
+                      }
+                      disabled={!allowManualPriceEntry}
+                      readOnly={!allowManualPriceEntry}
+                    />
+                  </div>
                 </td>
                 <td className="col-money" data-label="Subtotal">
-                  <MoneyAmount amount={item.qty * item.unitPrice} strong />
+                  <div className="opd-bill-items-table__subtotal-value">
+                    <strong>{formatOpdBillCurrency(item.qty * item.unitPrice)}</strong>
+                  </div>
                 </td>
-                <td data-label="Remove">
+                <td data-label="Action">
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
                     onClick={() => onRemoveItem(item.id)}
                     disabled={items.length === 1}
+                    aria-label={`Remove ${item.name || 'blank'} service row`}
+                    className="opd-bill-items-table__delete"
                   >
-                    <X size={16} />
+                    <Trash2 size={16} aria-hidden />
                   </Button>
                 </td>
               </tr>
@@ -99,17 +107,6 @@ export default function OpdBillItemsTable({
         </table>
       </div>
 
-      <div className="items-table-wrap__bottom">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onAddItem}
-          disabled={!allowManualPriceEntry}
-        >
-          <Plus size={16} /> Add Row
-        </Button>
-      </div>
     </div>
   );
 }
