@@ -17,6 +17,7 @@ export function usePatientsQuery(options = {}) {
     search,
     page,
     limit = DEFAULT_PAGE_SIZE,
+    forBillSearch = false,
     enabled = true,
     staleTime,
     refetchOnWindowFocus,
@@ -24,7 +25,13 @@ export function usePatientsQuery(options = {}) {
   } = options;
   const token = useQueryToken();
   const normalizedSearch = normalizePatientListSearch(search);
-  const filters = { fetchAll, search: normalizedSearch, page, limit };
+  const filters = {
+    fetchAll,
+    search: normalizedSearch,
+    page,
+    limit,
+    forBillSearch: Boolean(forBillSearch),
+  };
 
   return useQuery({
     queryKey: queryKeys.patients.list(filters),
@@ -33,15 +40,18 @@ export function usePatientsQuery(options = {}) {
     refetchOnWindowFocus,
     placeholderData: keepPrevious ? keepPreviousData : undefined,
     queryFn: async () => {
-      if (fetchAll) {
-        return patientsApi.listPatientsAll(token, { search: normalizedSearch });
-      }
-      const result = await patientsApi.listPatientsPage(token, {
+      const request = {
         search: normalizedSearch,
+        for_bill_search: forBillSearch ? true : undefined,
+      };
+      if (fetchAll) {
+        return patientsApi.listPatientsAll(token, request);
+      }
+      return patientsApi.listPatientsPage(token, {
+        ...request,
         page,
         limit,
       });
-      return result;
     },
   });
 }

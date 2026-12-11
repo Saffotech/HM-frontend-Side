@@ -69,6 +69,7 @@ export default function OpdBillPage() {
     search: debouncedPatientSearch || undefined,
     page: 1,
     limit: PATIENT_PAGE_SIZE,
+    forBillSearch: true,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
     keepPreviousData: true,
@@ -107,7 +108,6 @@ export default function OpdBillPage() {
   const prevItemsCountRef = useRef(1);
   const prefillDoneForPatientRef = useRef(null);
   const [billAppointment, setBillAppointment] = useState(null);
-  const [existingBillAcknowledged, setExistingBillAcknowledged] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [billStep, setBillStep] = useState('items');
   const pendingBillRef = useRef(null);
@@ -141,12 +141,15 @@ export default function OpdBillPage() {
       patientDbId: selectedPatient?.dbId,
       page: 1,
       limit: 20,
+      forBillSearch: true,
       enabled: Boolean(selectedPatient?.dbId || selectedPatient?.id),
     });
   const patientAppointments = asAppointmentList(patientApptsData);
   const appointmentDbId = Number(billAppointment?.dbId);
   const hasBillAppointment =
     Number.isSafeInteger(appointmentDbId) && appointmentDbId > 0;
+  const outstandingBalance = Number(patientProfile?.summary?.outstanding ?? 0);
+  const hasOutstandingDues = outstandingBalance > 0.01;
   const admissionStatusReady =
     patientProfileQuery.isSuccess &&
     !patientProfileQuery.isFetching &&
@@ -165,7 +168,10 @@ export default function OpdBillPage() {
     !patientProfileQuery.isError &&
     !admissionStatusReady;
   const billGenerationBlocked =
-    !hasBillAppointment || !admissionStatusReady || hasActiveIpdAdmission;
+    !hasBillAppointment ||
+    !admissionStatusReady ||
+    hasActiveIpdAdmission ||
+    hasOutstandingDues;
 
   // Keep lightweight today bills fetch; profile covers outstanding + recent history.
   const { data: todayBillsData } = useBillsQuery({
@@ -232,10 +238,11 @@ export default function OpdBillPage() {
         badge: p.id,
       })),
     ];
-    // Keep selected patient visible even if search/page refetch omits them
-    // (prevents Select Patient label flicker).
+    // Only keep a preselected patient in the dropdown after confirming an eligible appointment.
     if (
       displayPatient?.id &&
+      patientApptsFetched &&
+      hasBillAppointment &&
       !opts.some((o) => String(o.value) === String(displayPatient.id))
     ) {
       opts.splice(1, 0, {
@@ -246,7 +253,7 @@ export default function OpdBillPage() {
       });
     }
     return opts;
-  }, [patients, displayPatient]);
+  }, [patients, displayPatient, patientApptsFetched, hasBillAppointment]);
 
   const handlePatientSearchChange = useCallback((term) => {
     setPatientSearch((prev) => (prev === term ? prev : term));
@@ -262,7 +269,6 @@ export default function OpdBillPage() {
     setDoctorId('');
     prefillDoneForPatientRef.current = null;
     setBillAppointment(null);
-    setExistingBillAcknowledged(false);
     setConfirmOpen(false);
     setBillStep('items');
     pendingBillRef.current = null;
@@ -309,7 +315,6 @@ export default function OpdBillPage() {
     setBillAppointment(null);
     setItems([createEmptyBillLineRow()]);
     setFocusItemId(null);
-    setExistingBillAcknowledged(false);
     setBillStep('items');
     if (fieldErrors.patientId) {
       setFieldErrors((prev) => {
@@ -336,8 +341,13 @@ export default function OpdBillPage() {
   );
 
   const handleOpenOutstanding = useCallback(() => {
+    const pid = selectedPatient?.id;
+    if (pid) {
+      navigate(`${ROUTES.BILLING}?patientId=${encodeURIComponent(pid)}`);
+      return;
+    }
     navigate(ROUTES.BILLING);
-  }, [navigate]);
+  }, [navigate, selectedPatient?.id]);
 
   const addItem = () => {
     const newItem = createEmptyBillLineRow();
@@ -397,6 +407,12 @@ export default function OpdBillPage() {
     }
     if (hasActiveIpdAdmission) {
       toast.error('OPD billing is not allowed because this patient currently has an active IPD admission.');
+      return false;
+    }
+    if (hasOutstandingDues) {
+      toast.error(
+        `Clear outstanding balance of ${formatOpdBillCurrency(outstandingBalance)} before generating a new bill.`
+      );
       return false;
     }
     if (!deptId || !doctorId) {
@@ -511,6 +527,13 @@ export default function OpdBillPage() {
               : 'Bill saved — payment pending'
         );
       },
+      onError: (err) => {
+        const detail = String(err?.detail ?? err?.message ?? '');
+        if (/outstanding/i.test(detail)) {
+          patientProfileQuery.refetch();
+          setConfirmOpen(false);
+        }
+      },
     });
   };
 
@@ -587,8 +610,6 @@ export default function OpdBillPage() {
               patientApptsFetched={patientApptsFetched}
               billingContext={billingContext}
               duplicateBills={duplicateBills}
-              existingBillAcknowledged={existingBillAcknowledged}
-              onAcknowledgeExistingBill={() => setExistingBillAcknowledged(true)}
               onOpenBill={handleOpenBill}
               onOpenOutstanding={handleOpenOutstanding}
             />

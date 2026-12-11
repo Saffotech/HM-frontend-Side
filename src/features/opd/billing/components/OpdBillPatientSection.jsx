@@ -2,6 +2,7 @@ import { AlertTriangle } from 'lucide-react';
 import { Label, SearchableSelect } from '@/shared/components/common';
 import OpdBillBillingContextPanel from '@/features/opd/billing/components/OpdBillBillingContextPanel';
 import OpdBillExistingBillAlert from '@/features/opd/billing/components/OpdBillExistingBillAlert';
+import { formatOpdBillCurrency } from '@/features/opd/billing/utils/opdBillCurrency';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function OpdBillPatientSection({
@@ -17,12 +18,12 @@ export default function OpdBillPatientSection({
   patientApptsFetched,
   billingContext,
   duplicateBills,
-  existingBillAcknowledged,
-  onAcknowledgeExistingBill,
   onOpenBill,
   onOpenOutstanding,
 }) {
   const phone = selectedPatient?.phone;
+  const outstanding = Number(billingContext?.outstanding ?? 0);
+  const hasOutstandingDues = outstanding > 0.01;
 
   const showExistingWarning =
     Boolean(billingContext?.openTodayCount) ||
@@ -100,14 +101,22 @@ export default function OpdBillPatientSection({
             />
           ) : null}
 
-          {selectedPatient && (showExistingWarning || (patientApptsFetched && !hasBillAppointment)) ? (
+          {selectedPatient && (hasOutstandingDues || showExistingWarning || (patientApptsFetched && !hasBillAppointment)) ? (
             <div className="opd-bill-patient-layout__notices">
+              {hasOutstandingDues ? (
+                <div className="opd-alert opd-alert--warn" role="alert">
+                  <AlertTriangle size={16} aria-hidden />
+                  <span>
+                    Bill generation is blocked until the outstanding balance of{' '}
+                    {formatOpdBillCurrency(outstanding)} is cleared. Use Outstanding Balance to
+                    collect payment on unpaid bills.
+                  </span>
+                </div>
+              ) : null}
               {showExistingWarning ? (
                 <OpdBillExistingBillAlert
                   billingContext={billingContext}
                   duplicateBills={duplicateBills}
-                  acknowledged={existingBillAcknowledged}
-                  onAcknowledge={onAcknowledgeExistingBill}
                   onOpenBill={onOpenBill}
                 />
               ) : null}

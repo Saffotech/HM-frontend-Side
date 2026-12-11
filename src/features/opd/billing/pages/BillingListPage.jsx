@@ -77,15 +77,25 @@ function groupBillsByPatient(bills) {
 export default function BillingListPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [search, setSearch] = useState('');
+  const patientIdParam = (searchParams.get('patientId') || '').trim();
+  const outstandingPatientMode = Boolean(patientIdParam);
+  const [search, setSearch] = useState(() => patientIdParam || '');
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   const statusParam = searchParams.get('status');
   const [statusFilter, setStatusFilter] = useState(() =>
-    STATUS_FILTERS.includes(statusParam) ? statusParam : 'All'
+    outstandingPatientMode
+      ? 'All'
+      : STATUS_FILTERS.includes(statusParam)
+        ? statusParam
+        : 'All'
   );
   const dateScopeParam = searchParams.get('dateScope');
   const [dateScope, setDateScope] = useState(() => (
-    DATE_SCOPES.includes(dateScopeParam) ? dateScopeParam : 'All'
+    outstandingPatientMode
+      ? 'All'
+      : DATE_SCOPES.includes(dateScopeParam)
+        ? dateScopeParam
+        : 'All'
   ));
   const [customDate, setCustomDate] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -96,34 +106,56 @@ export default function BillingListPage() {
   const [printGroup, setPrintGroup] = useState(null);
 
   useEffect(() => {
+    if (patientIdParam) {
+      setSearch(patientIdParam);
+      setDateScope('All');
+      setStatusFilter('All');
+      setCustomDate('');
+      setDateFrom('');
+      setDateTo('');
+      return;
+    }
     const nextDateScope = searchParams.get('dateScope');
     if (DATE_SCOPES.includes(nextDateScope)) setDateScope(nextDateScope);
-  }, [searchParams]);
+  }, [searchParams, patientIdParam]);
   const pageSize = BILLS_PAGE_SIZE;
   const yesterdayDate = new Date();
   yesterdayDate.setDate(yesterdayDate.getDate() - 1);
   const yesterdayStr = formatBillDate(yesterdayDate);
-  const useClientDateFilter = dateScope === 'Yesterday' || dateScope === 'Custom';
+  const useClientDateFilter =
+    !outstandingPatientMode && (dateScope === 'Yesterday' || dateScope === 'Custom');
   const rangeFromIso =
-    dateScope === 'Range' && dateFrom
+    !outstandingPatientMode && dateScope === 'Range' && dateFrom
       ? getLocalDayRangeIso(new Date(dateFrom)).dateFrom
       : undefined;
   const rangeToIso =
-    dateScope === 'Range' && dateTo
+    !outstandingPatientMode && dateScope === 'Range' && dateTo
       ? getLocalDayRangeIso(new Date(dateTo)).dateTo
       : undefined;
 
   const { data, isLoading, isError, error } = useBillsQuery({
     fetchAll: true,
     search: debouncedSearch || undefined,
-    today_only: dateScope === 'Today',
+    today_only: outstandingPatientMode ? false : dateScope === 'Today',
     from_date: rangeFromIso,
     to_date: rangeToIso,
-    status: statusFilter === 'All' ? undefined : STATUS_TO_API[statusFilter],
+    status: outstandingPatientMode
+      ? undefined
+      : statusFilter === 'All'
+        ? undefined
+        : STATUS_TO_API[statusFilter],
   });
 
   const bills = asBillList(data);
   const filtered = bills.filter((b) => {
+    if (outstandingPatientMode) {
+      const status = String(b.status ?? '').toLowerCase();
+      if (status === 'cancelled') return false;
+      if (!(Number(b.balance) > 0.01)) return false;
+      const billPatientId = String(b.patientId ?? b.patientUid ?? '').trim();
+      if (billPatientId && billPatientId !== patientIdParam) return false;
+      return true;
+    }
     if (!useClientDateFilter) return true;
     const customDateStr = customDate ? formatBillDate(new Date(customDate)) : '';
     if (dateScope === 'Yesterday') return b.date === yesterdayStr;

@@ -23,39 +23,38 @@ function appointmentScheduledTime(appt) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-function isNonCancelled(appt) {
-  const status = String(appt?.status ?? '').toLowerCase();
-  return status !== 'cancelled';
+function isBillSearchEligibleStatus(appt) {
+  const status = String(appt?.status ?? '');
+  return status === 'Scheduled' || status === 'Completed';
 }
 
 /**
- * Pick the best appointment to prefill department/doctor on Generate Bill.
- * 1) Closest upcoming Scheduled/Waiting on or after today
- * 2) Latest any non-cancelled appointment
+ * Pick the best billable appointment to prefill department/doctor.
+ * Expects appointments already filtered by list_filter=bill_search when available.
+ * Only Scheduled or Completed rows are eligible — never cancelled/waiting/other.
  */
 export function pickAppointmentForBillPrefill(appointments = []) {
-  const list = (appointments ?? []).filter(isNonCancelled);
+  const list = (appointments ?? []).filter(isBillSearchEligibleStatus);
   if (!list.length) return null;
 
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
 
-  const upcoming = list
+  const upcomingScheduled = list
     .filter((appt) => {
-      const status = String(appt.status ?? '');
-      if (status !== 'Scheduled' && status !== 'Waiting') return false;
+      if (String(appt.status ?? '') !== 'Scheduled') return false;
       const at = appointmentScheduledTime(appt);
       return at && at >= todayStart;
     })
     .sort((a, b) => appointmentScheduledTime(a) - appointmentScheduledTime(b));
 
-  if (upcoming.length) return upcoming[0];
+  if (upcomingScheduled.length) return upcomingScheduled[0];
 
   const latest = [...list]
     .filter((appt) => appointmentScheduledTime(appt))
     .sort((a, b) => appointmentScheduledTime(b) - appointmentScheduledTime(a));
 
-  return latest[0] ?? null;
+  return latest[0] ?? list[0] ?? null;
 }
 
 export function resolveServiceFromAppointment(appointment, patient, refs = {}) {

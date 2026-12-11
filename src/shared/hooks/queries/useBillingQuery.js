@@ -97,7 +97,10 @@ export function useCollectPaymentMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.appointments.all });
       queryClient.invalidateQueries({ queryKey: ['appointments', 'list'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.appointments.today });
+      // Refresh patient outstanding balance used by Generate Bill pay-first gate.
+      queryClient.invalidateQueries({ queryKey: ['patients', 'profile'] });
       await queryClient.refetchQueries({ queryKey: ['appointments', 'list'], type: 'active' });
+      await queryClient.refetchQueries({ queryKey: ['patients', 'profile'], type: 'active' });
     },
     onError: mutationOnError,
   });

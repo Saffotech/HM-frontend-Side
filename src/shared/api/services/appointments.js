@@ -179,9 +179,29 @@ function matchesPatientAppointment(appt, patientUid, patientDbId) {
 /** Paginated slice of appointments for one patient (scans API pages, capped). */
 export async function listAppointmentsForPatientPage(
   token,
-  { patientUid, patientDbId, page = 1, limit = 20, maxScanPages = 15 } = {}
+  {
+    patientUid,
+    patientDbId,
+    page = 1,
+    limit = 20,
+    maxScanPages = 15,
+    forBillSearch = false,
+  } = {}
 ) {
   const patientPageSize = limit;
+
+  // Generate Bill: ask the backend for billable appointments only.
+  if (forBillSearch && patientDbId != null && !Number.isNaN(Number(patientDbId))) {
+    return listAppointmentsPage(token, {
+      patient_id: Number(patientDbId),
+      list_filter: 'bill_search',
+      page,
+      limit: patientPageSize,
+      sort: 'scheduled_at',
+      order: 'desc',
+    });
+  }
+
   const neededStart = (page - 1) * patientPageSize;
   const neededEnd = neededStart + patientPageSize;
   const matched = [];

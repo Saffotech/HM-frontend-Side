@@ -5,13 +5,28 @@ export function getMyModuleAccess() {
 }
 
 export function setMyActiveModuleDepartment(moduleKey, departmentId) {
+  const parsedId = Number(departmentId);
+  if (!Number.isSafeInteger(parsedId) || parsedId <= 0) {
+    const error = new Error('Choose a valid department before switching.');
+    error.status = 422;
+    error.code = 'INVALID_DEPARTMENT_ID';
+    return Promise.reject(error);
+  }
+  const key = String(moduleKey || '').trim().toLowerCase();
+  if (!key) {
+    const error = new Error('Module is required to switch department.');
+    error.status = 422;
+    error.code = 'INVALID_MODULE_KEY';
+    return Promise.reject(error);
+  }
+
   return apiClient('/modules/me/active-department', {
     method: 'PUT',
-    body: JSON.stringify({ module_key: moduleKey, department_id: Number(departmentId) }),
+    body: JSON.stringify({ module_key: key, department_id: parsedId }),
   }).then(async () => {
     const access = await getMyModuleAccess();
-    const active = activeModuleDepartment(access, moduleKey);
-    if (String(active?.id) !== String(departmentId)) {
+    const active = activeModuleDepartment(access, key);
+    if (String(active?.id) !== String(parsedId)) {
       const error = new Error(
         'The server accepted the department change but still reports the previous selection. The change was not persisted.',
       );
@@ -26,8 +41,14 @@ export function activeDepartmentSaveError(error) {
   if (error?.code === 'ACTIVE_DEPARTMENT_NOT_PERSISTED') {
     return 'The backend did not persist this department change. Please contact the backend developer to fix the active-department save transaction.';
   }
+  if (error?.code === 'INVALID_DEPARTMENT_ID' || error?.code === 'INVALID_MODULE_KEY') {
+    return error.message;
+  }
   if (error?.status === 404) {
     return 'The connected API does not have the department switch route. Restart the backend with the latest code and check VITE_DEV_API_TARGET.';
+  }
+  if (error?.status >= 500) {
+    return 'Department switch failed on the server. Restart the backend and try again.';
   }
   return error?.message || 'Could not save the active department.';
 }

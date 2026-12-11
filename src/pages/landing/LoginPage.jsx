@@ -45,7 +45,7 @@ const HERO_IMAGE = '/images/hospital-login.png';
 const SLIDES = [
   {
     icon: Activity,
-    title: 'Real-time patient monitoring',
+    title: 'Patient records in one place',
     body: 'Vitals, lab results and care notes in one secure, unified record.',
   },
   {

@@ -38,6 +38,12 @@ export default function ModuleDepartmentSummary({ moduleKey, className = '' }) {
   const changeDepartment = async (event) => {
     const department = departments.find((item) => String(item.id) === event.target.value);
     if (!department || setActiveDepartmentMutation.isPending) return;
+    // Already active on server — keep local UI in sync without another PUT.
+    if (String(serverSelection?.id) === String(department.id)) {
+      setActiveDepartment(department);
+      saveActiveModuleDepartment(userId, moduleKey, department);
+      return;
+    }
     try {
       await setActiveDepartmentMutation.mutateAsync({ moduleKey, departmentId: department.id });
       setActiveDepartment(department);

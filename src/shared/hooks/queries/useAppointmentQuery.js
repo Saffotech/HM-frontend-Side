@@ -75,10 +75,23 @@ export function useAppointmentsQuery(options = {}) {
 }
 
 export function usePatientAppointmentsQuery(
-  { patientUid, patientDbId, page = 1, limit = DEFAULT_PAGE_SIZE, enabled = true } = {}
+  {
+    patientUid,
+    patientDbId,
+    page = 1,
+    limit = DEFAULT_PAGE_SIZE,
+    forBillSearch = false,
+    enabled = true,
+  } = {}
 ) {
   const token = useQueryToken();
-  const filters = { patientUid, patientDbId, page, limit };
+  const filters = {
+    patientUid,
+    patientDbId,
+    page,
+    limit,
+    forBillSearch: Boolean(forBillSearch),
+  };
   return useQuery({
     queryKey: ['appointments', 'patient', filters],
     queryFn: () =>
@@ -87,6 +100,7 @@ export function usePatientAppointmentsQuery(
         patientDbId,
         page,
         limit,
+        forBillSearch,
       }),
     enabled: enabled && Boolean(patientUid || patientDbId),
   });

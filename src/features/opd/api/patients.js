@@ -18,6 +18,8 @@ export async function getPatients(token, params = {}) {
 
     limit: params.limit,
 
+    for_bill_search: params.for_bill_search === true ? true : undefined,
+
   });
 
   return apiClient(`/opd/patients${query}`, { token });
