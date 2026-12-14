@@ -2,7 +2,7 @@
  * Resolve item quantities — backend fields take priority over client calculation.
  */
 
-import { computePrescribedQuantity } from '@/features/pharmacy/utils/prescriptionQuantity';
+import { computePrescribedQuantity } from './prescriptionQuantity.js';
 
 export function hasBackendQuantityFields(item) {
   return item?.quantity_prescribed != null;

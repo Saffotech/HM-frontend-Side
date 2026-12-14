@@ -443,6 +443,22 @@ export function useAddIpdInsurancePaymentMutation() {
       queryClient.invalidateQueries({
         queryKey: insuranceQueryKeys.claim(variables.claimId),
       });
+      queryClient.invalidateQueries({ queryKey: ['ipd', 'insurance', 'bills'] });
+      queryClient.invalidateQueries({ queryKey: ['ipd', 'insurance', 'patients'] });
+      queryClient.invalidateQueries({ queryKey: ['ipd', 'payments'] });
+      if (variables.patientId) {
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.ipd.insuranceBillingBundle(variables.patientId),
+        });
+        queryClient.invalidateQueries({
+          queryKey: insuranceQueryKeys.patient(variables.patientId),
+        });
+      }
+      if (variables.admissionId) {
+        queryClient.invalidateQueries({
+          queryKey: insuranceQueryKeys.admission(variables.admissionId),
+        });
+      }
     },
     onError: mutationOnError,
   });

@@ -2,10 +2,10 @@
  * Add Insurance Payment modal — collects payment details for the claim API.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Modal, Button, DateInput } from '@/shared/components/common';
-import { toast } from '@/shared/utils/toast';
 import { formatCurrency, currencyAmountLabel } from '@/shared/utils/formatCurrency';
+import { validateInsurancePaymentAmount } from '@/features/ipd/utils/insurancePaymentValidation';
 
 const PAYMENT_MODES = [
   'Bank Transfer',
@@ -31,16 +31,25 @@ export default function AddInsurancePaymentModal({
   open,
   onClose,
   outstanding = 0,
+  approvedAmount = 0,
+  receivedAmount = 0,
+  submitting = false,
   onSave,
 }) {
   const [values, setValues] = useState(EMPTY);
   const [error, setError] = useState('');
+  const submitLockRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
     setValues({ ...EMPTY, paymentDate: todayIso() });
     setError('');
+    submitLockRef.current = false;
   }, [open]);
+
+  useEffect(() => {
+    if (!submitting) submitLockRef.current = false;
+  }, [submitting]);
 
   const set = (key, value) => {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -48,16 +57,18 @@ export default function AddInsurancePaymentModal({
   };
 
   const handleClose = () => {
+    if (submitting) return;
     setValues(EMPTY);
     setError('');
     onClose?.();
   };
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    const amount = Number(values.amount);
-    if (!values.amount || Number.isNaN(amount) || amount <= 0) {
-      setError('Enter a valid amount');
+    if (submitting || submitLockRef.current) return;
+    const amountError = validateInsurancePaymentAmount(values.amount, outstanding);
+    if (amountError) {
+      setError(amountError);
       return;
     }
     if (!values.paymentDate) {
@@ -69,15 +80,19 @@ export default function AddInsurancePaymentModal({
       return;
     }
 
-    onSave?.({
-      amount,
-      paymentDate: values.paymentDate,
-      paymentMode: values.paymentMode,
-      reference: values.reference.trim(),
-      remarks: values.remarks.trim(),
-    });
-    toast.success('Insurance payment saved');
-    handleClose();
+    submitLockRef.current = true;
+    try {
+      await onSave?.({
+        amount: Number(values.amount),
+        paymentDate: values.paymentDate,
+        paymentMode: values.paymentMode,
+        reference: values.reference.trim(),
+        remarks: values.remarks.trim(),
+      });
+    } catch (err) {
+      submitLockRef.current = false;
+      setError(err?.message || 'Insurance payment failed');
+    }
   };
 
   return (
@@ -89,11 +104,11 @@ export default function AddInsurancePaymentModal({
       panelClassName="ipd-ins-pay-modal"
       footer={
         <div className="ipd-xfer-modal__actions">
-          <Button type="button" variant="secondary" onClick={handleClose}>
+          <Button type="button" variant="secondary" onClick={handleClose} disabled={submitting}>
             Cancel
           </Button>
-          <Button type="submit" form="ipd-ins-pay-form">
-            Save Payment
+          <Button type="submit" form="ipd-ins-pay-form" disabled={submitting}>
+            {submitting ? 'Saving…' : 'Save Payment'}
           </Button>
         </div>
       }
@@ -103,6 +118,12 @@ export default function AddInsurancePaymentModal({
         className="ipd-modal-form"
         onSubmit={onSubmit}
       >
+        <p className="ipd-page__subtitle" style={{ margin: '0 0 0.35rem' }}>
+          Approved amount: {formatCurrency(approvedAmount, { empty: '—' })}
+        </p>
+        <p className="ipd-page__subtitle" style={{ margin: '0 0 0.35rem' }}>
+          Received from insurer: {formatCurrency(receivedAmount, { empty: '—' })}
+        </p>
         <p className="ipd-page__subtitle" style={{ margin: '0 0 0.85rem' }}>
           Insurance outstanding for this claim: {formatCurrency(outstanding, { empty: '—' })}
         </p>
@@ -119,6 +140,7 @@ export default function AddInsurancePaymentModal({
               onChange={(e) => set('amount', e.target.value)}
               inputMode="decimal"
               placeholder="Enter amount"
+              disabled={submitting}
             />
           </div>
 
@@ -133,6 +155,7 @@ export default function AddInsurancePaymentModal({
               onChange={(e) => set('paymentDate', e.target.value)}
               placeholder="DD/MM/YYYY"
               aria-label="Payment date"
+              disabled={submitting}
             />
           </div>
 
@@ -145,6 +168,7 @@ export default function AddInsurancePaymentModal({
               className="ipd-select"
               value={values.paymentMode}
               onChange={(e) => set('paymentMode', e.target.value)}
+              disabled={submitting}
             >
               {PAYMENT_MODES.map((mode) => (
                 <option key={mode} value={mode}>
@@ -164,6 +188,7 @@ export default function AddInsurancePaymentModal({
               value={values.reference}
               onChange={(e) => set('reference', e.target.value)}
               placeholder="Optional"
+              disabled={submitting}
             />
           </div>
 
@@ -178,6 +203,7 @@ export default function AddInsurancePaymentModal({
               value={values.remarks}
               onChange={(e) => set('remarks', e.target.value)}
               placeholder="Optional notes"
+              disabled={submitting}
             />
           </div>
         </div>

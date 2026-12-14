@@ -30,7 +30,12 @@ import {
 import { toast } from '@/shared/utils/toast';
 import { formatOpdBillCurrency } from '@/features/opd/billing/utils/opdBillCurrency';
 import { validatePaymentTransactionRef } from '@/shared/utils/validators';
-import { createEmptyBillLineRow, insertBillLineAtTop } from '@/features/opd/billing/utils/opdBillFormUtils';
+import {
+  createEmptyBillLineRow,
+  insertBillLineAtTop,
+  isConsultationBillLine,
+  syncConsultationBillLines,
+} from '@/features/opd/billing/utils/opdBillFormUtils';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { useOpdPricingControls, useOpdPaymentControls, resolveConsultationFee as resolveConsultFee } from '@/features/opd/hooks/useOpdBillingSettingsQuery';
 import OpdBillPatientSection from '@/features/opd/billing/components/OpdBillPatientSection';
@@ -46,10 +51,7 @@ import { formatPersonName } from '@/shared/utils/formatPersonName';
 const PATIENT_PAGE_SIZE = 50;
 
 function isConsultationLine(name) {
-  return String(name || '')
-    .trim()
-    .toLowerCase()
-    .includes('consultation');
+  return isConsultationBillLine(name);
 }
 
 function isRegistrationLine(name) {
@@ -107,6 +109,7 @@ export default function OpdBillPage() {
   const itemsScrollRef = useRef(null);
   const prevItemsCountRef = useRef(1);
   const prefillDoneForPatientRef = useRef(null);
+  const previousResolvedConsultRef = useRef(null);
   const [billAppointment, setBillAppointment] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [billStep, setBillStep] = useState('items');
@@ -304,7 +307,25 @@ export default function OpdBillPage() {
   }, [grandTotal, payLater]);
 
   // Keep Consultation line in sync with Admin pricing (doctor → dept → hospital).
-
+  useEffect(() => {
+    if (!consultationEnabled || !doctorId) {
+      previousResolvedConsultRef.current = null;
+      return;
+    }
+    const resolvedFee = resolveConsultFee(pricing, {
+      doctorId,
+      departmentId: deptId,
+    });
+    setItems((current) =>
+      syncConsultationBillLines(current, {
+        consultationEnabled,
+        resolvedFee,
+        allowManualPriceEntry,
+        previousResolvedFee: previousResolvedConsultRef.current,
+      }),
+    );
+    previousResolvedConsultRef.current = resolvedFee;
+  }, [allowManualPriceEntry, consultationEnabled, deptId, doctorId, pricing]);
 
   const handlePatientChange = useCallback((id) => {
     setPatientId(id);
@@ -366,15 +387,29 @@ export default function OpdBillPage() {
       const quantity = Number(value);
       nextValue = Math.max(1, Math.trunc(Number.isFinite(quantity) ? quantity : 1));
     } else if (field === 'unitPrice') {
+      if (!allowManualPriceEntry) return;
       const price = Number(value);
       nextValue = Number.isFinite(price) ? Math.max(0, price) : 0;
     }
 
-    setItems((current) => current.map((item) => (
-      item.id === id
-        ? { ...item, [field]: nextValue, ...(field === 'name' ? { fromCatalog: false } : {}) }
-        : item
-    )));
+    setItems((current) => current.map((item) => {
+      if (item.id !== id) return item;
+      const nextItem = {
+        ...item,
+        [field]: nextValue,
+        ...(field === 'name' ? { fromCatalog: false } : {}),
+      };
+      if (field === 'name' && consultationEnabled && isConsultationLine(nextValue)) {
+        const resolvedFee = resolveConsultFee(pricing, {
+          doctorId,
+          departmentId: deptId,
+        });
+        if (!allowManualPriceEntry || !(Number(nextItem.unitPrice) > 0)) {
+          nextItem.unitPrice = resolvedFee;
+        }
+      }
+      return nextItem;
+    }));
   };
   const selectCatalogService = (id, serviceItem) => {
     const price = Number(serviceItem?.price);
@@ -471,7 +506,9 @@ export default function OpdBillPage() {
       }
       if (isConsultationLine(row.name)) {
         if (consultationEnabled) {
-          consultationFee = Number(row.unitPrice) || resolvedConsult;
+          consultationFee = allowManualPriceEntry
+            ? Number(row.unitPrice) || resolvedConsult
+            : resolvedConsult;
         }
         continue;
       }

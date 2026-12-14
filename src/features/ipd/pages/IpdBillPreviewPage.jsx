@@ -46,6 +46,7 @@ import { buildIpdProvisionalInvoice } from '@/features/ipd/utils/ipdBillPrintMod
 import { resolveIpdBillPreviewPayment } from '@/features/ipd/utils/resolveIpdBillPreviewPayment';
 import { IPD_PAYMENT_TYPE_INSURANCE_PAY_AND_CLAIM } from '@/features/ipd/utils/ipdPaymentTypes';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
+import { resolveIpdDisplayTotals } from '@/features/ipd/utils/ipdBillTotals';
 
 import '@/features/opd/billing/pages/ViewBillPage.css';
 
@@ -178,12 +179,10 @@ export default function IpdBillPreviewPage() {
 
   const billingSubtotal =
     chargeTotals.netBill > 0 ? chargeTotals.netBill : Number(preview?.subtotal) || 0;
-  const gstPercent = Number(preview?.gst_percent) || 0;
-  const billingGst =
-    gstPercent > 0
-      ? Math.round((billingSubtotal * gstPercent) / 100 * 100) / 100
-      : Number(preview?.gst_amount) || 0;
-  const billingGrandTotal = billingSubtotal + billingGst;
+  const displayTotals = resolveIpdDisplayTotals(billingSubtotal, preview);
+  const gstPercent = displayTotals.gstPercent;
+  const billingGst = displayTotals.gstAmount;
+  const billingGrandTotal = displayTotals.grandTotal;
 
   const paymentView = useMemo(
     () => resolveIpdBillPreviewPayment({

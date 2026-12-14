@@ -3,8 +3,8 @@
  * Quantity fields from the backend take priority over client-side calculations.
  */
 
-import { formatHumanInstructions } from '@/features/pharmacy/utils/prescriptionQuantity';
-import { resolveItemQuantities } from '@/features/pharmacy/utils/prescriptionQuantities';
+import { formatHumanInstructions } from './prescriptionQuantity.js';
+import { resolveItemQuantities } from './prescriptionQuantities.js';
 
 export function getPrescriptionItemDbId(item) {
   const raw = item?.prescription_item_id ?? item?.prescriptionItemId ?? item?.id;
@@ -15,6 +15,7 @@ export function getPrescriptionItemDbId(item) {
 export function parseDispenseQuantityInput(raw) {
   const trimmed = String(raw ?? '').trim();
   if (!trimmed) return 0;
+  if (!/^\d+$/.test(trimmed)) return null;
   const n = Number.parseInt(trimmed, 10);
   if (!Number.isFinite(n) || n < 0) return null;
   return n;

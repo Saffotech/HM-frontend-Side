@@ -2,10 +2,10 @@
  * Multi-step discharge wizard — live preview, pay, and discharge APIs.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, EmptyState, QueryFeedback } from '@/shared/components/common';
+import { Button, ConfirmDialog, EmptyState, QueryFeedback } from '@/shared/components/common';
 import { IPD_COLLECT_PAYMENT_MODES, ROUTES } from '@/shared/constants';
 import { queryKeys } from '@/shared/api/queryKeys';
 import { toast } from '@/shared/utils/toast';
@@ -29,6 +29,11 @@ import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { useQueryToken } from '@/shared/hooks/useQueryToken';
 import { useIpdAdmissionInsuranceQuery } from '@/features/ipd/hooks/useIpdBillingQuery';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
+import {
+  insuranceOutstandingFromClaim,
+  patientOutstandingAmount,
+  unbilledChargeAmount,
+} from '@/features/ipd/utils/ipdDischargeFinancials';
 
 function roundMoney(value) {
   return Math.round((Number(value) || 0) * 100) / 100;
@@ -56,6 +61,8 @@ const [referenceNumber, setReferenceNumber] = useState('');
 const [notes, setNotes] = useState('');
 const [paymentReady, setPaymentReady] = useState(false);
 const [paymentCollected, setPaymentCollected] = useState(false);
+const [confirmOpen, setConfirmOpen] = useState(false);
+const dischargeLockRef = useRef(false);
 
   const detailQuery = useIpdAdmissionDetailQuery(admissionId);
   const previewQuery = useIpdBillPreviewQuery(admissionId);
@@ -82,6 +89,12 @@ const [paymentCollected, setPaymentCollected] = useState(false);
     ? insuranceSettlement.balance
     : paymentView.balance;
   const exactAmount = Number(summaryBalance ?? 0);
+  const patientDue = patientOutstandingAmount({
+    insurancePatientBalance: insuranceSettlement ? insuranceSettlement.balance : null,
+    billBalance: paymentView.balance,
+  });
+  const insuranceDue = insuranceOutstandingFromClaim(admissionInsuranceQuery.data);
+  const unbilledAmount = unbilledChargeAmount(preview?.grand_total, bills);
   const canCollectPayment = insuranceSettlement
     ? summaryBalance > 0.01
     : paymentView.canCollectPayment;
@@ -143,6 +156,12 @@ const [paymentCollected, setPaymentCollected] = useState(false);
   };
 
   const onConfirmDischarge = async () => {
+    if (dischargeLockRef.current || savingDischarge) return;
+    if (!canDischarge) {
+      toast.error('You do not have permission to complete discharge');
+      return;
+    }
+    dischargeLockRef.current = true;
     try {
       const freshDetail = await queryClient.fetchQuery({
         queryKey: queryKeys.ipd.admission(admissionId),
@@ -164,6 +183,7 @@ const [paymentCollected, setPaymentCollected] = useState(false);
       if (needsPayment) {
         if (!paymentReady) {
           toast.error('Complete the payment step before confirming discharge');
+          dischargeLockRef.current = false;
           return;
         }
         const bill = await ensureBill(freshBills);
@@ -187,14 +207,17 @@ const [paymentCollected, setPaymentCollected] = useState(false);
       const result = await dischargeMutation.mutateAsync({
         admissionId,
         payload: {
-          force: Boolean(insuranceSettlement),
+          force: false,
           notes: notes.trim() || null,
         },
       });
       toast.success(result?.message || 'Patient discharged');
+      setConfirmOpen(false);
       navigate(ROUTES.IPD_PATIENTS);
     } catch (err) {
       toast.error(err?.message || 'Discharge failed');
+    } finally {
+      dischargeLockRef.current = false;
     }
   };
 
@@ -326,6 +349,21 @@ const [paymentCollected, setPaymentCollected] = useState(false);
 
           {step.id === 'review_charges' ? (
             <div className="ipd-dw-charges">
+              {patientDue > 0.01 ? (
+                <p className="ipd-dw-pay__hint" role="status">
+                  Patient outstanding: {formatCurrency(patientDue, { empty: '—' })}
+                </p>
+              ) : null}
+              {insuranceDue > 0.01 ? (
+                <p className="ipd-dw-pay__hint" role="status">
+                  Insurance outstanding: {formatCurrency(insuranceDue, { empty: '—' })}. Insurer settlement can remain pending after discharge.
+                </p>
+              ) : null}
+              {unbilledAmount > 0.01 ? (
+                <p className="ipd-dw-pay__hint" role="status">
+                  Unbilled services: {formatCurrency(unbilledAmount, { empty: '—' })} of current charges are not yet on a generated bill.
+                </p>
+              ) : null}
               <ChargeTable
                 rows={preview?.items ?? []}
                 compact
@@ -346,10 +384,15 @@ const [paymentCollected, setPaymentCollected] = useState(false);
           {step.id === 'payment' ? (
             <div className="ipd-dw-pay">
               <div className="ipd-dw-pay__summary">
-                <span className="ipd-dw-pay__summary-label">Outstanding balance</span>
+                <span className="ipd-dw-pay__summary-label">Patient outstanding</span>
                 <strong className="ipd-dw-pay__summary-value">
-                  {formatCurrency(exactAmount, { empty: '—' })}
+                  {formatCurrency(patientDue, { empty: '—' })}
                 </strong>
+                {insuranceDue > 0.01 ? (
+                  <p className="ipd-dw-pay__hint">
+                    Insurance outstanding: {formatCurrency(insuranceDue, { empty: '—' })}
+                  </p>
+                ) : null}
                 <p className="ipd-dw-pay__hint">
                   Review the exact amount and payment mode. Money is saved only when you
                   confirm discharge on the next step.
@@ -496,13 +539,23 @@ const [paymentCollected, setPaymentCollected] = useState(false);
               type="button"
               className="btn btn--primary"
               disabled={savingDischarge}
-              onClick={onConfirmDischarge}
+              onClick={() => setConfirmOpen(true)}
             >
               {savingDischarge ? 'Saving…' : 'Confirm discharge'}
             </IpdPermissionButton>
           ) : null}
         </footer>
       </section>
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Confirm discharge"
+        message={`Discharge ${formatPersonName(admission?.patient_name) || 'this patient'} now? This closes the admission and frees the bed.`}
+        confirmLabel="Discharge"
+        onCancel={() => {
+          if (!savingDischarge) setConfirmOpen(false);
+        }}
+        onConfirm={onConfirmDischarge}
+      />
     </div>
   );
 }

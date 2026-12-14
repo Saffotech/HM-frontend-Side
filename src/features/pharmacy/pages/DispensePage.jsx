@@ -32,6 +32,7 @@ import {
 import { currentSessionEpoch, isSessionCurrent } from '@/components/security/sessionEpoch';
 import { isSupersededSessionError } from '@/components/security/httpSessionPolicy';
 import {
+  calculateDispenseLineAmount,
   calculateUnitPriceFromLineAmount,
   parseDispenseAmountInput,
 } from '@/features/pharmacy/utils/dispensePricing';
@@ -102,6 +103,21 @@ export default function DispensePage() {
 
   const handleQuantityChange = (itemId, value) => {
     setQuantities((prev) => ({ ...prev, [itemId]: value }));
+    const item = enrichedItems.find((row) => row.id === itemId);
+    const qty = parseDispenseQuantityInput(value);
+    const unitPrice = Number(item?.unit_price) || 0;
+    if (item && qty != null && unitPrice > 0) {
+      setAmounts((prev) => ({
+        ...prev,
+        [itemId]: qty > 0 ? String(calculateDispenseLineAmount(unitPrice, qty)) : '',
+      }));
+      setAmountErrors((prev) => {
+        if (!prev[itemId]) return prev;
+        const next = { ...prev };
+        delete next[itemId];
+        return next;
+      });
+    }
     setRowErrors((prev) => {
       if (!prev[itemId]) return prev;
       const next = { ...prev };

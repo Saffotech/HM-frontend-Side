@@ -10,6 +10,7 @@ import { resolveAdmissionIdFromBillingContext } from '@/features/ipd/billing/ipd
 import { useSaveIpdInsuranceClaimMutation } from '@/features/ipd/hooks/useIpdBillingQuery';
 import { useIpdBillPreviewQuery } from '@/features/ipd/hooks/useIpdQuery';
 import { toast } from '@/shared/utils/toast';
+import { resolveIpdDisplayTotals } from '@/features/ipd/utils/ipdBillTotals';
 
 function Fact({ label, value }) {
   return (
@@ -44,18 +45,6 @@ function patientOwes(hospitalBill, insuranceCover, alreadyPaid) {
       (Number(insuranceCover) || 0) -
       (Number(alreadyPaid) || 0),
   );
-}
-
-/** GST on the hospital bill. Percent 0 means no tax. */
-function gstAmountOnBill(hospitalBill, gstPercent) {
-  const bill = Number(hospitalBill) || 0;
-  const pct = Number(gstPercent) || 0;
-  if (bill <= 0 || pct <= 0) return 0;
-  return Math.round(((bill * pct) / 100) * 100) / 100;
-}
-
-function billWithGst(hospitalBill, gstPercent) {
-  return (Number(hospitalBill) || 0) + gstAmountOnBill(hospitalBill, gstPercent);
 }
 
 /** Hospital GST rate. Zero is a valid rate. */
@@ -104,6 +93,7 @@ function IpdInsuranceClaimBillingCard({
   });
   const previewQuery = useIpdBillPreviewQuery(admissionId);
   const gstPercent = automaticGstPercent(previewQuery.data?.gst_percent);
+  const displayTotals = resolveIpdDisplayTotals(actualBill, previewQuery.data);
   const claimRef = useRef(claim);
   claimRef.current = claim;
 
@@ -128,7 +118,7 @@ function IpdInsuranceClaimBillingCard({
       : 0;
     const addPay = String(patientPayInput).trim() ? Number(patientPayInput) : 0;
     const maxPatientPay = patientOwes(
-      billWithGst(actualBill, gstPercent),
+      displayTotals.grandTotal,
       insuranceCoverAmount(activeSavedClaim?.approved, estimateAmount, claimed),
       activeSavedClaim?.patientPaid,
     );
@@ -217,8 +207,8 @@ function IpdInsuranceClaimBillingCard({
   const insuranceCovered = useBackend
     ? Number(activeSavedClaim.insurance_share) || 0
     : insuranceCoverAmount(activeSavedClaim?.approved, estimateInput, claimedInput);
-  const gstAmount = gstAmountOnBill(actualBill, gstPercent);
-  const finalAmount = (Number(actualBill) || 0) + gstAmount;
+  const gstAmount = displayTotals.gstAmount;
+  const finalAmount = displayTotals.grandTotal;
   const insuranceRemaining = Math.max(0, insuranceCovered - finalAmount);
   const alreadyPaid = Number(activeSavedClaim?.patientPaid) || 0;
   const outstandingAmount = useBackend
@@ -260,7 +250,7 @@ function IpdInsuranceClaimBillingCard({
               setPatientPayInput((current) => {
                 if (String(current).trim() !== '') return current;
                 const maxPatientPay = patientOwes(
-                  billWithGst(actualBill, gstPercent),
+                  displayTotals.grandTotal,
                   insuranceCoverAmount(activeSavedClaim?.approved, estimateInput, claimedInput),
                   activeSavedClaim?.patientPaid,
                 );
@@ -365,7 +355,7 @@ function IpdInsuranceClaimBillingCard({
                       return;
                     }
                     const maxPatientPay = patientOwes(
-                      billWithGst(actualBill, gstPercent),
+                      displayTotals.grandTotal,
                       insuranceCoverAmount(activeSavedClaim?.approved, estimateInput, claimedInput),
                       activeSavedClaim?.patientPaid,
                     );
