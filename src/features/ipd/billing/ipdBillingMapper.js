@@ -532,6 +532,7 @@ export function mapBackendBillingBundleResponse(raw, context = {}) {
     claimId: raw.claim_id ?? raw.claimId ?? context.claimId ?? null,
     paymentType: raw.payment_type ?? raw.paymentType ?? null,
     preview: raw.preview ?? null,
+    financialSummary: raw.financial_summary ?? null,
     transactions,
     dailyCharges,
     finalBilling: buildFinalBillingSummary(chargeHeads),

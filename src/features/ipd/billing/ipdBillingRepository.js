@@ -50,7 +50,7 @@ async function resolveInsuranceBillingContext(
     admissionId = String(admissionId);
   }
 
-  if ((!admissionId || !claim) && patientId) {
+  if (!admissionId && patientId) {
     const raw = await getIpdInsurancePatient(patientId, token);
     if (raw?.patient) {
       patient = {

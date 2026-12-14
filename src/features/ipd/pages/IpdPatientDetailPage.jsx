@@ -7,9 +7,8 @@ import { useMemo } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { Button, EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
-import IpdPageHeader from '@/features/ipd/components/IpdPageHeader';
+import './IpdPatientDetailPage.css';
 import IpdStatusBadge from '@/features/ipd/components/IpdStatusBadge';
-import BillSummary from '@/features/ipd/components/BillSummary';
 import AdmissionCareTeamEditor from '@/features/ipd/components/AdmissionCareTeamEditor';
 import useIpdBackNavigation from '@/features/ipd/hooks/useIpdBackNavigation';
 import { useIpdAdmissionDetailQuery } from '@/features/ipd/hooks/useIpdQuery';
@@ -28,6 +27,11 @@ function Field({ label, children, wide = false }) {
       <dd>{children ?? '—'}</dd>
     </div>
   );
+}
+
+function displayDateTime(raw) {
+  const formatted = formatIpdDateTime(raw);
+  return formatted.replace(/,\s*0(\d:)/, ', $1').replace(/^0(\d )/, '$1');
 }
 
 export default function IpdPatientDetailPage() {
@@ -49,6 +53,12 @@ export default function IpdPatientDetailPage() {
   const visits = data?.doctor_visits ?? [];
   const bills = useMemo(() => data?.bills ?? [], [data?.bills]);
   const running = data?.running_bill;
+  const patientName = formatPersonName(admission?.patient_name);
+  const initials = patientName?.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '—';
+  const admittedAt = displayDateTime(admission?.admitted_at);
+  const dischargedAt = admission?.discharged_at
+    ? displayDateTime(admission.discharged_at)
+    : admission?.status === 'admitted' ? 'Still admitted' : '—';
   const admitted = admission?.status === 'admitted';
 
   const goToBilling = () => {
@@ -68,20 +78,53 @@ export default function IpdPatientDetailPage() {
     paymentView.paymentStatusKey === 'paid'
       ? 'Paid'
       : paymentView.paymentStatusKey === 'partial'
-        ? 'Partial'
+        ? 'Partially paid'
         : 'Unpaid';
+  const paymentStatusKey =
+    paymentStatusLabel === 'Paid'
+      ? 'paid'
+      : paymentStatusLabel === 'Partially paid'
+        ? 'partial'
+        : 'unpaid';
+  const balanceDue = paymentView.balance;
+  const money = (amount, minimumFractionDigits = 0) =>
+    formatCurrency(amount, { empty: '—', minimumFractionDigits });
   const billActionLabel =
     !admitted || !paymentView.canCollectPayment
       ? 'View bill'
       : 'Collect / Open bill';
+  const doctorLine = [
+    formatPersonName(admission?.doctor_name),
+    admission?.department_name,
+  ].filter(Boolean).join(', ');
 
   return (
-    <div className="ipd-page ipd-page--compact">
-      <IpdPageHeader
-        title={formatPersonName(admission?.patient_name) || 'Patient Detail'}
-        actions={
+    <div className="ipd-page ipd-page--compact ipd-detail-layout">
+      <h1 className="ipd-detail-layout__page-label">Patient profile</h1>
+      <header className="ipd-card ipd-detail-layout__header">
+        <div className="ipd-detail-layout__identity">
+          <span className="ipd-detail-layout__avatar" aria-hidden="true">{initials}</span>
+          <div>
+            <div className="ipd-detail-layout__name">
+              <h2>{patientName || 'Patient Details'}</h2>
+              {admission && <IpdStatusBadge status={admission.status} />}
+            </div>
+            {admission && <>
+              <div className="ipd-detail-layout__meta">
+                <span>Patient {admission.patient_uid || '—'}</span>
+                <span>Admission {admission.admission_no || '—'}</span>
+                {doctorLine ? <span>{doctorLine}</span> : null}
+              </div>
+            </>}
+          </div>
+        </div>
           <div className="ipd-form-actions">
-            <IpdBillingHistoryButton admissionId={admission?.id} patientId={admission?.patient_id ?? admission?.patient_uid} />
+            <IpdBillingHistoryButton
+              admissionId={admission?.id}
+              patientId={admission?.patient_id}
+              label="Billing Summary"
+              showIcon={false}
+            />
             {admitted ? (
               <>
                 <Button
@@ -91,7 +134,7 @@ export default function IpdPatientDetailPage() {
                   className="ipd-action ipd-action--profile"
                   onClick={goToBilling}
                 >
-                  Billing
+                  Running Bill
                 </Button>
                 <Button
                   type="button"
@@ -119,8 +162,7 @@ export default function IpdPatientDetailPage() {
               Back
             </Button>
           </div>
-        }
-      />
+      </header>
 
       {isError ? (
         <div className="ipd-card">
@@ -145,47 +187,142 @@ export default function IpdPatientDetailPage() {
         />
       ) : (
         <div className="ipd-pd-stack">
-          <div className="ipd-card">
-            <div className="ipd-card__head ipd-pd-head">
-              <div className="ipd-pd-head__left">
-                <h2 className="ipd-card__title">Admission</h2>
-                <IpdStatusBadge status={admission.status} />
-              </div>
-            </div>
-            <div className="ipd-card__body ipd-pd-body">
-              <dl className="ipd-pd-grid">
-                <Field label="Admission No.">{admission.admission_no}</Field>
-                <Field label="Patient ID">{admission.patient_uid}</Field>
-                <Field label="Ward / Bed">
-                  {admission.ward_name || '—'} / {admission.bed_number || '—'}
-                </Field>
-                <Field label="Length of stay">
-                  {admission.length_of_stay_days != null
-                    ? `${admission.length_of_stay_days} day(s)`
-                    : '—'}
-                </Field>
-                <Field label="Admitted">
-                  {formatIpdDateTime(admission.admitted_at)}
-                </Field>
-                <Field label="Discharged">
-                  {admission.discharged_at
-                    ? formatIpdDateTime(admission.discharged_at)
-                    : 'Still admitted'}
-                </Field>
-              </dl>
-
-              <div className="ipd-pd-care">
-                <div className="ipd-pd-care__label">Care team</div>
+          <div className="ipd-detail-layout__columns">
+            <section className="ipd-card">
+              <div className="ipd-card__head ipd-pd-head"><h2 className="ipd-card__title">Care team</h2></div>
+              <div className="ipd-card__body ipd-pd-body">
                 <AdmissionCareTeamEditor
                   admission={admission}
                   visits={visits}
                   careTeam={data?.care_team ?? []}
                   canEdit={canAdmit && admitted}
                   compact
+                  associatedRoleLabel="Secondary"
                 />
               </div>
+            </section>
+
+            <div className="ipd-card">
+              <div className="ipd-card__head ipd-pd-head">
+                <div className="ipd-pd-head__left">
+                  <h2 className="ipd-card__title">Admission details</h2>
+                </div>
+              </div>
+              <div className="ipd-card__body ipd-pd-body">
+                <dl className="ipd-detail-layout__facts">
+                  <Field label="Admission No.">{admission.admission_no}</Field>
+                  <Field label="Patient ID">{admission.patient_uid}</Field>
+                  <Field label="Ward / Bed">
+                    {admission.ward_name || '—'} / {admission.bed_number || '—'}
+                  </Field>
+                  <Field label="Admitted">
+                    {admittedAt}
+                  </Field>
+                  <Field label="Discharged">
+                    {dischargedAt}
+                  </Field>
+                  <Field label="Length of stay">
+                    {admission.length_of_stay_days != null
+                      ? `${admission.length_of_stay_days} day(s)`
+                      : '—'}
+                  </Field>
+                </dl>
+
+              </div>
+              <footer className="ipd-detail-layout__billing">
+                <span className={`ipd-detail-layout__pay-status ipd-detail-layout__pay-status--${paymentStatusKey}`}>
+                  {paymentStatusLabel}
+                </span>
+                <span className="ipd-detail-layout__balance">
+                  Balance <strong>{money(balanceDue, 2)}</strong>
+                </span>
+                <button type="button" className="ipd-detail-layout__bill-link" onClick={goToBilling}>
+                  {billActionLabel}
+                </button>
+              </footer>
             </div>
           </div>
+            <div className="ipd-card">
+              <div className="ipd-card__head">
+                <h2 className="ipd-card__title">Doctor visits</h2>
+                <span className="ipd-detail-layout__visit-count">
+                  {visits.length} {visits.length === 1 ? 'visit' : 'visits'}
+                </span>
+              </div>
+              {visits.length === 0 ? (
+                <div className="ipd-card__body">
+                  <p className="ipd-pd-muted">No doctor visits recorded.</p>
+                </div>
+              ) : (
+                <div className="ipd-table-wrap">
+                  <table className="ipd-table ipd-table--dense ipd-table--stack">
+                    <thead>
+                      <tr>
+                        <th>Doctor</th>
+                        <th>Visited</th>
+                        <th>Charge</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visits.map((visit) => (
+                        <tr key={visit.id}>
+                          <td data-label="Doctor">{formatPersonName(visit.doctor_name) || '—'}</td>
+                          <td data-label="Visited">{displayDateTime(visit.visited_at)}</td>
+                          <td data-label="Charge" className="ipd-detail-layout__charge">
+                            {money(visit.charge)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+          {bills.length > 0 && (
+            <details className="ipd-card ipd-detail-layout__invoices">
+              <summary>Generated bills</summary>
+              <div className="ipd-pd-bill-list">
+                {bills.map((bill) => {
+                  const methodRaw = String(bill.payment_mode || '').trim();
+                  const methodLabel = methodRaw
+                    ? methodRaw.charAt(0).toUpperCase() + methodRaw.slice(1).toLowerCase()
+                    : '—';
+                  return (
+                  <Link
+                    key={bill.id}
+                    to={ROUTES.IPD_BILL_VIEW.replace(
+                      ':billId',
+                      String(bill.id)
+                    )}
+                    className="ipd-pd-bill-row"
+                  >
+                    <div className="ipd-pd-bill-row__main">
+                      <span className="ipd-pd-bill-row__no">
+                        {bill.bill_number}
+                      </span>
+                      <IpdStatusBadge status={bill.payment_status} />
+                    </div>
+                    <div className="ipd-pd-bill-row__amounts">
+                      <span>
+                        <em>Total</em> {formatCurrency(bill.grand_total, { empty: '—' })}
+                      </span>
+                      <span>
+                        <em>Paid</em> {formatCurrency(bill.paid_amount, { empty: '—' })}
+                      </span>
+                      <span>
+                        <em>Due</em> {formatCurrency(bill.balance_due, { empty: '—' })}
+                      </span>
+                      <span>
+                        <em>Method</em> {methodLabel}
+                      </span>
+                    </div>
+                  </Link>
+                  );
+                })}
+              </div>
+            </details>
+          )}
 
           {payClaimInsurance ? (
             <div className="ipd-card">
@@ -218,114 +355,6 @@ export default function IpdPatientDetailPage() {
             </div>
           ) : null}
 
-          <div className="ipd-pd-split">
-            <div className="ipd-card">
-              <div className="ipd-card__head">
-                <h2 className="ipd-card__title">Doctor visits</h2>
-                {visits.length > 0 ? (
-                  <span className="ipd-page__subtitle">{visits.length}</span>
-                ) : null}
-              </div>
-              {visits.length === 0 ? (
-                <div className="ipd-card__body">
-                  <p className="ipd-pd-muted">No doctor visits recorded.</p>
-                </div>
-              ) : (
-                <div className="ipd-table-wrap">
-                  <table className="ipd-table ipd-table--dense ipd-table--stack">
-                    <thead>
-                      <tr>
-                        <th>Doctor</th>
-                        <th>Visited</th>
-                        <th>Charge</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visits.map((visit) => (
-                        <tr key={visit.id}>
-                          <td data-label="Doctor">{formatPersonName(visit.doctor_name) || '—'}</td>
-                          <td data-label="Visited">{formatIpdDateTime(visit.visited_at)}</td>
-                          <td data-label="Charge">{formatCurrency(visit.charge, { empty: '—' })}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-
-            <div className="ipd-card">
-              <div className="ipd-card__head">
-                <h2 className="ipd-card__title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  Billing
-                  <IpdStatusBadge
-                    status={paymentView.paymentStatusKey}
-                    label={paymentStatusLabel}
-                  />
-                </h2>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={goToBilling}
-                >
-                  {billActionLabel}
-                </Button>
-              </div>
-              <div className="ipd-card__body ipd-pd-billing">
-                <BillSummary
-                  subtotal={formatCurrency(running?.subtotal, { empty: '—' })}
-                  tax={formatCurrency(running?.gst_amount, { empty: '—' })}
-                  taxPercent={running?.gst_percent}
-                  total={formatCurrency(running?.grand_total, { empty: '—' })}
-                  paid={formatCurrency(paymentView.paid, { empty: '—' })}
-                  balance={formatCurrency(paymentView.balance, { empty: '—' })}
-                />
-                {bills.length > 0 ? (
-                  <div className="ipd-pd-bill-list">
-                    <div className="ipd-pd-bill-list__title">Generated bills</div>
-                    {bills.map((bill) => {
-                      const methodRaw = String(bill.payment_mode || '').trim();
-                      const methodLabel = methodRaw
-                        ? methodRaw.charAt(0).toUpperCase() + methodRaw.slice(1).toLowerCase()
-                        : '—';
-                      return (
-                      <Link
-                        key={bill.id}
-                        to={ROUTES.IPD_BILL_VIEW.replace(
-                          ':billId',
-                          String(bill.id)
-                        )}
-                        className="ipd-pd-bill-row"
-                      >
-                        <div className="ipd-pd-bill-row__main">
-                          <span className="ipd-pd-bill-row__no">
-                            {bill.bill_number}
-                          </span>
-                          <IpdStatusBadge status={bill.payment_status} />
-                        </div>
-                        <div className="ipd-pd-bill-row__amounts">
-                          <span>
-                            <em>Total</em> {formatCurrency(bill.grand_total, { empty: '—' })}
-                          </span>
-                          <span>
-                            <em>Paid</em> {formatCurrency(bill.paid_amount, { empty: '—' })}
-                          </span>
-                          <span>
-                            <em>Due</em> {formatCurrency(bill.balance_due, { empty: '—' })}
-                          </span>
-                          <span>
-                            <em>Method</em> {methodLabel}
-                          </span>
-                        </div>
-                      </Link>
-                      );
-                    })}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </div>
         </div>
       )}
 

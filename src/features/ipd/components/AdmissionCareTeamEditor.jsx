@@ -31,6 +31,16 @@ function displayName(value) {
   return name;
 }
 
+function doctorInitials(name) {
+  const parts = String(name || '')
+    .replace(/^Dr\.\s*/i, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!parts.length) return '—';
+  return parts.slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+}
+
 function hasPrimaryDoctor(admission) {
   const id = admission?.doctor_id;
   if (id != null && String(id).trim() !== '') return true;
@@ -112,6 +122,7 @@ export default function AdmissionCareTeamEditor({
   careTeam = [],
   canEdit = false,
   compact = false,
+  associatedRoleLabel = 'Associated',
 }) {
   const [departmentId, setDepartmentId] = useState('');
   const [doctorId, setDoctorId] = useState('');
@@ -142,6 +153,7 @@ export default function AdmissionCareTeamEditor({
   if (!admission) return null;
 
   const canAdd = canEdit && admission.status === 'admitted';
+  const showActions = canAdd && members.some((row) => row.removable);
   const selectedDoctor = (doctorsQuery.data ?? []).find(
     (doc) => String(doc.id) === String(doctorId),
   );
@@ -235,13 +247,22 @@ export default function AdmissionCareTeamEditor({
                 <th>Doctor</th>
                 <th>Department</th>
                 <th>Role</th>
-                {canAdd ? <th className="ipd-care-team__col-actions"> </th> : null}
+                {showActions ? <th className="ipd-care-team__col-actions"> </th> : null}
               </tr>
             </thead>
             <tbody>
               {members.map((row) => (
                 <tr key={row.key}>
-                  <td data-label="Doctor">{formatPersonName(row.doctorName)}</td>
+                  <td data-label="Doctor">
+                    <span className="ipd-care-team__doctor">
+                      {compact ? (
+                        <span className="ipd-care-team__avatar" aria-hidden="true">
+                          {doctorInitials(row.doctorName)}
+                        </span>
+                      ) : null}
+                      {formatPersonName(row.doctorName)}
+                    </span>
+                  </td>
                   <td data-label="Department">{row.departmentName}</td>
                   <td data-label="Role">
                     <span
@@ -253,10 +274,10 @@ export default function AdmissionCareTeamEditor({
                             : 'visit'
                       }`}
                     >
-                      {row.role}
+                      {row.role === 'Associated' ? associatedRoleLabel : row.role}
                     </span>
                   </td>
-                  {canAdd ? (
+                  {showActions ? (
                     <td className="ipd-care-team__col-actions" data-label="Actions">
                       {row.removable ? (
                         <Button
@@ -297,7 +318,7 @@ export default function AdmissionCareTeamEditor({
               }}
             >
               <option value="">
-                {departmentsQuery.isLoading ? 'Loading…' : 'Select department…'}
+                {departmentsQuery.isLoading ? 'Loading…' : 'Select department'}
               </option>
               {(departmentsQuery.data ?? []).map((dept) => (
                 <option key={dept.id} value={dept.id}>
@@ -322,12 +343,12 @@ export default function AdmissionCareTeamEditor({
             >
               <option value="">
                 {!departmentId
-                  ? 'Select Department First…'
+                  ? 'Select department first'
                   : doctorsQuery.isLoading
                     ? 'Loading doctors…'
                     : (doctorsQuery.data ?? []).length === 0
                       ? 'No doctors in this department'
-                      : 'Select doctor…'}
+                      : 'Select doctor'}
               </option>
               {(doctorsQuery.data ?? []).map((doc) => (
                 <option key={doc.id} value={doc.id}>

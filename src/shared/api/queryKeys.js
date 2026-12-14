@@ -224,6 +224,8 @@ export const queryKeys = {
     insuranceBillingBundle: (patientId) => scoped(['ipd', 'billing', 'insurance', patientId]),
     billInvoice: (billId) => scoped(['ipd', 'billing', 'invoice', billId]),
     paymentHistory: (filters) => scoped(['ipd', 'payments', 'history', filters]),
+    billingHistory: (patientId, filters) =>
+      scoped(['ipd', 'billing', 'history', patientId == null ? patientId : String(patientId), filters]),
     get profile() { return scoped(['ipd', 'profile']); },
     notifications: ['ipd', 'notifications'],
     notificationsList: (filters) => scoped(['ipd', 'notifications', 'list', filters]),

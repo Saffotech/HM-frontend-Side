@@ -2,9 +2,11 @@
  * Bill preview for an admission — daily charges, hospital totals, generate + pay.
  */
 
+import IpdFinancialSummary from '@/features/ipd/components/IpdFinancialSummary';
 import IpdBillingHistoryButton from '@/features/ipd/components/IpdBillingHistoryButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { formatPersonName } from '@/shared/utils/formatPersonName';
 import { AlertCircle, Printer } from 'lucide-react';
 import { Button, QueryFeedback } from '@/shared/components/common';
 import { IPD_COLLECT_PAYMENT_MODES, ROUTES } from '@/shared/constants';
@@ -437,6 +439,10 @@ export default function IpdBillPreviewPage() {
   };
 
   const pageTitle = payClaimInsurance ? 'IPD Billing — Pay & Claim' : 'IPD Billing';
+  const patientName = formatPersonName(admission?.patient_name || preview?.patient_name);
+  const patientSubtitle = [patientName, admission?.admission_no || preview?.admission_no]
+    .filter(Boolean)
+    .join(' · ');
 
   const previewLoadError =
     billingQuery.isError
@@ -455,9 +461,18 @@ export default function IpdBillPreviewPage() {
       <div className="no-print">
         <IpdPageHeader
           title={pageTitle}
+          subtitle={patientSubtitle || undefined}
           actions={(
             <div className="no-print" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <IpdBillingHistoryButton admissionId={admissionId} patientId={admission?.patient_id ?? admission?.patient_uid} />
+              <IpdBillingHistoryButton admissionId={admissionId} patientId={admission?.patient_id} />
+              {admission?.id != null && (
+                <Link
+                  className="btn btn--secondary btn--sm ipd-action ipd-action--profile"
+                  to={ROUTES.IPD_PATIENT_DETAIL.replace(':admissionId', String(admission.id))}
+                >
+                  Patient Profile
+                </Link>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -500,8 +515,10 @@ export default function IpdBillPreviewPage() {
           </div>
         ) : null}
 
+        <IpdFinancialSummary summary={billingQuery.data?.financialSummary ?? detailQuery.data?.financial_summary} />
         <div className="ipd-ins-billing__top">
           <IpdHospitalChargesCard
+            dailyCharges={dailyCharges}
             compactLayout
             charges={charges}
             onChargesChange={setCharges}

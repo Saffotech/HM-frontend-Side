@@ -1,31 +1,343 @@
-.ipd-history { gap: .75rem; }
-.ipd-history__panel { padding: .75rem; background: white; }
-.ipd-history__panel h2 { font-size: 1rem; margin: 0 0 .5rem; }
-.ipd-history__patient, .ipd-history__filters {
+.ipd-history {
+  gap: 0.75rem;
+}
+
+.ipd-history__panel {
+  padding: 0.85rem 1rem;
+  background: #fff;
+}
+
+.ipd-history__panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.ipd-history__identity {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
+}
+
+.ipd-history__identity-main h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text, #111827);
+}
+
+.ipd-history__identity-main p {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.ipd-history__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.55rem 1rem;
+  margin: 0;
+  min-width: min(100%, 28rem);
+}
+
+.ipd-history dt,
+.ipd-history label {
+  color: #526860;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ipd-history dd {
+  margin: 0.12rem 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text, #111827);
+}
+
+.ipd-history__admission-switch {
+  margin-top: 0.75rem;
+  max-width: 22rem;
+}
+
+.ipd-history__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+/* Existing admission financial position cards used on IPD billing screens. */
+.ipd-history dl.ipd-history__summary {
+  margin: 0;
+}
+
+.ipd-history dl.ipd-history__summary > div {
+  padding: 0.45rem 0.65rem;
+  background: #fff;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 0.45rem;
+}
+
+.ipd-history dl.ipd-history__summary dd {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ipd-history [data-total='balance'] dd { color: #a6291c; }
+.ipd-history [data-total='patient_paid'] dd,
+.ipd-history [data-total='total_invoiced'] dd { color: #08695b; }
+
+.ipd-history__summary-card {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.ipd-history__summary-card span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.ipd-history__summary-card strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+  color: #111827;
+}
+
+.ipd-history__summary-card[data-tone='paid'] strong,
+.ipd-history__summary-card[data-tone='covered'] strong {
+  color: #0f6b4c;
+}
+
+.ipd-history__summary-card[data-tone='due'] strong {
+  color: #9f2d20;
+}
+
+.ipd-history__toolbar {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.6fr) repeat(4, minmax(8.5rem, 0.8fr)) auto;
+  gap: 0.55rem 0.65rem;
+  align-items: end;
+}
+
+.ipd-history__toolbar .ipd-input,
+.ipd-history__toolbar .ipd-select,
+.ipd-history__toolbar .ipd-date-input {
+  min-height: 2rem;
+  font-size: 0.8rem;
+}
+
+.ipd-history__toolbar-actions {
+  display: flex;
+  align-items: end;
+}
+
+.ipd-history__date-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.78rem;
+  color: #9f2d20;
+}
+
+.ipd-history__ledger-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.ipd-history__ledger-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.ipd-history__ledger-meta {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.ipd-history .ipd-table-wrap {
+  overflow-x: auto;
+}
+
+.ipd-history .ipd-table {
+  table-layout: fixed;
+}
+
+.ipd-history .ipd-table th,
+.ipd-history .ipd-table td {
+  padding: 0.42rem 0.55rem;
+  font-size: 0.78rem;
+  vertical-align: top;
+}
+
+.ipd-history .ipd-table th:nth-child(1),
+.ipd-history .ipd-table td:nth-child(1) { width: 9.4rem; }
+.ipd-history .ipd-table th:nth-child(2),
+.ipd-history .ipd-table td:nth-child(2) { width: 6.2rem; }
+.ipd-history .ipd-table th:nth-child(3),
+.ipd-history .ipd-table td:nth-child(3) { width: 9.6rem; }
+.ipd-history .ipd-table th:nth-child(5),
+.ipd-history .ipd-table td:nth-child(5) { width: 8.4rem; }
+.ipd-history .ipd-table th:nth-child(6),
+.ipd-history .ipd-table td:nth-child(6) { width: 7.4rem; }
+.ipd-history .ipd-table th:nth-child(7),
+.ipd-history .ipd-table td:nth-child(7) { width: 5.6rem; }
+
+.ipd-history__clip {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ipd-history__type {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.4rem;
+  border-radius: 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.ipd-history__type[data-type='bill'] { background: #eef2ff; color: #3730a3; }
+.ipd-history__type[data-type='payment'] { background: #ecfdf5; color: #047857; }
+.ipd-history__type[data-type='charge'] { background: #fff7ed; color: #9a3412; }
+.ipd-history__type[data-type='insurance'] { background: #f5f3ff; color: #6d28d9; }
+
+.ipd-history__amount {
+  display: block;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.ipd-history__amount--in { color: #0f6b4c; }
+.ipd-history__amount--out { color: #9f2d20; }
+
+.ipd-history__sub {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--color-text-muted, #6b7280);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ipd-history__pager {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .5rem .75rem;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--color-border, #e5e7eb);
 }
-.ipd-history__patient { justify-content: space-between; }
-.ipd-history__facts, .ipd-history__summary {
+
+.ipd-history__pager-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ipd-history__pager-size {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: var(--color-text-muted, #6b7280);
+}
+
+.ipd-history__pager-size .ipd-select {
+  width: auto;
+  min-width: 4.5rem;
+  min-height: 1.9rem;
+  padding: 0.2rem 0.4rem;
+}
+
+.ipd-history__detail {
+  margin-top: 0.7rem;
+  border: 1px solid #dce7e1;
+  border-radius: 0.45rem;
+  padding: 0.7rem 0.8rem;
+  background: #f8fbf9;
+}
+
+.ipd-history__detail h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.86rem;
+}
+
+.ipd-history__detail-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-  gap: .5rem;
-  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.45rem 0.8rem;
 }
-.ipd-history dt, .ipd-history label { color: #526860; font-size: .75rem; }
-.ipd-history dd { margin: .15rem 0 0; font-size: .875rem; font-weight: 600; }
-.ipd-history__summary > div { padding: .45rem .65rem; background: white; }
-.ipd-history__summary dd { font-size: 1rem; font-variant-numeric: tabular-nums; }
-.ipd-history [data-total="covered"] dd, .ipd-history [data-total="paid"] dd { color: #08695b; }
-.ipd-history [data-total="balance"] dd { color: #a6291c; }
-.ipd-history__filters { margin-bottom: .65rem; }
-.ipd-history__filters label { display: grid; gap: .2rem; }
-.ipd-history .ipd-input { min-height: 1.9rem; padding: .25rem .45rem; font-size: .8rem; }
-.ipd-history .ipd-table-wrap, .ipd-history__detail { overflow-x: auto; }
-.ipd-history .ipd-table th, .ipd-history .ipd-table td { padding: .35rem .5rem; font-size: .78rem; }
-.ipd-history__money { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ipd-history__status { white-space: nowrap; color: #165b4f; background: #e8f4ef; border-radius: .25rem; padding: .12rem .35rem; }
-.ipd-history__detail { margin-top: .6rem; border: 1px solid #dce7e1; padding: .6rem; border-radius: .45rem; }
-.ipd-history__detail h3, .ipd-history__detail p { margin: .25rem 0; font-size: .82rem; }
+
+.ipd-history__skeleton {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.ipd-history__skeleton-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.7fr 1fr 1.6fr 0.8fr 0.7fr;
+  gap: 0.45rem;
+}
+
+.ipd-history .ipd-skeleton {
+  height: 0.95rem;
+}
+
+.ipd-history__fetching {
+  opacity: 0.72;
+}
+
+@media (min-width: 900px) {
+  section.ipd-history__summary {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .ipd-history dl.ipd-history__summary {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .ipd-history__toolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .ipd-history__toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ipd-history__toolbar-actions {
+    grid-column: 1 / -1;
+  }
+
+  .ipd-history .ipd-table {
+    table-layout: auto;
+  }
+}

@@ -1,0 +1,40 @@
+.ipd-ins-patient .ipd-detail-layout__name .ipd-ins-chip {
+  margin-left: 0.1rem;
+}
+
+.ipd-ins-patient .ipd-detail-layout__header {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.ipd-ins-patient .ipd-detail-layout__header .ipd-form-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  margin-left: auto;
+  padding-top: 0;
+}
+
+@media (max-width: 1100px) {
+  .ipd-ins-patient .ipd-detail-layout__header,
+  .ipd-ins-patient .ipd-detail-layout__header .ipd-form-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.ipd-detail-layout__facts--split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.75rem;
+}
+
+.ipd-ins-patient .ipd-insurance-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .ipd-detail-layout__facts--split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

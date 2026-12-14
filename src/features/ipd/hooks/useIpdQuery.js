@@ -28,6 +28,7 @@ import {
   generateIpdBill,
   getIpdBillInvoice,
   getIpdPaymentHistory,
+  getIpdPatientBillingHistory,
   payIpdBill,
   completeIpdDischarge,
   getIpdProfile,
@@ -58,6 +59,10 @@ function invalidateIpdRunningBills(queryClient) {
 
 function invalidateIpdPaymentHistory(queryClient) {
   queryClient.invalidateQueries({ queryKey: ['ipd', 'payments'] });
+}
+
+function invalidateIpdBillingHistory(queryClient) {
+  queryClient.invalidateQueries({ queryKey: ['ipd', 'billing', 'history'] });
 }
 
 function invalidateIpdAdmissionDetails(queryClient) {
@@ -205,6 +210,39 @@ export function useIpdPaymentHistoryQuery(filters = {}) {
     queryFn: () => getIpdPaymentHistory(params, token),
     enabled: filters.enabled !== false,
     placeholderData: filters.admissionId ? undefined : keepPreviousData,
+  });
+}
+
+export function useIpdPatientBillingHistoryQuery(patientId, filters = {}, options = {}) {
+  const token = useQueryToken();
+  const { enabled = true } = options;
+  const params = {
+    admission_id: filters.admissionId || undefined,
+    record_type: filters.recordType || undefined,
+    search: filters.search?.trim() || undefined,
+    from_date: filters.fromDate || undefined,
+    to_date: filters.toDate || undefined,
+    status: filters.status || undefined,
+    page: filters.page ?? 1,
+    limit: filters.limit ?? IPD_PAGE_SIZE,
+  };
+
+  return useQuery({
+    queryKey: queryKeys.ipd.billingHistory(patientId, params),
+    queryFn: () => getIpdPatientBillingHistory(patientId, params, token),
+    enabled: enabled && Boolean(token) && Boolean(patientId),
+    placeholderData: (previousData, previousQuery) => {
+      if (!previousData || !previousQuery) return undefined;
+      const previousPatientId = previousQuery.queryKey?.[3];
+      const previousAdmissionId = previousQuery.queryKey?.[4]?.admission_id ?? '';
+      if (
+        String(previousPatientId) === String(patientId) &&
+        String(previousAdmissionId) === String(params.admission_id ?? '')
+      ) {
+        return previousData;
+      }
+      return undefined;
+    },
   });
 }
 
@@ -388,6 +426,7 @@ export function useGenerateIpdBillMutation() {
     mutationFn: (payload) => generateIpdBill(payload, token),
     onSuccess: (_data, variables) => {
       invalidateIpdRunningBills(queryClient);
+      invalidateIpdBillingHistory(queryClient);
       if (variables?.admission_id) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.ipd.billPreview(variables.admission_id),
@@ -413,6 +452,7 @@ export function usePayIpdBillMutation() {
       invalidateIpdDashboard(queryClient);
       invalidateIpdRunningBills(queryClient);
       invalidateIpdPaymentHistory(queryClient);
+      invalidateIpdBillingHistory(queryClient);
       invalidateIpdAdmissionDetails(queryClient);
       if (variables?.billId) {
         queryClient.invalidateQueries({

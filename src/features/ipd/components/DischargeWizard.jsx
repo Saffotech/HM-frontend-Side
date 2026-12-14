@@ -84,17 +84,16 @@ const dischargeLockRef = useRef(false);
   );
   const openBill = paymentView.openBill;
   const insuranceSettlement = insurancePatientSettlement(admissionInsuranceQuery.data);
-  const summaryPaid = insuranceSettlement ? insuranceSettlement.paid : paymentView.paid;
-  const summaryBalance = insuranceSettlement
-    ? insuranceSettlement.balance
-    : paymentView.balance;
+  const position = detailQuery.data?.financial_summary;
+  const summaryPaid = position?.patient_paid ?? (insuranceSettlement ? insuranceSettlement.paid : paymentView.paid);
+  const summaryBalance = Number(position?.patient_outstanding ?? insuranceSettlement?.balance ?? paymentView.balance);
   const exactAmount = Number(summaryBalance ?? 0);
   const patientDue = patientOutstandingAmount({
     insurancePatientBalance: insuranceSettlement ? insuranceSettlement.balance : null,
     billBalance: paymentView.balance,
   });
   const insuranceDue = insuranceOutstandingFromClaim(admissionInsuranceQuery.data);
-  const unbilledAmount = unbilledChargeAmount(preview?.grand_total, bills);
+  const unbilledAmount = Number(position?.total_unbilled ?? unbilledChargeAmount(preview?.grand_total, bills));
   const canCollectPayment = insuranceSettlement
     ? summaryBalance > 0.01
     : paymentView.canCollectPayment;
@@ -172,13 +171,18 @@ const dischargeLockRef = useRef(false);
         bills: freshBills,
         preview,
       });
+      if (freshDetail?.financial_summary?.discharge_clearance_status === 'awaiting_approval') {
+        toast.error('Reconcile pending insurance approval before discharge');
+        return;
+      }
       const amount = Number(
-        (insuranceSettlement ? insuranceSettlement.balance : freshPaymentView.balance)
+        freshDetail?.financial_summary?.patient_outstanding
+          ?? (insuranceSettlement ? insuranceSettlement.balance : freshPaymentView.balance)
           ?? exactAmount
           ?? payAmount
           ?? 0,
       );
-      const needsPayment = amount > 0.01 && freshPaymentView.canCollectPayment;
+      const needsPayment = amount > 0.01;
 
       if (needsPayment) {
         if (!paymentReady) {

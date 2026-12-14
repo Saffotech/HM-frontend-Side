@@ -91,6 +91,7 @@ export function mapInsuranceBillRow(row = {}) {
 
   return {
     id: pick(row, 'id', 'claim_id', 'claimId'),
+    admissionId: pick(row, 'admission_id', 'admissionId') ?? null,
     patientId: pick(row, 'patient_id', 'patientId'),
     ipdId: pick(row, 'ipd_id', 'ipdId', 'admission_no') ?? '—',
     patientName: displayPerson(pick(row, 'patient_name', 'patientName')),

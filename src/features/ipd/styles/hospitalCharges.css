@@ -6,7 +6,9 @@
     display: inline-flex;
     align-items: center;
     gap: .65rem;
+    flex-wrap: wrap;
   }
+
 
   .ipd-hospital-charges--compact .ipd-ins-charge-table__label svg {
     flex-shrink: 0;
@@ -27,18 +29,27 @@
   .ipd-hospital-charges--compact .ipd-ins-charge-table tbody,
   .ipd-hospital-charges--compact .ipd-ins-charge-table__section { display: block; width: 100%; }
   .ipd-hospital-charges--compact .ipd-ins-charge-table__section th {
-    display: flex;
+    display: grid;
+    grid-template-columns: var(--charge-columns);
     align-items: center;
     width: 100%;
     border: 0;
     padding: .2rem .5rem;
     background: #f2f6f4;
   }
-  .ipd-hospital-charges--compact { --charge-action-width: 2.25rem; min-width: 0; }
-  .ipd-bucket-amount { margin-left: auto; padding-right: var(--charge-action-width); font-weight: 500; }
+  .ipd-hospital-charges--compact {
+    --charge-columns: minmax(0, 1fr) minmax(0, 18%) minmax(0, 12%) minmax(5rem, 25%) 1.75rem;
+    min-width: 0;
+  }
+  .ipd-hospital-charges--compact .ipd-ins-charge-table__section th > span,
+  .ipd-hospital-charges--compact .ipd-ins-charge-table__row .ipd-charge-number {
+    text-align: right;
+    padding-right: .3rem;
+    overflow-wrap: anywhere;
+  }
   .ipd-hospital-charges--compact .ipd-ins-charge-table__row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(5rem, 32%) var(--charge-action-width);
+    grid-template-columns: var(--charge-columns);
     align-items: center;
     border: 0;
     border-bottom: 1px solid #dfebe6;

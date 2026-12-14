@@ -27,6 +27,15 @@ export async function getIpdPaymentHistory(params = {}, token) {
   return apiClient(`/ipd/payments/history${query}`, { token });
 }
 
+/** Patient/admission billing ledger — live GET `/ipd/patients/{id}/billing-history`. */
+export async function getIpdPatientBillingHistory(patientId, params = {}, token) {
+  const query = buildQueryString(params);
+  return apiClient(
+    `/ipd/patients/${encodeURIComponent(patientId)}/billing-history${query}`,
+    { token },
+  );
+}
+
 export async function getIpdBillInvoice(billId, token) {
   return apiClient(`/ipd/billing/${billId}/invoice`, { token });
 }

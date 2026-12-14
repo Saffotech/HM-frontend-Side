@@ -17,7 +17,20 @@ import {
 import { toast } from '@/shared/utils/toast';
 import { formatCurrency, formatMoneyDigits, currencyAmountLabel, getCurrencySymbol } from '@/shared/utils/formatCurrency';
 
+function chargeBreakdown(head, dailyCharges) {
+  const lines = dailyCharges.filter((line) => isDefaultChargeHead(head)
+    ? line.charge_category === head.charge_category
+    : line.head === head.label);
+  const quantity = lines.reduce((sum, line) => sum + Number(line.quantity), 0);
+  const amount = lines.reduce((sum, line) => sum + Number(line.amount), 0);
+  if (!(quantity > 0) || Math.abs(amount - Number(head.amount)) > 0.005) return null;
+  const rate = Number(lines[0].amount) / Number(lines[0].quantity);
+  const uniform = lines.every((line) => Math.abs(Number(line.amount) - rate * Number(line.quantity)) < 0.005);
+  return { quantity, rate: uniform ? rate : null };
+}
+
 function IpdHospitalChargesCard({
+  dailyCharges = [],
   charges,
   onChargesChange,
   onSave,
@@ -119,12 +132,14 @@ function IpdHospitalChargesCard({
               {hospitalChargeBuckets.map((bucket) => (
                 <Fragment key={bucket.id}>
                   <tr className="ipd-ins-charge-table__section">
-                    <th colSpan={3} scope="rowgroup">
+                    <th colSpan={compactLayout ? 5 : 3} scope="rowgroup">
                       {bucket.label}
-                      {compactLayout && <span className="ipd-bucket-amount">Amount</span>}
+                      {compactLayout && <><span>Rate</span><span>Qty</span><span>Total</span><span /></>}
                     </th>
                   </tr>
-                  {bucket.rows.map((row) => (
+                  {bucket.rows.map((row) => {
+                    const breakdown = compactLayout ? chargeBreakdown(row, dailyCharges) : null;
+                    return (
                     <tr
                       key={row.id}
                       className={`ipd-ins-charge-table__row${
@@ -156,6 +171,12 @@ function IpdHospitalChargesCard({
                           />
                         )}
                       </td>
+                      {compactLayout && <>
+                        <td className="ipd-charge-number" data-label="Rate">{formatCurrency(breakdown?.rate, { empty: '—' })}</td>
+                        <td className="ipd-charge-number" data-label="Qty">
+                          {breakdown ? `${breakdown.quantity}${row.charge_category === 'room' ? ' d' : ''}` : '—'}
+                        </td>
+                      </>}
                       <td className="ipd-num" data-label="Amount">
                         <div className={compactLayout ? 'ipd-charge-value' : undefined}>
                         {compactLayout && <span className="ipd-charge-value__symbol" aria-hidden="true">{getCurrencySymbol()}</span>}
@@ -203,7 +224,8 @@ function IpdHospitalChargesCard({
                         ) : null}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </Fragment>
               ))}
             </tbody>

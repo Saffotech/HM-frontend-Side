@@ -49,7 +49,7 @@ export default function IpdDischargePage() {
             <div className="ipd-form-actions">
               <IpdBillingHistoryButton
                 admissionId={admissionQuery.data?.admission?.id}
-                patientId={admissionQuery.data?.admission?.patient_id ?? admissionQuery.data?.admission?.patient_uid}
+                patientId={admissionQuery.data?.admission?.patient_id}
               />
               <button
                 type="button"

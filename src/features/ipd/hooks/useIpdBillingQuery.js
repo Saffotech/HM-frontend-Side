@@ -78,7 +78,7 @@ export function useIpdInsuranceBillingBundleQuery({
 } = {}) {
   const token = useQueryToken();
   return useQuery({
-    queryKey: queryKeys.ipd.insuranceBillingBundle(patientId),
+    queryKey: queryKeys.ipd.insuranceBillingBundle(insuranceAdmit?.admission?.id ?? patientId),
     queryFn: () =>
       fetchIpdInsuranceBillingBundle({ patientId, insuranceAdmit }, token),
     enabled: enabled && Boolean(patientId),
@@ -99,7 +99,7 @@ export function useIpdBillingQuery({
 
   return useQuery({
     queryKey: isInsurance
-      ? queryKeys.ipd.insuranceBillingBundle(patientId)
+      ? queryKeys.ipd.insuranceBillingBundle(insuranceAdmit?.admission?.id ?? patientId)
       : queryKeys.ipd.billingAdmission(admissionId),
     queryFn: () =>
       isInsurance
@@ -135,7 +135,7 @@ export function useSaveIpdFinalBillingMutation() {
   return useMutation({
     mutationFn: (variables) => {
       const existingBundle = queryClient.getQueryData(
-        queryKeys.ipd.insuranceBillingBundle(variables.patientId),
+        queryKeys.ipd.insuranceBillingBundle(variables.insuranceAdmit?.admission?.id ?? variables.patientId),
       );
       return saveIpdInsuranceFinalCharges(
         { ...variables, existingBundle },
@@ -145,7 +145,7 @@ export function useSaveIpdFinalBillingMutation() {
     onSuccess: (bundle, variables) => {
       if (bundle) {
         queryClient.setQueryData(
-          queryKeys.ipd.insuranceBillingBundle(variables.patientId),
+          queryKeys.ipd.insuranceBillingBundle(variables.insuranceAdmit?.admission?.id ?? variables.patientId),
           bundle,
         );
       }
@@ -164,7 +164,7 @@ export function useSaveIpdDailyBillingMutation() {
   return useMutation({
     mutationFn: (variables) => {
       const existingBundle = queryClient.getQueryData(
-        queryKeys.ipd.insuranceBillingBundle(variables.patientId),
+        queryKeys.ipd.insuranceBillingBundle(variables.insuranceAdmit?.admission?.id ?? variables.patientId),
       );
       return saveIpdInsuranceDailyCharges(
         { ...variables, existingBundle },
@@ -174,7 +174,7 @@ export function useSaveIpdDailyBillingMutation() {
     onSuccess: (bundle, variables) => {
       if (bundle) {
         queryClient.setQueryData(
-          queryKeys.ipd.insuranceBillingBundle(variables.patientId),
+          queryKeys.ipd.insuranceBillingBundle(variables.insuranceAdmit?.admission?.id ?? variables.patientId),
           bundle,
         );
       }
@@ -193,7 +193,7 @@ export function useSaveIpdInsuranceClaimMutation() {
   return useMutation({
     mutationFn: (variables) => {
       const existingBundle = queryClient.getQueryData(
-        queryKeys.ipd.insuranceBillingBundle(variables.patientId),
+        queryKeys.ipd.insuranceBillingBundle(variables.insuranceAdmit?.admission?.id ?? variables.patientId),
       );
       return saveIpdInsuranceClaimAmounts(
         { ...variables, existingBundle },
@@ -203,7 +203,7 @@ export function useSaveIpdInsuranceClaimMutation() {
     onSuccess: (bundle, variables) => {
       if (bundle) {
         queryClient.setQueryData(
-          queryKeys.ipd.insuranceBillingBundle(variables.patientId),
+          queryKeys.ipd.insuranceBillingBundle(variables.insuranceAdmit?.admission?.id ?? variables.patientId),
           bundle,
         );
       }
@@ -448,7 +448,7 @@ export function useAddIpdInsurancePaymentMutation() {
       queryClient.invalidateQueries({ queryKey: ['ipd', 'payments'] });
       if (variables.patientId) {
         queryClient.invalidateQueries({
-          queryKey: queryKeys.ipd.insuranceBillingBundle(variables.patientId),
+          queryKey: queryKeys.ipd.insuranceBillingBundle(variables.insuranceAdmit?.admission?.id ?? variables.patientId),
         });
         queryClient.invalidateQueries({
           queryKey: insuranceQueryKeys.patient(variables.patientId),

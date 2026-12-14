@@ -2,10 +2,11 @@
  * Insurance IPD billing — charge breakdown with add/remove.
  */
 
+import IpdFinancialSummary from '@/features/ipd/components/IpdFinancialSummary';
 import IpdBillingHistoryButton from '@/features/ipd/components/IpdBillingHistoryButton';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Printer } from 'lucide-react';
+import { ChevronDown, Printer } from 'lucide-react';
 import { Button, EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
 import IpdInsuranceBillPrintSheet from '@/features/ipd/components/IpdInsuranceBillPrintSheet';
@@ -19,23 +20,11 @@ import {
 import IpdDailyChargesCard from '@/features/ipd/components/IpdDailyChargesCard';
 import useIpdBackNavigation from '@/features/ipd/hooks/useIpdBackNavigation';
 import {
-  useAddIpdInsurancePaymentMutation,
   useIpdInsuranceBillingBundleQuery,
   useSaveIpdDailyBillingMutation,
   useSaveIpdFinalBillingMutation,
 } from '@/features/ipd/hooks/useIpdBillingQuery';
 import { useIpdAdmissionDetailQuery } from '@/features/ipd/hooks/useIpdQuery';
-import { useIpdPermissionSet } from '@/features/ipd/hooks/useIpdPermission';
-import IpdPermissionButton from '@/features/ipd/components/IpdPermissionButton';
-import AddInsurancePaymentModal from '@/features/ipd/components/AddInsurancePaymentModal';
-import { getIpdInsuranceClaim } from '@/features/ipd/api/insurance';
-import { useQueryToken } from '@/shared/hooks/useQueryToken';
-import {
-  insuranceOutstandingAmount,
-  insuranceReceivedAmount,
-  insurancePaymentWasRecorded,
-} from '@/features/ipd/utils/insurancePaymentValidation';
-import { mapInsuranceClaim } from '@/features/ipd/utils/mapInsuranceApi';
 import { initChargeHeadsFromClaim } from '@/features/ipd/billing/ipdBillingMapper';
 import { buildInsuranceIpdBillPrintModel } from '@/features/ipd/utils/buildInsuranceIpdBillPrintModel';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
@@ -108,11 +97,14 @@ function claimsMatchForSync(prev, next) {
 
 const IpdInsuranceLinkedCard = memo(function IpdInsuranceLinkedCard({ claim }) {
   return (
-    <div className="ipd-card">
-      <div className="ipd-card__head">
-        <h2 className="ipd-card__title">Insurance Linked To This Admission</h2>
-        <span className="ipd-ins-chip ipd-ins-chip--active">{claim.policyStatus}</span>
-      </div>
+    <details className="ipd-card ipd-insurance-details">
+      <summary className="ipd-card__head">
+        <h2 className="ipd-card__title">
+          Insurance Linked To This Admission
+          <span className="ipd-ins-chip ipd-ins-chip--active">{claim.policyStatus}</span>
+        </h2>
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
       <div className="ipd-card__body">
         <dl className="ipd-claim-ins-grid">
           <Fact label="Insurance Company" value={claim.insurer} />
@@ -123,7 +115,7 @@ const IpdInsuranceLinkedCard = memo(function IpdInsuranceLinkedCard({ claim }) {
           <Fact label="Estimate Amount" value={money(claim.estimateAmount)} />
         </dl>
       </div>
-    </div>
+    </details>
   );
 });
 
@@ -131,7 +123,10 @@ export default function IpdInsuranceBillingPage() {
   const { patientId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const insuranceAdmit = location.state?.insuranceAdmit;
+  const selectedAdmissionId = new URLSearchParams(location.search).get('admissionId');
+  const insuranceAdmit = useMemo(() => selectedAdmissionId
+    ? { admission: { id: selectedAdmissionId } }
+    : location.state?.insuranceAdmit, [selectedAdmissionId, location.state]);
   const goBack = useIpdBackNavigation(
     `${ROUTES.IPD_BILLING}?paymentType=insurance_cashless`,
   );
@@ -142,11 +137,6 @@ export default function IpdInsuranceBillingPage() {
   });
   const saveFinalBillingMutation = useSaveIpdFinalBillingMutation();
   const saveDailyBillingMutation = useSaveIpdDailyBillingMutation();
-  const addInsurancePaymentMutation = useAddIpdInsurancePaymentMutation();
-  const { canPayBill } = useIpdPermissionSet();
-  const token = useQueryToken();
-  const [insurancePayOpen, setInsurancePayOpen] = useState(false);
-  const insurancePayLockRef = useRef(false);
 
   const patient = bundleQuery.data?.patient;
   const claim = bundleQuery.data?.claim;
@@ -206,11 +196,6 @@ export default function IpdInsuranceBillingPage() {
   );
 
   const actualBill = Number(totals.displayGross) || 0;
-  const activeClaim = savedClaim ?? claim;
-  const insuranceApproved = Number(activeClaim?.approved ?? 0) || 0;
-  const insuranceReceived = insuranceReceivedAmount(activeClaim);
-  const insuranceOutstanding = insuranceOutstandingAmount(activeClaim);
-  const insurancePayments = activeClaim?.insurancePayments ?? activeClaim?.insurance_payments ?? [];
 
   const printModel = useMemo(() => {
     const activeClaim = savedClaim ?? claim;
@@ -320,54 +305,6 @@ export default function IpdInsuranceBillingPage() {
     saveDailyBillingMutation,
   ]);
 
-  const handleSaveInsurancePayment = async (payment) => {
-    if (!claim?.id) {
-      throw new Error('Insurance claim is not available');
-    }
-    if (insurancePayLockRef.current || addInsurancePaymentMutation.isPending) return;
-    insurancePayLockRef.current = true;
-    const beforePayments = insurancePayments;
-    try {
-      const result = await addInsurancePaymentMutation.mutateAsync({
-        claimId: claim.id,
-        patientId,
-        admissionId,
-        payload: {
-          amount: payment.amount,
-          paidAt: payment.paymentDate,
-          mode: payment.paymentMode,
-          reference: payment.reference || null,
-          notes: payment.remarks || null,
-        },
-      });
-      const mapped = result ? mapInsuranceClaim(result) : null;
-      if (mapped) setSavedClaim(mapped);
-      toast.success('Insurance payment saved');
-      setInsurancePayOpen(false);
-      await bundleQuery.refetch();
-    } catch (err) {
-      const uncertain = !err?.status || err.status >= 500;
-      if (uncertain && token) {
-        try {
-          const refreshed = mapInsuranceClaim(await getIpdInsuranceClaim(claim.id, token));
-          const afterPayments = refreshed.insurancePayments ?? refreshed.insurance_payments ?? [];
-          if (insurancePaymentWasRecorded(beforePayments, afterPayments, payment.amount)) {
-            setSavedClaim(refreshed);
-            toast.success('Insurance payment saved');
-            setInsurancePayOpen(false);
-            await bundleQuery.refetch();
-            return;
-          }
-        } catch {
-          // Keep the original payment error if the confirmation lookup also fails.
-        }
-      }
-      throw err;
-    } finally {
-      insurancePayLockRef.current = false;
-    }
-  };
-
   if (bundleQuery.isLoading) {
     return (
       <div className="ipd-page">
@@ -413,7 +350,15 @@ export default function IpdInsuranceBillingPage() {
             ) : null}
           </div>
           <div className="ipd-form-actions">
-            <IpdBillingHistoryButton admissionId={admissionId} patientId={patient.id} />
+            <IpdBillingHistoryButton
+              admissionId={admissionId}
+              patientId={
+                patient.patient_id ??
+                bundleQuery.data?.patientId ??
+                admissionQuery.data?.admission?.patient_id ??
+                patient.id
+              }
+            />
             <Button
               type="button"
               variant="secondary"
@@ -449,6 +394,7 @@ export default function IpdInsuranceBillingPage() {
           </div>
         </div>
 
+        <IpdFinancialSummary summary={bundleQuery.data?.financialSummary ?? admissionQuery.data?.financial_summary} />
         <IpdInsuranceClaimBillingCard
           claim={claim}
           savedClaim={savedClaim}
@@ -460,6 +406,7 @@ export default function IpdInsuranceBillingPage() {
         >
           <div className="ipd-billing-charge-column">
             <IpdHospitalChargesCard
+              dailyCharges={dailyCharges}
               compactLayout
               charges={charges}
               onChargesChange={handleChargesChange}
@@ -478,57 +425,6 @@ export default function IpdInsuranceBillingPage() {
           readOnly={!admissionIsActive}
         />
 
-        <div className="ipd-card">
-          <div className="ipd-card__head">
-            <h2 className="ipd-card__title">Insurance settlement</h2>
-            <IpdPermissionButton
-              allowed={canPayBill}
-              deniedMessage="You do not have permission to record insurance payment"
-              type="button"
-              className="btn btn--sm btn--primary"
-              disabled={addInsurancePaymentMutation.isPending || insuranceOutstanding <= 0.009}
-              onClick={() => setInsurancePayOpen(true)}
-            >
-              Add Insurance Payment
-            </IpdPermissionButton>
-          </div>
-          <div className="ipd-card__body">
-            <dl className="ipd-claim-ins-grid">
-              <Fact label="Approved amount" value={money(insuranceApproved)} />
-              <Fact label="Received from insurer" value={money(insuranceReceived)} />
-              <Fact label="Insurance outstanding" value={money(insuranceOutstanding)} />
-            </dl>
-            {insurancePayments.length > 0 ? (
-              <div className="ipd-table-wrap" style={{ marginTop: '0.85rem' }}>
-                <table className="ipd-table ipd-table--stack">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Mode</th>
-                      <th>Reference</th>
-                      <th>Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {insurancePayments.map((row, index) => (
-                      <tr key={row.id || `${row.paid_at || row.paidAt || 'pay'}-${index}`}>
-                        <td data-label="Date">{row.paid_at || row.paidAt || row.paymentDate || '—'}</td>
-                        <td data-label="Mode">{row.mode || row.paymentMode || '—'}</td>
-                        <td data-label="Reference">{row.reference || '—'}</td>
-                        <td data-label="Amount">{money(row.amount)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="ipd-page__subtitle" style={{ marginTop: '0.75rem' }}>
-                No insurer payments recorded yet. Approval does not mean payment has been received.
-              </p>
-            )}
-          </div>
-        </div>
-
         <IpdInsuranceLinkedCard claim={claim} />
 
         <button
@@ -540,16 +436,6 @@ export default function IpdInsuranceBillingPage() {
           Back to bills
         </button>
       </div>
-
-      <AddInsurancePaymentModal
-        open={insurancePayOpen}
-        onClose={() => setInsurancePayOpen(false)}
-        outstanding={insuranceOutstanding}
-        approvedAmount={insuranceApproved}
-        receivedAmount={insuranceReceived}
-        submitting={addInsurancePaymentMutation.isPending}
-        onSave={handleSaveInsurancePayment}
-      />
 
       {printSheetMounted && printModel ? (
         <IpdInsuranceBillPrintSheet

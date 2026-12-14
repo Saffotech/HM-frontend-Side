@@ -258,7 +258,7 @@ export default function IpdBillingPage() {
                     <BillRow
                       key={row.id}
                       label={row.ipdId}
-                      path={canViewBilling && row.patientId ? ROUTES.IPD_INSURANCE_BILLING.replace(':patientId', row.patientId) : null}
+                      path={canViewBilling && row.patientId ? ROUTES.IPD_INSURANCE_BILLING.replace(':patientId', row.patientId) + (row.admissionId ? '?admissionId=' + encodeURIComponent(row.admissionId) : '') : null}
                     >
                       <td data-label="Patient">
                         <strong>{formatPersonName(row.patientName)}</strong>

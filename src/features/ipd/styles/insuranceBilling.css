@@ -38,8 +38,23 @@
     border: 0;
   }
 
+  .ipd-ins-billing .ipd-insurance-details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+  }
+
+  .ipd-ins-billing .ipd-insurance-details:not([open]) > summary {
+    padding-bottom: 1.35rem;
+  }
+
   .ipd-ins-billing .ipd-card__body {
     padding: 0 1.35rem 1.35rem;
+  }
+
+  .ipd-ins-billing .ipd-insurance-details > summary.ipd-card__head {
+    padding-block: .45rem;
   }
 
   .ipd-ins-billing .ipd-ins-billing__top {
