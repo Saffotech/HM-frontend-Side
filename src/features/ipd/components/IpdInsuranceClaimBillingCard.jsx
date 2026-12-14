@@ -72,6 +72,7 @@ function gstPercentLabel(gstPercent) {
 }
 
 function IpdInsuranceClaimBillingCard({
+  children,
   claim,
   savedClaim,
   actualBill,
@@ -228,9 +229,18 @@ function IpdInsuranceClaimBillingCard({
   const isSaving = saveClaimMutation.isPending;
 
   return (
-    <div className="ipd-card">
+    <>
+      <dl className="ipd-billing-totals" aria-label="Billing summary">
+        <Fact label="Gross bill" value={money(actualBill)} />
+        <Fact label="Final amount (incl. GST)" value={money(finalAmount)} />
+        <Fact label="Insurance covered" value={money(insuranceCovered)} />
+        <Fact label="Outstanding" value={money(outstandingAmount)} />
+      </dl>
+      <div className="ipd-ins-billing__top">
+      {children}
+    <div className="ipd-card ipd-billing-claim">
       <div className="ipd-card__head">
-        <h2 className="ipd-card__title">Insurance Claim</h2>
+        <h2 className="ipd-card__title">Insurance claim</h2>
         {claimEditing && !readOnly ? (
           <Button
             type="button"
@@ -245,6 +255,7 @@ function IpdInsuranceClaimBillingCard({
             type="button"
             variant="secondary"
             size="sm"
+            className="ipd-action ipd-action--edit-insurance"
             onClick={() => {
               setPatientPayInput((current) => {
                 if (String(current).trim() !== '') return current;
@@ -263,7 +274,7 @@ function IpdInsuranceClaimBillingCard({
         ): null}
       </div>
       <div className="ipd-card__body">
-        <dl className="ipd-claim-facts">
+        <dl className="ipd-claim-facts ipd-billing-inputs">
           <div className="ipd-claim-kv">
             <dt>
               <label htmlFor="ipd-bill-claim-amount">Claim Amount</label>
@@ -300,7 +311,9 @@ function IpdInsuranceClaimBillingCard({
               />
             </dd>
           </div>
-          <Fact label="Hospital Bill" value={money(actualBill)} />
+        </dl>
+        <dl className="ipd-billing-breakdown">
+          <Fact label="Hospital bill" value={money(actualBill)} />
           <Fact label={gstPercentLabel(gstPercent)} value={money(gstAmount)} />
           <Fact label="Final amount" value={money(finalAmount)} />
           <Fact
@@ -328,7 +341,7 @@ function IpdInsuranceClaimBillingCard({
         <p className="ipd-claim-section-label" style={{ marginTop: '0.85rem' }}>
           Patient Payable
         </p>
-        <dl className="ipd-claim-facts">
+        <dl className="ipd-claim-facts ipd-billing-payable">
           <Fact
             label="Paid so far"
             value={
@@ -424,6 +437,8 @@ function IpdInsuranceClaimBillingCard({
         </dl>
       </div>
     </div>
+      </div>
+    </>
   );
 }
 

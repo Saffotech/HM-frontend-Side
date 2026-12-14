@@ -45,12 +45,12 @@ export function formatMoneyDigits(amount, options = {}) {
  * Format a monetary amount for display.
  *
  * @param {unknown} amount
- * @param {{ empty?: string }} [options]
+ * @param {{ empty?: string, minimumFractionDigits?: number }} [options]
  *   When `empty` is set, null / undefined / '' / non-finite values return that
  *   string (e.g. '—' or 'N/A') instead of formatting as zero.
  */
 export function formatCurrency(amount, options = {}) {
-  const { empty } = options;
+  const { empty, minimumFractionDigits = 0 } = options;
   const isBlank = amount == null || amount === '';
 
   if (isBlank) {
@@ -63,10 +63,7 @@ export function formatCurrency(amount, options = {}) {
     return `${CURRENCY_SYMBOL}0`;
   }
 
-  return `${CURRENCY_SYMBOL}${value.toLocaleString(LOCALE, {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  })}`;
+  return `${CURRENCY_SYMBOL}${formatMoneyDigits(value, { minimumFractionDigits })}`;
 }
 
 function trimTrailingZeros(numStr) {

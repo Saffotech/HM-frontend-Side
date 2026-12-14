@@ -1,5 +1,5 @@
 import { memo, useMemo, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Trash2 } from 'lucide-react';
 import { getDailyChargeItemPlaceholder } from '@/features/ipd/utils/insuranceDailyCharges';
 import { formatCurrency, currencyAmountLabel } from '@/shared/utils/formatCurrency';
 
@@ -90,9 +90,10 @@ const DailyChargeRow = memo(function DailyChargeRow({
         <button
           type="button"
           className="ipd-text-link ipd-ins-charge-remove"
+          aria-label={`Remove ${row.item_name}`}
           onClick={() => removeDailyCharge(row.id)}
         >
-          Remove
+          <Trash2 size={14} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -160,9 +161,10 @@ const PharmacyChargeRow = memo(function PharmacyChargeRow({
         <button
           type="button"
           className="ipd-text-link ipd-ins-charge-remove"
+          aria-label={`Remove ${row.item_name}`}
           onClick={() => removeDailyCharge(row.id)}
         >
-          Remove
+          <Trash2 size={14} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -217,7 +219,7 @@ function IpdDailyChargesGroupItems({
         <span>Item / medicine / treatment</span>
         <span>Qty</span>
         <span>{currencyAmountLabel('Amount')}</span>
-        <span aria-hidden />
+        <span>Action</span>
       </div>
 
       {otherItems.map((row) => (

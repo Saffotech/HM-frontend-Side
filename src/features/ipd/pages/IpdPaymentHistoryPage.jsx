@@ -3,7 +3,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Banknote,
   ChevronRight,
@@ -53,12 +53,17 @@ function billViewPath(billId, { print = false } = {}) {
 }
 
 export default function IpdPaymentHistoryPage() {
+  const [params] = useSearchParams();
+  const admissionId = params.get('admissionId');
+  const validAdmission = admissionId === null || /^[1-9]\d*$/.test(admissionId);
   const [activeFilter, setActiveFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading, isError, error, refetch } = useIpdPaymentHistoryQuery({
+    admissionId,
+    enabled: validAdmission,
     search: debouncedSearch,
     modeFilter: activeFilter,
     page,
@@ -67,7 +72,7 @@ export default function IpdPaymentHistoryPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, activeFilter]);
+  }, [debouncedSearch, activeFilter, admissionId]);
 
   const summary = data?.summary;
   const rows = data?.items ?? [];
@@ -116,7 +121,7 @@ export default function IpdPaymentHistoryPage() {
 
   return (
     <div className="ipd-page ipd-page--compact ipd-payment-history">
-      <IpdPageHeader title="Payment History" />
+      <IpdPageHeader title="Payment History" subtitle={admissionId && validAdmission ? `Admission #${admissionId}` : undefined} />
 
       <div className="analytics-grid payment-history__cards">
         {cards.map((c) => (

@@ -543,7 +543,7 @@ export default function IpdPatientListPage() {
                                       if (path) navigate(path);
                                     }}
                                   >
-                                    Open
+                                    View
                                   </Button>
                                   <IpdPermissionButton
                                     allowed={canTransfer}

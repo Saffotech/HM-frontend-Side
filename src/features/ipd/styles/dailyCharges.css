@@ -1,0 +1,137 @@
+.ipd-ins-daily-charges.ipd-card {
+  background: #fff;
+  box-shadow: none;
+}
+.ipd-ins-daily-charges.ipd-card > .ipd-card__head {
+  padding: .45rem .75rem;
+  gap: .35rem;
+}
+.ipd-ins-daily-charges.ipd-card > .ipd-card__body {
+  padding: 0 .75rem .5rem;
+}
+.ipd-daily-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.ipd-ins-daily-charges .ipd-daily-header-actions .btn,
+.ipd-ins-daily-charges .ipd-ins-daily-add .btn {
+  width: auto;
+  min-height: 1.75rem;
+  padding: .15rem .55rem;
+  font-size: .75rem;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-add {
+  margin: 0 0 .4rem;
+  gap: .35rem;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-groups {
+  gap: .2rem;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-group {
+  border-radius: .375rem;
+  box-shadow: none;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-group__trigger {
+  padding: .25rem .55rem;
+  gap: .2rem .5rem;
+  min-height: 1.875rem;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-group__trigger > span,
+.ipd-ins-daily-charges .ipd-ins-daily-group__trigger > strong {
+  font-size: .75rem;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-group__total {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-group__panel {
+  padding: .15rem .45rem .3rem;
+  gap: 0;
+  background: white;
+  container-type: inline-size;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-detail-head,
+.ipd-ins-daily-charges .ipd-ins-daily-detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 22fr) minmax(0, 36fr) minmax(0, 9fr) minmax(0, 18fr) minmax(0, 15fr);
+  min-width: 0;
+  align-items: center;
+  gap: .35rem;
+  padding: .12rem 0;
+  border-bottom: 1px solid #e3ece8;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-pharmacy-card {
+  min-width: 0;
+  margin: .15rem 0;
+  padding: .2rem;
+  box-shadow: none;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-pharmacy-card__head,
+.ipd-ins-daily-charges .ipd-ins-daily-pharmacy-card__row {
+  display: grid;
+  grid-template-columns: minmax(0, 58fr) minmax(0, 9fr) minmax(0, 18fr) minmax(0, 15fr);
+  gap: .35rem;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-group__panel .ipd-input,
+.ipd-ins-daily-charges .ipd-ins-daily-add .ipd-input {
+  min-width: 0;
+  min-height: 1.625rem;
+  padding: .15rem .35rem;
+  font-size: .75rem;
+  line-height: 1.2;
+}
+.ipd-ins-daily-charges .ipd-ins-charge-remove {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.625rem;
+  padding: 0;
+  color: #526860;
+}
+.ipd-ins-daily-charges .ipd-ins-charge-remove:hover {
+  color: #b42318;
+}
+
+.ipd-ins-daily-charges .ipd-ins-daily-group__panel .ipd-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-pharmacy-trigger {
+  min-width: 0;
+  grid-column: auto;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-detail-row--pharmacy-summary > .ipd-input:first-of-type {
+  display: block;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-group__panel .ipd-ins-charge-remove {
+  grid-column: auto;
+  justify-self: center;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-detail-head > :last-child,
+.ipd-ins-daily-charges .ipd-ins-daily-pharmacy-card__head > :last-child {
+  text-align: center;
+}
+.ipd-ins-daily-charges .ipd-ins-daily-detail-head > span,
+.ipd-ins-daily-charges .ipd-ins-daily-pharmacy-card__head > span {
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 24rem) {
+  .ipd-ins-daily-charges .ipd-ins-daily-detail-head,
+  .ipd-ins-daily-charges .ipd-ins-daily-pharmacy-card__head {
+    display: none;
+  }
+  .ipd-ins-daily-charges .ipd-ins-daily-detail-row,
+  .ipd-ins-daily-charges .ipd-ins-daily-pharmacy-card__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) 2rem;
+  }
+  .ipd-ins-daily-charges .ipd-ins-daily-detail-row > :nth-child(2),
+  .ipd-ins-daily-charges .ipd-ins-daily-pharmacy-card__row > :first-child {
+    grid-column: 1 / -1;
+  }
+  .ipd-ins-daily-charges .ipd-ins-daily-detail-row > :first-child {
+    grid-column: 1 / -1;
+  }
+}

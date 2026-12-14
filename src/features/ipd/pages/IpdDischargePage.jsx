@@ -3,6 +3,7 @@
  * Default list = admitted (ready to discharge). Option to view discharged history.
  */
 
+import IpdBillingHistoryButton from '@/features/ipd/components/IpdBillingHistoryButton';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EmptyState, QueryFeedback } from '@/shared/components/common';
@@ -14,13 +15,14 @@ import useIpdBackNavigation from '@/features/ipd/hooks/useIpdBackNavigation';
 import IpdPermissionButton from '@/features/ipd/components/IpdPermissionButton';
 import IpdStatusBadge from '@/features/ipd/components/IpdStatusBadge';
 import { useIpdPermissionSet } from '@/features/ipd/hooks/useIpdPermission';
-import { useIpdPatientsQuery } from '@/features/ipd/hooks/useIpdQuery';
+import { useIpdAdmissionDetailQuery, useIpdPatientsQuery } from '@/features/ipd/hooks/useIpdQuery';
 import { IPD_ADMISSION_STATUS } from '@/features/ipd/utils/constants';
 import { formatIpdDateTime } from '@/features/ipd/utils/ipdFormat';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 export default function IpdDischargePage() {
   const { admissionId } = useParams();
+  const admissionQuery = useIpdAdmissionDetailQuery(admissionId);
   const goBack = useIpdBackNavigation(ROUTES.IPD_DISCHARGE);
   const navigate = useNavigate();
   const { canDischarge, canViewPatient } = useIpdPermissionSet();
@@ -44,13 +46,19 @@ export default function IpdDischargePage() {
         <IpdPageHeader
           title="Discharge"
           actions={
-            <button
-              type="button"
-              onClick={goBack}
-              className="btn btn--secondary btn--sm"
-            >
-              Back to list
-            </button>
+            <div className="ipd-form-actions">
+              <IpdBillingHistoryButton
+                admissionId={admissionQuery.data?.admission?.id}
+                patientId={admissionQuery.data?.admission?.patient_id ?? admissionQuery.data?.admission?.patient_uid}
+              />
+              <button
+                type="button"
+                onClick={goBack}
+                className="btn btn--secondary btn--sm"
+              >
+                Back to list
+              </button>
+            </div>
           }
         />
         <DischargeWizard admissionId={admissionId} />

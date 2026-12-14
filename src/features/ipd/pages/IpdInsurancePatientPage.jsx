@@ -3,7 +3,9 @@
  * (Payment type = Insurance). Care team uses the same admission APIs as self-pay.
  */
 
+import IpdBillingHistoryButton from '@/features/ipd/components/IpdBillingHistoryButton';
 import { useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
@@ -176,14 +178,6 @@ export default function IpdInsurancePatientPage() {
     <div className="ipd-page ipd-page--compact ipd-ins-patient">
       <IpdPageHeader
         title={formatPersonName(patient.patientName)}
-        subtitle={[
-          patient.uhid ? `Patient ID ${patient.uhid}` : null,
-          patient.ageGender,
-          patient.phone,
-          patient.registeredOn ? `Registered ${formatInsDate(patient.registeredOn)}` : null,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
         middle={
           <div className="ipd-ins-patient__coverage">
             <span className="ipd-ins-patient__coverage-label">Coverage</span>
@@ -194,14 +188,7 @@ export default function IpdInsurancePatientPage() {
         }
         actions={
           <>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setEditOpen(true)}
-            >
-              Edit Insurance
-            </Button>
+            <IpdBillingHistoryButton admissionId={admissionId} patientId={patient.id} />
             <Button
               type="button"
               size="sm"
@@ -212,9 +199,18 @@ export default function IpdInsurancePatientPage() {
                 )
               }
             >
-              View Billing
+              Billing
             </Button>
-            <Button type="button" variant="secondary" size="sm" onClick={goBack}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="ipd-action ipd-action--edit-insurance"
+              onClick={() => setEditOpen(true)}
+            >
+              Edit Insurance
+            </Button>
+            <Button type="button" variant="secondary" size="sm" className="ipd-action ipd-action--back" onClick={goBack}>
               Back
             </Button>
           </>
@@ -222,15 +218,16 @@ export default function IpdInsurancePatientPage() {
       />
 
       <div className="ipd-pd-stack">
-        <div className="ipd-card">
-          <div className="ipd-card__head ipd-pd-head">
-            <div className="ipd-pd-head__left">
-              <h2 className="ipd-card__title">Insurance details</h2>
+        <details className="ipd-card ipd-insurance-details">
+          <summary className="ipd-card__head ipd-pd-head">
+            <h2 className="ipd-card__title ipd-pd-head__left">
+              Insurance details
               <span className="ipd-ins-chip ipd-ins-chip--active">
                 {claim.policyStatus}
               </span>
-            </div>
-          </div>
+            </h2>
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
           <div className="ipd-card__body ipd-pd-body">
             <dl className="ipd-pd-grid">
               <Field label="Insurance Company">{claim.insurer}</Field>
@@ -245,7 +242,7 @@ export default function IpdInsurancePatientPage() {
               </Field>
             </dl>
           </div>
-        </div>
+        </details>
 
         <div className="ipd-card">
           <div className="ipd-card__head ipd-pd-head">

@@ -2,6 +2,7 @@
  * Insurance IPD billing — charge breakdown with add/remove.
  */
 
+import IpdBillingHistoryButton from '@/features/ipd/components/IpdBillingHistoryButton';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Printer } from 'lucide-react';
@@ -29,6 +30,7 @@ import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { initDailyCharges } from '@/features/ipd/utils/insuranceDailyCharges';
 import { toast } from '@/shared/utils/toast';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
+import '../styles/insuranceBilling.css';
 
 function Fact({ label, value }) {
   return (
@@ -332,10 +334,6 @@ export default function IpdInsuranceBillingPage() {
         <div className="ipd-ins-patient__header">
           <div>
             <h1 className="ipd-page__title">IPD Billing — {claim.ipdId}</h1>
-            <p className="ipd-page__subtitle">
-              {formatPersonName(claim.patientName)} · Patient ID {claim.uhid} · {formatPersonName(claim.doctor)} ·{' '}
-              {claim.wardRoom}
-            </p>
             {!admissionIsActive ? (
               <p className="ipd-page__subtitle">
                 Billing is view-only unless the admission is active.
@@ -343,18 +341,12 @@ export default function IpdInsuranceBillingPage() {
             ) : null}
           </div>
           <div className="ipd-form-actions">
+            <IpdBillingHistoryButton admissionId={admissionId} patientId={patient.id} />
             <Button
               type="button"
               variant="secondary"
               size="sm"
-              onClick={goBack}
-            >
-              Back
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
+              className="ipd-action ipd-action--profile"
               onClick={() =>
                 navigate(
                   ROUTES.IPD_INSURANCE_PATIENT.replace(':patientId', patient.id),
@@ -368,36 +360,43 @@ export default function IpdInsuranceBillingPage() {
               type="button"
               variant="outline"
               size="sm"
+              className="ipd-action ipd-action--print"
               onClick={onPrint}
             >
               <Printer size={16} aria-hidden /> Print
             </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="ipd-action ipd-action--back"
+              onClick={goBack}
+            >
+              Back
+            </Button>
           </div>
         </div>
 
-        <div className="ipd-ins-billing__top">
-          <IpdHospitalChargesCard
-            charges={charges}
-            onChargesChange={handleChargesChange}
-            onSave={handleSaveCharges}
-            saving={saveFinalBillingMutation.isPending}
-            readOnly={!admissionIsActive}
-            hint="Totals by charge head. Adding a charge saves it."
-          />
-
-          <div className="ipd-ins-billing__side">
-            <IpdInsuranceClaimBillingCard
-              claim={claim}
-              savedClaim={savedClaim}
-              actualBill={actualBill}
-              patientId={patientId}
-              insuranceAdmit={insuranceAdmit}
-              onClaimSaved={handleClaimSaved}
+        <IpdInsuranceClaimBillingCard
+          claim={claim}
+          savedClaim={savedClaim}
+          actualBill={actualBill}
+          patientId={patientId}
+          insuranceAdmit={insuranceAdmit}
+          onClaimSaved={handleClaimSaved}
+          readOnly={!admissionIsActive}
+        >
+          <div className="ipd-billing-charge-column">
+            <IpdHospitalChargesCard
+              compactLayout
+              charges={charges}
+              onChargesChange={handleChargesChange}
+              onSave={handleSaveCharges}
+              saving={saveFinalBillingMutation.isPending}
               readOnly={!admissionIsActive}
             />
-
           </div>
-        </div>
+        </IpdInsuranceClaimBillingCard>
 
         <IpdDailyChargesCard
           dailyCharges={dailyCharges}

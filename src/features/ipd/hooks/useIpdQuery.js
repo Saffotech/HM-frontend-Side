@@ -191,6 +191,7 @@ export function useIpdBillInvoiceQuery(billId, options = {}) {
 export function useIpdPaymentHistoryQuery(filters = {}) {
   const token = useQueryToken();
   const params = {
+    admission_id: filters.admissionId || undefined,
     search: filters.search?.trim() || undefined,
     payment_mode:
       filters.modeFilter && filters.modeFilter !== 'all'
@@ -202,7 +203,8 @@ export function useIpdPaymentHistoryQuery(filters = {}) {
   return useQuery({
     queryKey: queryKeys.ipd.paymentHistory(params),
     queryFn: () => getIpdPaymentHistory(params, token),
-    placeholderData: keepPreviousData,
+    enabled: filters.enabled !== false,
+    placeholderData: filters.admissionId ? undefined : keepPreviousData,
   });
 }
 

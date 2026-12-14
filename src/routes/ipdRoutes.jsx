@@ -17,6 +17,7 @@ const IpdPaymentHistoryPage = lazy(() => import('@/features/ipd/pages/IpdPayment
 const IpdDischargePage = lazy(() => import('@/features/ipd/pages/IpdDischargePage'));
 const IpdInsurancePatientPage = lazy(() => import('@/features/ipd/pages/IpdInsurancePatientPage'));
 const IpdInsuranceBillingPage = lazy(() => import('@/features/ipd/pages/IpdInsuranceBillingPage'));
+const IpdPatientBillingHistoryPage = lazy(() => import('@/features/ipd/pages/IpdPatientBillingHistoryPage'));
 const IpdPricingPage = lazy(() => import('@/features/ipd/pages/IpdPricingPage'));
 const IpdProfilePage = lazy(() => import('@/features/ipd/pages/IpdProfilePage'));
 const IpdNotificationsPage = lazy(() => import('@/features/ipd/pages/IpdNotificationsPage'));
@@ -119,6 +120,14 @@ export const ipdRoutes = [
             element: (
               <LazyRoute>
                 <IpdBillingPage />
+              </LazyRoute>
+            ),
+          },
+          {
+            path: ROUTES.IPD_PATIENT_BILLING_HISTORY,
+            element: (
+              <LazyRoute>
+                <IpdPatientBillingHistoryPage />
               </LazyRoute>
             ),
           },

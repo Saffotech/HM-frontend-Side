@@ -160,6 +160,7 @@ export const ROUTES = {
   IPD_BILL_PREVIEW: '/ipd/billing/preview/:admissionId',
   IPD_BILL_VIEW: '/ipd/billing/bills/:billId',
   IPD_PAYMENT_HISTORY: '/ipd/payment-history',
+  IPD_PATIENT_BILLING_HISTORY: '/ipd/billing/history/:patientId',
   IPD_DISCHARGE: '/ipd/discharge',
   IPD_DISCHARGE_ADMISSION: '/ipd/discharge/:admissionId',
   IPD_PRICING: '/ipd/pricing',

@@ -2,6 +2,7 @@
  * IPD Patient Detail — admission overview (`/ipd/admissions/{id}`).
  */
 
+import IpdBillingHistoryButton from '@/features/ipd/components/IpdBillingHistoryButton';
 import { useMemo } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { Button, EmptyState, QueryFeedback } from '@/shared/components/common';
@@ -78,29 +79,16 @@ export default function IpdPatientDetailPage() {
     <div className="ipd-page ipd-page--compact">
       <IpdPageHeader
         title={formatPersonName(admission?.patient_name) || 'Patient Detail'}
-        subtitle={
-          admission
-            ? [
-                admission.admission_no,
-                admission.patient_uid,
-                admission.ward_name && admission.bed_number
-                  ? `${admission.ward_name} / ${admission.bed_number}`
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            : admissionId
-              ? `Admission #${admissionId}`
-              : undefined
-        }
         actions={
           <div className="ipd-form-actions">
+            <IpdBillingHistoryButton admissionId={admission?.id} patientId={admission?.patient_id ?? admission?.patient_uid} />
             {admitted ? (
               <>
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
+                  className="ipd-action ipd-action--profile"
                   onClick={goToBilling}
                 >
                   Billing
@@ -125,6 +113,7 @@ export default function IpdPatientDetailPage() {
               type="button"
               variant="secondary"
               size="sm"
+              className="ipd-action ipd-action--back"
               onClick={goBack}
             >
               Back

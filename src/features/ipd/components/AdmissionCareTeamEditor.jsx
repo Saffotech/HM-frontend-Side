@@ -213,15 +213,13 @@ export default function AdmissionCareTeamEditor({
 
   return (
     <div className={`ipd-care-team${compact ? ' ipd-care-team--compact' : ''}`}>
-      <div className="ipd-care-team__meta">
-        <span className="ipd-care-team__count">
-          {members.length === 0
-            ? needsPrimary
-              ? 'No primary doctor assigned yet'
-              : 'No doctors associated yet'
-            : `${members.length} doctor${members.length === 1 ? '' : 's'} associated`}
-        </span>
-      </div>
+      {members.length === 0 && (
+        <div className="ipd-care-team__meta">
+          <span className="ipd-care-team__count">
+            {needsPrimary ? 'No primary doctor assigned yet' : 'No doctors associated yet'}
+          </span>
+        </div>
+      )}
 
       {members.length === 0 ? (
         <p className="ipd-pd-muted">
@@ -285,7 +283,7 @@ export default function AdmissionCareTeamEditor({
         <form className="ipd-care-team-form ipd-care-team-form--row" onSubmit={onAdd}>
           <div className="ipd-toolbar__field">
             <label className="ipd-toolbar__label" htmlFor="ipd-care-add-dept">
-              {needsPrimary ? 'Assign primary — Department' : 'Add doctor — Department'}
+              Department
             </label>
             <select
               id="ipd-care-add-dept"

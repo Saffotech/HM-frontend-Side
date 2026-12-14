@@ -2,7 +2,9 @@
  * Hospital charge heads — shared by insurance cashless and self / pay-and-claim billing.
  */
 
+import '../styles/hospitalCharges.css';
 import { Fragment, memo, useRef, useState } from 'react';
+import { BedDouble, ReceiptText, Trash2 } from 'lucide-react';
 import { Button } from '@/shared/components/common';
 import {
   calculateInsuranceChargeTotals,
@@ -13,7 +15,7 @@ import {
   sortInsuranceChargeHeads,
 } from '@/features/ipd/utils/insuranceChargeHeads';
 import { toast } from '@/shared/utils/toast';
-import { formatCurrency, currencyAmountLabel } from '@/shared/utils/formatCurrency';
+import { formatCurrency, formatMoneyDigits, currencyAmountLabel, getCurrencySymbol } from '@/shared/utils/formatCurrency';
 
 function IpdHospitalChargesCard({
   charges,
@@ -21,6 +23,7 @@ function IpdHospitalChargesCard({
   onSave,
   saving = false,
   hint = '',
+  compactLayout = false,
   readOnly = false,
 }) {
   const [focusHead, setFocusHead] = useState('room');
@@ -89,9 +92,9 @@ function IpdHospitalChargesCard({
   };
 
   return (
-    <div className="ipd-card">
+    <div className={compactLayout ? "ipd-card ipd-hospital-charges--compact" : "ipd-card"}>
       <div className="ipd-card__head">
-        <h2 className="ipd-card__title">Hospital Charges</h2>
+        <h2 className="ipd-card__title">{compactLayout ? 'Hospital charges' : 'Hospital Charges'}</h2>
         {saving ? <span className="ipd-page__subtitle">Saving…</span> : null}
       </div>
       <div className="ipd-card__body ipd-ins-charge-card">
@@ -118,6 +121,7 @@ function IpdHospitalChargesCard({
                   <tr className="ipd-ins-charge-table__section">
                     <th colSpan={3} scope="rowgroup">
                       {bucket.label}
+                      {compactLayout && <span className="ipd-bucket-amount">Amount</span>}
                     </th>
                   </tr>
                   {bucket.rows.map((row) => (
@@ -129,7 +133,12 @@ function IpdHospitalChargesCard({
                     >
                       <td data-label="Charge head">
                         {isDefaultChargeHead(row) ? (
-                          <span className="ipd-ins-charge-table__label">{row.label}</span>
+                          <span className="ipd-ins-charge-table__label">
+                            {compactLayout && (row.charge_category === 'room'
+                              ? <BedDouble size={17} aria-hidden="true" />
+                              : <ReceiptText size={17} aria-hidden="true" />)}
+                            {row.label}
+                          </span>
                         ) : readOnly ? (
                           <span className="ipd-ins-charge-table__label">{row.label}</span>
                         ) : (
@@ -148,8 +157,17 @@ function IpdHospitalChargesCard({
                         )}
                       </td>
                       <td className="ipd-num" data-label="Amount">
+                        <div className={compactLayout ? 'ipd-charge-value' : undefined}>
+                        {compactLayout && <span className="ipd-charge-value__symbol" aria-hidden="true">{getCurrencySymbol()}</span>}
+                        {compactLayout && !readOnly && (
+                          <span className="ipd-head-amount-display" aria-hidden="true">
+                            {formatMoneyDigits(row.amount || 0, { minimumFractionDigits: 2 })}
+                          </span>
+                        )}
                         {readOnly ? (
-                          formatCurrency(row.amount, { empty: '—' })
+                          compactLayout
+                            ? formatMoneyDigits(row.amount, { minimumFractionDigits: 2 }) || '—'
+                            : formatCurrency(row.amount, { empty: '—' })
                         ) : (
                           <input
                             className="ipd-input ipd-ins-charge-input ipd-ins-charge-table__amount-input"
@@ -169,6 +187,7 @@ function IpdHospitalChargesCard({
                             aria-label={`Amount for ${row.label}`}
                           />
                         )}
+                        </div>
                       </td>
                       <td className="ipd-ins-charge-table__action" data-label="Actions">
                         {!readOnly && !isDefaultChargeHead(row) ? (
@@ -177,8 +196,9 @@ function IpdHospitalChargesCard({
                             className="ipd-text-link ipd-ins-charge-remove"
                             disabled={saving}
                             onClick={() => removeCharge(row.id)}
+                            aria-label={`Remove ${row.label}`}
                           >
-                            Remove
+                            {compactLayout ? <Trash2 size={16} aria-hidden="true" /> : 'Remove'}
                           </button>
                         ) : null}
                       </td>
@@ -199,12 +219,13 @@ function IpdHospitalChargesCard({
               {!readOnly ? (
                 <tr className="ipd-ins-charge-table__add-row">
                   <td colSpan={3}>
+                    {compactLayout && <p className="ipd-add-head-label">Add a charge head</p>}
                     <div className="ipd-ins-charge-table__add">
                       <input
                         className="ipd-input ipd-ins-charge-table__name-input"
                         value={newHeadLabel}
                         onChange={(e) => setNewHeadLabel(e.target.value)}
-                        placeholder="New charge head"
+                        placeholder={compactLayout ? 'e.g. Pharmacy, Lab tests' : 'New charge head'}
                         aria-label="New charge head"
                       />
                       <input
@@ -213,7 +234,7 @@ function IpdHospitalChargesCard({
                         onChange={(e) =>
                           setNewHeadAmount(e.target.value.replace(/[^\d.]/g, ''))
                         }
-                        placeholder="0"
+                        placeholder={compactLayout ? `${getCurrencySymbol()} 0` : '0'}
                         inputMode="decimal"
                         aria-label="New charge amount"
                       />

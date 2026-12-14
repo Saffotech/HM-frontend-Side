@@ -3,13 +3,12 @@
  */
 
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Button, EmptyState, QueryFeedback } from '@/shared/components/common';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import IpdPageHeader from '@/features/ipd/components/IpdPageHeader';
 import { useIpdPermissionSet } from '@/features/ipd/hooks/useIpdPermission';
-import IpdPermissionButton from '@/features/ipd/components/IpdPermissionButton';
 import { useIpdRunningBillsQuery } from '@/features/ipd/hooks/useIpdQuery';
 import { useIpdInsuranceBillsQuery } from '@/features/ipd/hooks/useIpdBillingQuery';
 import { mapInsuranceBillRow } from '@/features/ipd/utils/mapInsuranceApi';
@@ -27,6 +26,7 @@ import {
 } from '@/features/ipd/utils/ipdPaymentTypes';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
+import { formatIpdDateTime } from '@/features/ipd/utils/ipdFormat';
 
 const INSURANCE_BILL_COLUMNS = [
   'Admission ID',
@@ -37,11 +37,27 @@ const INSURANCE_BILL_COLUMNS = [
   'Claimed Amount',
   'Estimate Amount',
   'Pending Due',
-  'Action',
 ];
 
-export default function IpdBillingPage() {
+function BillRow({ path, label, children }) {
   const navigate = useNavigate();
+
+  return (
+    <tr
+      className={path ? 'ipd-bill-row--linked' : undefined}
+      onClick={path ? (event) => {
+        if (!event.target.closest('a') && !window.getSelection()?.toString()) navigate(path);
+      } : undefined}
+    >
+      <td data-label="Admission">
+        {path ? <Link to={path} aria-label={`View bill for ${label}`} className="ipd-bill-row__link">{label}</Link> : label}
+      </td>
+      {children}
+    </tr>
+  );
+}
+
+export default function IpdBillingPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { canViewBilling } = useIpdPermissionSet();
   const [search, setSearch] = useState('');
@@ -215,14 +231,7 @@ export default function IpdBillingPage() {
               <thead>
                 <tr>
                   {INSURANCE_BILL_COLUMNS.map((col) => (
-                    <th
-                      key={col}
-                      className={
-                        col === 'Action' ? 'ipd-table__col-actions' : undefined
-                      }
-                    >
-                      {col}
-                    </th>
+                    <th key={col}>{col}</th>
                   ))}
                 </tr>
               </thead>
@@ -246,15 +255,16 @@ export default function IpdBillingPage() {
                   </tr>
                 ) : (
                   insuranceRows.map((row) => (
-                    <tr key={row.id}>
-                      <td data-label="Admission ID">
-                        <strong>{row.ipdId}</strong>
-                      </td>
+                    <BillRow
+                      key={row.id}
+                      label={row.ipdId}
+                      path={canViewBilling && row.patientId ? ROUTES.IPD_INSURANCE_BILLING.replace(':patientId', row.patientId) : null}
+                    >
                       <td data-label="Patient">
                         <strong>{formatPersonName(row.patientName)}</strong>
                         <div className="ipd-ins-meta">{row.ageGender}</div>
                       </td>
-                      <td data-label="Admitted">{row.admitted}</td>
+                      <td data-label="Admitted">{formatIpdDateTime(row.admitted)}</td>
                       <td data-label="Doctor / Ward">
                         {row.doctor}
                         <div className="ipd-ins-meta">{row.wardRoom}</div>
@@ -275,28 +285,7 @@ export default function IpdBillingPage() {
                           {formatCurrency(row.pendingDue, { empty: '—' })}
                         </span>
                       </td>
-                      <td data-label="Action">
-                        <div className="ipd-table__actions">
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            disabled={!row.patientId}
-                            onClick={() => {
-                              if (!row.patientId) return;
-                              navigate(
-                                ROUTES.IPD_INSURANCE_BILLING.replace(
-                                  ':patientId',
-                                  row.patientId,
-                                ),
-                              );
-                            }}
-                          >
-                            View
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
+                    </BillRow>
                   ))
                 )}
               </tbody>
@@ -323,13 +312,12 @@ export default function IpdBillingPage() {
                   <th>Total</th>
                   <th>Paid Balance</th>
                   <th>Due Balance</th>
-                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={8}>
+                    <td colSpan={7}>
                       <EmptyState
                         title={
                           debouncedSearch.trim()
@@ -348,8 +336,11 @@ export default function IpdBillingPage() {
                   </tr>
                 ) : (
                   rows.map((row) => (
-                    <tr key={row.id}>
-                      <td data-label="Admission">{row.admission_no || row.id}</td>
+                    <BillRow
+                      key={row.id}
+                      label={row.admission_no || row.id}
+                      path={canViewBilling ? resolveIpdBillingPath(row) : null}
+                    >
                       <td data-label="Patient">{formatPersonName(row.patient_name) || '—'}</td>
                       <td data-label="Ward / Bed">
                         {row.ward || '—'} / {row.bed || '—'}
@@ -358,20 +349,7 @@ export default function IpdBillingPage() {
                       <td data-label="Total">{formatCurrency(row.total, { empty: '—' })}</td>
                       <td data-label="Paid Balance">{formatCurrency(row.paid_balance, { empty: '—' })}</td>
                       <td data-label="Due Balance">{formatCurrency(row.due_balance, { empty: '—' })}</td>
-                      <td data-label="Actions">
-                        <IpdPermissionButton
-                          allowed={canViewBilling}
-                          type="button"
-                          className="btn btn--secondary btn--sm"
-                          onClick={() => {
-                            const path = resolveIpdBillingPath(row);
-                            if (path) navigate(path);
-                          }}
-                        >
-                          View
-                        </IpdPermissionButton>
-                      </td>
-                    </tr>
+                    </BillRow>
                   ))
                 )}
               </tbody>

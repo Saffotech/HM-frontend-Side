@@ -6,7 +6,6 @@ import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Button, DateInput } from '@/shared/components/common';
 import {
-  calculateDailyChargesTotal,
   createDailyCharge,
   getDailyChargeItemPlaceholder,
   groupDailyChargesByDate,
@@ -16,6 +15,7 @@ import {
 import { toast } from '@/shared/utils/toast';
 import IpdDailyChargesGroupItems from '@/features/ipd/components/IpdDailyChargesGroupItems';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
+import '../styles/dailyCharges.css';
 
 function formatChargeDate(iso) {
   if (!iso) return '—';
@@ -126,6 +126,7 @@ function IpdDailyChargesCard({
   const [newDailyQty, setNewDailyQty] = useState('1');
   const [newDailyAmount, setNewDailyAmount] = useState('');
   const [expandedDailyDate, setExpandedDailyDate] = useState(null);
+  const [adding, setAdding] = useState(false);
 
   const dailyChargesRef = useRef(dailyCharges);
   dailyChargesRef.current = dailyCharges;
@@ -133,10 +134,6 @@ function IpdDailyChargesCard({
 
   const dailyChargeGroups = useMemo(
     () => groupDailyChargesByDate(dailyCharges),
-    [dailyCharges],
-  );
-  const dailyChargesTotal = useMemo(
-    () => calculateDailyChargesTotal(dailyCharges),
     [dailyCharges],
   );
 
@@ -210,6 +207,7 @@ function IpdDailyChargesCard({
     setNewDailyQty('1');
     setNewDailyAmount('');
     setExpandedDailyDate(newDailyDate);
+    setAdding(false);
   };
 
   return (
@@ -223,35 +221,19 @@ function IpdDailyChargesCard({
             </p>
           ) : null}
         </div>
+        <div className="ipd-daily-header-actions">
+          {!readOnly && (
+            <Button type="button" variant="secondary" size="sm" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+              {adding ? 'Cancel' : 'Add charge'}
+            </Button>
+          )}
+        </div>
         {!readOnly && saving ? (
           <span className="ipd-page__subtitle" role="status">Saving daily charges…</span>
         ) : null}
       </div>
       <div className="ipd-card__body">
-        {dailyCharges.length === 0 ? (
-          <p className="ipd-page__subtitle">
-            No daily charges yet. Add room, doctor, lab, or pharmacy entries below.
-          </p>
-        ) : (
-          <div className="ipd-ins-daily-groups">
-            {dailyChargeGroups.map((group) => (
-              <IpdDailyChargeDateGroup
-                key={group.charge_date}
-                group={group}
-                isOpen={expandedDailyDate === group.charge_date}
-                onToggle={toggleDailyDate}
-                updateDailyCharge={updateDailyCharge}
-                removeDailyCharge={removeDailyCharge}
-                saveDailyCharges={saveCurrentDailyCharges}
-                readOnly={readOnly || saving}
-              />
-            ))}
-          </div>
-        )}
-
-        {!readOnly ? (
-          <>
-            <p className="ipd-claim-section-label ipd-ins-daily-add-label">Add charge</p>
+        {!readOnly && adding && (
             <div className="ipd-ins-daily-add">
           <DateInput
             value={newDailyDate}
@@ -296,17 +278,26 @@ function IpdDailyChargesCard({
             {saving ? 'Saving…' : '+ Add'}
           </Button>
             </div>
-          </>
-        ) : null}
+        )}
 
-        <div className="ipd-ins-daily-total">
-          <span>
-            {dailyChargeGroups.length} day
-            {dailyChargeGroups.length === 1 ? '' : 's'} · {dailyCharges.length}{' '}
-            item{dailyCharges.length === 1 ? '' : 's'}
-          </span>
-          <strong>{formatCurrency(dailyChargesTotal, { empty: '—' })}</strong>
-        </div>
+        {dailyChargeGroups.length === 0 ? (
+          <p className="ipd-page__subtitle">No daily charges yet.</p>
+        ) : (
+          <div className="ipd-ins-daily-groups">
+            {dailyChargeGroups.map((group) => (
+              <IpdDailyChargeDateGroup
+                key={group.charge_date}
+                group={group}
+                isOpen={expandedDailyDate === group.charge_date}
+                onToggle={toggleDailyDate}
+                updateDailyCharge={updateDailyCharge}
+                removeDailyCharge={removeDailyCharge}
+                saveDailyCharges={saveCurrentDailyCharges}
+                readOnly={readOnly || saving}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
  * Bill preview for an admission — daily charges, hospital totals, generate + pay.
  */
 
+import IpdBillingHistoryButton from '@/features/ipd/components/IpdBillingHistoryButton';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { AlertCircle, Printer } from 'lucide-react';
@@ -47,7 +48,6 @@ import { IPD_PAYMENT_TYPE_INSURANCE_PAY_AND_CLAIM } from '@/features/ipd/utils/i
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 
 import '@/features/opd/billing/pages/ViewBillPage.css';
-import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function chargeHeadsMatch(prev, next) {
   if (prev === next) return true;
@@ -266,8 +266,6 @@ export default function IpdBillPreviewPage() {
     admissionIsActive && (openBill ? canPayBill : canPayBill && canGenerateBill);
 
   const previewItems = preview?.items ?? [];
-  const admissionLabel =
-    preview?.admission_no || `Admission #${admissionId}`;
   const billingContext = { admittedAt, doctorVisits };
 
   const refreshBilling = async () => {
@@ -458,25 +456,21 @@ export default function IpdBillPreviewPage() {
       <div className="no-print">
         <IpdPageHeader
           title={pageTitle}
-          subtitle={
-            preview
-              ? `${admissionLabel} · ${formatPersonName(preview.patient_name) || ''} · ${preview.ward_name}/${preview.bed_number} · ${preview.length_of_stay_days ?? 0} day(s)`
-              : admissionId
-                ? `Admission #${admissionId}`
-                : 'Daily charges and hospital totals'
-          }
           actions={(
             <div className="no-print" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <Button type="button" variant="secondary" onClick={goBack}>
-                Back
-              </Button>
+              <IpdBillingHistoryButton admissionId={admissionId} patientId={admission?.patient_id ?? admission?.patient_uid} />
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="ipd-action ipd-action--print"
                 onClick={onPrint}
                 disabled={printLoading || !printInvoice}
               >
                 <Printer size={16} aria-hidden /> Print
+              </Button>
+              <Button type="button" variant="secondary" size="sm" className="ipd-action ipd-action--back" onClick={goBack}>
+                Back
               </Button>
             </div>
           )}
@@ -509,6 +503,7 @@ export default function IpdBillPreviewPage() {
 
         <div className="ipd-ins-billing__top">
           <IpdHospitalChargesCard
+            compactLayout
             charges={charges}
             onChargesChange={setCharges}
             onSave={handleSaveCharges}

@@ -1,0 +1,200 @@
+@media screen {
+  .ipd-layout .layout-content:has(.ipd-ins-billing) {
+    padding: 0;
+    background: #edf2ef;
+  }
+
+  .ipd-page.ipd-ins-billing {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: .75rem clamp(1rem, 2.4vw, 2rem) clamp(1rem, 2.4vw, 2rem);
+    background: #edf2ef;
+    color: #102722;
+    container-type: inline-size;
+  }
+
+  .ipd-ins-billing > .no-print {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+  }
+
+  .ipd-ins-billing .ipd-ins-patient__header {
+    align-items: center;
+  }
+
+  .ipd-ins-billing .ipd-card {
+    min-width: 0;
+    background: white;
+    border: 1px solid #e4ebe7;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px #193d3010;
+  }
+
+  .ipd-ins-billing .ipd-card__head {
+    background: transparent;
+    padding: 1.35rem 1.35rem .75rem;
+    border: 0;
+  }
+
+  .ipd-ins-billing .ipd-card__body {
+    padding: 0 1.35rem 1.35rem;
+  }
+
+  .ipd-ins-billing .ipd-ins-billing__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: start;
+  }
+
+  .ipd-billing-totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+    margin: 0;
+  }
+
+  .ipd-billing-totals > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .125rem;
+    padding: .375rem .75rem;
+    background: white;
+    border-radius: .85rem;
+  }
+
+  .ipd-ins-billing .ipd-claim-kv dt {
+    color: #526860;
+  }
+
+  .ipd-ins-billing .ipd-billing-totals dt {
+    margin: 0;
+    font-size: .75rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .ipd-ins-billing .ipd-billing-totals dd {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .ipd-billing-totals > :nth-child(3) dd { color: #067465; }
+  .ipd-billing-totals > :last-child dd { color: #b42318; }
+
+  .ipd-billing-claim .ipd-claim-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+  }
+
+  .ipd-billing-inputs input { width: 100%; }
+  .ipd-billing-inputs > div { min-width: 0; }
+  .ipd-billing-breakdown { margin: 1rem 0; }
+
+  .ipd-billing-breakdown > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .6rem;
+    padding: .45rem 0;
+    border-bottom: 1px solid #e7eeea;
+  }
+
+  .ipd-billing-payable > div {
+    min-width: 0;
+    padding: .75rem;
+    border-radius: .6rem;
+    background: #e9f5f1;
+  }
+
+  .ipd-billing-payable dd { font-size: 1.12rem; }
+  .ipd-billing-payable .ipd-input { width: 100%; }
+  .ipd-ins-billing .ipd-ins-charge-table__total-row { display: none; }
+  .ipd-ins-billing .ipd-ins-daily-group__trigger { background: white; }
+
+  @container (min-width: 40rem) {
+    .ipd-billing-totals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  .ipd-ins-billing .ipd-ins-patient__header .ipd-page__title {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    line-height: 1.2;
+  }
+
+  @container (min-width: 40rem) {
+    .ipd-ins-billing .ipd-card__head .btn { width: auto; flex: 0 0 auto; }
+    .ipd-ins-billing .ipd-ins-daily-group__trigger {
+      grid-template-columns: minmax(6rem, .7fr) minmax(0, 3fr) auto 1.2rem;
+      grid-template-areas: "date meta total chev";
+    }
+    .ipd-ins-billing .ipd-ins-billing__top {
+      grid-template-columns: minmax(0, 1.38fr) minmax(18rem, 1fr);
+    }
+    /* The claim determines the row height. Short charge lists keep their natural size. */
+    .ipd-billing-charge-column {
+      align-self: stretch;
+      contain: size;
+    }
+    .ipd-billing-charge-column > .ipd-card {
+      display: flex;
+      flex-direction: column;
+      max-height: 100%;
+      box-sizing: border-box;
+    }
+    .ipd-billing-charge-column .ipd-ins-charge-card,
+    .ipd-billing-charge-column .ipd-ins-charge-bucket {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .ipd-billing-charge-column .ipd-card__head,
+    .ipd-billing-charge-column .ipd-ins-charge-table--footer {
+      flex: none;
+    }
+    .ipd-billing-charge-column .ipd-ins-charge-scroll {
+      max-height: none;
+      overflow-y: auto;
+    }
+  }
+
+  @container (max-width: 30rem) {
+    .ipd-billing-totals { grid-template-columns: minmax(0, 1fr); }
+    .ipd-billing-totals > div {
+      flex-direction: row;
+      align-items: baseline;
+      gap: .75rem;
+      justify-content: space-between;
+    }
+    .ipd-billing-totals dd { margin: 0; text-align: right; }
+    .ipd-ins-billing .ipd-ins-charge-table__add {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .ipd-ins-billing .ipd-ins-charge-table__add > :first-child { grid-column: 1 / -1; }
+    .ipd-ins-billing .ipd-ins-charge-table__add .ipd-input,
+    .ipd-ins-billing .ipd-ins-charge-table__add .btn { min-height: 2.75rem; }
+  }
+
+  @container (min-width: 39rem) and (max-width: 50rem) {
+    .ipd-ins-billing .ipd-ins-billing__top { gap: .8rem; }
+    .ipd-ins-billing .ipd-ins-patient__header .ipd-page__title { font-size: 1.25rem; }
+    .ipd-ins-billing .ipd-card__head { padding: 1rem 1rem .6rem; }
+    .ipd-ins-billing .ipd-card__title { font-size: .9rem; line-height: 1.3; }
+    .ipd-ins-billing .ipd-card__body { padding: 0 1rem 1rem; }
+    .ipd-ins-billing .btn { min-height: 1.85rem; padding: .25rem .65rem; font-size: .72rem; }
+    .ipd-billing-totals { gap: .6rem; }
+    .ipd-ins-billing .ipd-claim-kv:not(.ipd-billing-totals > div) dt { font-size: .64rem; line-height: 1.35; }
+    .ipd-ins-billing .ipd-billing-breakdown dd { font-size: .71rem; line-height: 1.35; }
+    .ipd-billing-breakdown { margin: .7rem 0; }
+    .ipd-billing-breakdown > div { padding: .25rem 0; }
+    .ipd-billing-payable > div { padding: .5rem; }
+    .ipd-billing-payable dd { line-height: 1.35; }
+    .ipd-ins-billing .ipd-input { min-height: 1.85rem; padding: .3rem .5rem; font-size: .72rem; }
+  }
+}
