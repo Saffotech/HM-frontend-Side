@@ -188,20 +188,6 @@ export default function IpdPatientDetailPage() {
       ) : (
         <div className="ipd-pd-stack">
           <div className="ipd-detail-layout__columns">
-            <section className="ipd-card">
-              <div className="ipd-card__head ipd-pd-head"><h2 className="ipd-card__title">Care team</h2></div>
-              <div className="ipd-card__body ipd-pd-body">
-                <AdmissionCareTeamEditor
-                  admission={admission}
-                  visits={visits}
-                  careTeam={data?.care_team ?? []}
-                  canEdit={canAdmit && admitted}
-                  compact
-                  associatedRoleLabel="Secondary"
-                />
-              </div>
-            </section>
-
             <div className="ipd-card">
               <div className="ipd-card__head ipd-pd-head">
                 <div className="ipd-pd-head__left">
@@ -241,6 +227,20 @@ export default function IpdPatientDetailPage() {
                 </button>
               </footer>
             </div>
+
+            <section className="ipd-card">
+              <div className="ipd-card__head ipd-pd-head"><h2 className="ipd-card__title">Care team</h2></div>
+              <div className="ipd-card__body ipd-pd-body">
+                <AdmissionCareTeamEditor
+                  admission={admission}
+                  visits={visits}
+                  careTeam={data?.care_team ?? []}
+                  canEdit={canAdmit && admitted}
+                  compact
+                  associatedRoleLabel="Secondary"
+                />
+              </div>
+            </section>
           </div>
             <div className="ipd-card">
               <div className="ipd-card__head">

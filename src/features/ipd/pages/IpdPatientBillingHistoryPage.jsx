@@ -4,13 +4,22 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Badge, Button, DateInput, EmptyState, QueryFeedback } from '@/shared/components/common';
+import {
+  ArrowLeft,
+  Printer,
+  Receipt,
+  Search,
+  X,
+} from 'lucide-react';
+import { Badge, Button, EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { classifyApiError } from '@/shared/errors/errorClassification';
 import IpdPageHeader from '@/features/ipd/components/IpdPageHeader';
+import IpdStatusBadge from '@/features/ipd/components/IpdStatusBadge';
 import {
   useIpdAdmissionDetailQuery,
+  useIpdBillPreviewQuery,
   useIpdPatientBillingHistoryQuery,
 } from '@/features/ipd/hooks/useIpdQuery';
 import useIpdBackNavigation from '@/features/ipd/hooks/useIpdBackNavigation';
@@ -20,10 +29,10 @@ import { formatPersonName } from '@/shared/utils/formatPersonName';
 import {
   HISTORY_DEFAULT_LIMIT,
   HISTORY_PAGE_SIZES,
-  HISTORY_RECORD_TYPES,
   HISTORY_STATUSES,
   buildBillingHistoryParams,
   hasHistoryFilters,
+  insuranceApprovedDisplayAmount,
   insuranceForRecord,
   isNumericId,
   mapBillingHistoryResponse,
@@ -38,14 +47,22 @@ import { formatCurrency } from '@/shared/utils/formatCurrency';
 
 const money = (value) => formatCurrency(value, { empty: '—' });
 
-function toIsoDay(value) {
-  const text = String(value || '').trim();
-  return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : '';
-}
-
 function dash(value) {
   const text = value == null ? '' : String(value).trim();
   return text || '—';
+}
+
+function prettyText(value) {
+  const text = String(value || '').trim();
+  if (!text) return '';
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function initialsOf(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'P';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 function wardBed(admission) {
@@ -55,19 +72,53 @@ function wardBed(admission) {
   return [ward, bed].filter(Boolean).join(' / ');
 }
 
+function splitWhen(raw) {
+  if (!raw) return { date: '—', time: '' };
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return { date: String(raw), time: '' };
+  const midnight = date.getHours() === 0 && date.getMinutes() === 0;
+  return {
+    date: date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    time: midnight ? '' : date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+  };
+}
+
+function ledgerCopy(row) {
+  const category = prettyText(row.category);
+  if (row.recordType === 'charge' || row.recordType === 'insurance') {
+    const primary = String(row.description || '').trim() || recordDescription(row);
+    return {
+      primary,
+      secondary: category && category.toLowerCase() !== primary.toLowerCase() ? category : '',
+    };
+  }
+  return {
+    primary: recordDescription(row),
+    secondary: category && !recordDescription(row).toLowerCase().includes(category.toLowerCase())
+      ? category
+      : '',
+  };
+}
+
 function HistorySkeleton() {
   return (
     <div className="ipd-history__skeleton" aria-busy="true" aria-label="Loading billing history">
-      <div className="ipd-card ipd-history__panel">
-        <div className="ipd-skeleton" style={{ width: '38%', height: '1.15rem' }} />
-        <div className="ipd-history__facts" style={{ marginTop: '0.75rem' }}>
-          {Array.from({ length: 4 }).map((_, index) => (
+      <div className="ipd-card ipd-history__panel ipd-history__identity-card">
+        <div className="ipd-history__identity">
+          <div className="ipd-skeleton ipd-history__avatar-skel" />
+          <div className="ipd-history__identity-main">
+            <div className="ipd-skeleton" style={{ width: '11rem', height: '1.2rem' }} />
+            <div className="ipd-skeleton" style={{ width: '16rem', marginTop: '0.45rem' }} />
+          </div>
+        </div>
+        <div className="ipd-history__facts">
+          {Array.from({ length: 6 }).map((_, index) => (
             <div key={index} className="ipd-skeleton" />
           ))}
         </div>
       </div>
       <div className="ipd-history__summary">
-        {Array.from({ length: 5 }).map((_, index) => (
+        {Array.from({ length: 4 }).map((_, index) => (
           <div key={index} className="ipd-history__summary-card">
             <div className="ipd-skeleton" style={{ width: '55%' }} />
             <div className="ipd-skeleton" style={{ width: '70%', marginTop: '0.45rem', height: '1.15rem' }} />
@@ -87,14 +138,82 @@ function HistorySkeleton() {
   );
 }
 
-function SummaryCards({ summary }) {
+function hasSummaryValue(value) {
+  return value != null && value !== '';
+}
+
+function ledgerAmount(row, insurance) {
+  if (!row) return null;
+  if (row.recordType !== 'insurance') return recordDisplayAmount(row);
+  const claim = insuranceForRecord(row, insurance);
+  if (!claim) return recordDisplayAmount(row);
+  const approvedOrEstimate = insuranceApprovedDisplayAmount(claim);
+  if (approvedOrEstimate != null) return approvedOrEstimate;
+  if (claim.claimedAmount != null) return claim.claimedAmount;
+  return recordDisplayAmount(row);
+}
+
+function ledgerAmountNote(row, insurance) {
+  if (row?.recordType !== 'insurance') return '';
+  const claim = insuranceForRecord(row, insurance);
+  if (!claim) return '';
+  if (Number(claim.approvedAmount) > 0) return 'Approved';
+  if (Number(claim.estimateAmount) > 0) return 'Estimate';
+  return 'Claimed';
+}
+
+function SummaryCards({ summary, stayTotal, hasClaim, claimAmount, approvedAmount }) {
   if (!summary) return null;
+  const totalAmount = hasSummaryValue(summary.total_amount)
+    ? summary.total_amount
+    : Number(summary.total_bill) > 0
+      ? summary.total_bill
+      : stayTotal;
+  const outstanding = Number(summary.outstanding) || 0;
+  const payable = summary.patient_payable;
+  const claimed = hasSummaryValue(summary.insurance_claimed)
+    ? summary.insurance_claimed
+    : claimAmount;
+  const approved = hasSummaryValue(approvedAmount) ? approvedAmount : null;
   const cards = [
-    { key: 'total', label: 'Issued Invoice Total', value: summary.total_bill, tone: 'bill' },
-    { key: 'paid', label: 'Paid on Issued Invoices', value: summary.total_paid, tone: 'paid' },
-    { key: 'due', label: 'Issued Invoice Balance', value: summary.outstanding, tone: 'due' },
-    { key: 'received', label: 'Insurance Received', value: summary.insurance_received, tone: 'covered' },
-  ].filter(({ value }) => value != null);
+    hasSummaryValue(totalAmount) ? {
+      key: 'total',
+      label: 'Total amount',
+      value: totalAmount,
+      tone: 'bill',
+    } : null,
+    hasSummaryValue(summary.total_paid) ? {
+      key: 'paid',
+      label: 'Collected',
+      value: summary.total_paid,
+      tone: 'paid',
+    } : null,
+    hasSummaryValue(summary.outstanding) ? {
+      key: 'due',
+      label: 'Balance due',
+      value: summary.outstanding,
+      tone: outstanding > 0 ? 'due' : 'settled',
+    } : null,
+    hasSummaryValue(payable) && Number(payable) !== Number(totalAmount) ? {
+      key: 'payable',
+      label: 'Patient payable',
+      value: payable,
+      tone: 'payable',
+    } : null,
+    hasSummaryValue(claimed) && (hasClaim || Number(claimed) > 0) ? {
+      key: 'claimed',
+      label: 'Claim amount',
+      value: claimed,
+      tone: 'claim',
+    } : null,
+    hasSummaryValue(approved) && (hasClaim || Number(approved) > 0) ? {
+      key: 'approved',
+      label: 'Insurance Approved',
+      value: approved,
+      tone: 'covered',
+    } : null,
+  ].filter(Boolean);
+
   if (!cards.length) return null;
 
   return (
@@ -109,55 +228,76 @@ function SummaryCards({ summary }) {
   );
 }
 
-function RecordDetail({ record, insurance }) {
+function RecordDetail({ record, insurance, onClose }) {
   if (!record) return null;
   const claim = insuranceForRecord(record, insurance);
   const billHref = record.billId
     ? ROUTES.IPD_BILL_VIEW.replace(':billId', String(record.billId))
     : null;
+  const copy = ledgerCopy(record);
+  const when = splitWhen(record.occurredAt);
+  const whenLabel = when.time ? `${when.date}, ${when.time}` : when.date;
+  const amountNote = ledgerAmountNote(record, insurance);
 
-  const rows = [
-    ['Record type', record.recordTypeLabel],
-    [({ bill: 'Invoice Date', payment: 'Payment Date', insurance: 'Claim Created' })[record.recordType] ?? 'Date & time', formatIpdDateTime(record.occurredAt)],
-    ['Reference', recordReference(record)],
-    ['Description', recordDescription(record)],
-    ['Category', dash(record.category)],
-    ['Status', dash(record.status)],
-    ['Amount', money(recordDisplayAmount(record))],
+  const facts = [
+    [({ bill: 'Invoice date', payment: 'Payment date', insurance: 'Claim created' })[record.recordType] ?? 'Date', whenLabel],
   ];
 
   if (record.recordType === 'bill') {
-    rows.push(
+    facts.push(
       ['Bill number', dash(record.billNumber)],
+      ['Category', dash(prettyText(record.category))],
       ['Paid', money(record.paidAmount)],
       ['Balance', money(record.balanceAmount)],
     );
-  }
-  if (record.recordType === 'payment') {
-    rows.push(
+  } else if (record.recordType === 'payment') {
+    facts.push(
       ['Receipt number', dash(record.receiptNo)],
       ['Payment mode', dash(titleCasePaymentMode(record.paymentMode))],
       ['Payment reference', dash(record.reference)],
       ['Invoice', dash(record.billNumber)],
     );
-  }
-  if (record.recordType === 'insurance' && claim) {
-    rows.push(
-      ['Provider', dash(claim.provider)],
-      ['Policy number', dash(claim.policyNo)],
-      ['Claim status', dash(claim.claimStatus)],
-      ['Claimed amount', money(claim.claimedAmount)],
-      ['Approved amount', money(claim.approvedAmount)],
-      ['Insurance received', money(claim.insuranceReceived)],
-      ['Insurance receivable', money(claim.insuranceReceivable)],
+  } else if (record.recordType === 'insurance') {
+    facts.push(
+      ['Provider', dash(claim?.provider || copy.primary)],
+      ['Policy number', dash(claim?.policyNo || record.reference)],
+      ['Cover type', dash(prettyText(record.category))],
+      ['Claimed amount', money(claim?.claimedAmount ?? ledgerAmount(record, insurance))],
+      ['Insurance Approved', money(insuranceApprovedDisplayAmount(claim))],
+    );
+  } else {
+    facts.push(
+      ['Reference', recordReference(record)],
+      ['Category', dash(prettyText(record.category))],
     );
   }
 
   return (
-    <section className="ipd-history__detail" aria-label="Record details">
-      <h3>{record.recordTypeLabel} details</h3>
+    <aside className="ipd-history__detail" aria-label="Record details">
+      <div className="ipd-history__detail-head">
+        <div className="ipd-history__detail-title">
+          <span className="ipd-history__type" data-type={record.recordType}>{record.recordTypeLabel}</span>
+          <div>
+            <h3>{copy.primary}</h3>
+            <p>
+              {whenLabel}
+              {copy.secondary ? ` · ${copy.secondary}` : ''}
+            </p>
+          </div>
+        </div>
+        <div className="ipd-history__detail-side">
+          <div>
+            <strong className="ipd-history__detail-amount">{money(ledgerAmount(record, insurance))}</strong>
+            {amountNote ? <span>{amountNote}</span> : null}
+          </div>
+          <Badge variant={statusBadgeVariant(record.status)}>{prettyText(dash(record.status))}</Badge>
+          <button type="button" className="ipd-history__detail-close" onClick={onClose} aria-label="Close record details">
+            <X size={16} aria-hidden />
+          </button>
+        </div>
+      </div>
       <dl className="ipd-history__detail-grid">
-        {rows.map(([label, value]) => (
+        {facts.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>{value}</dd>
@@ -165,16 +305,38 @@ function RecordDetail({ record, insurance }) {
         ))}
       </dl>
       {billHref ? (
-        <div className="ipd-form-actions" style={{ marginTop: '0.65rem' }}>
+        <div className="ipd-history__detail-actions">
           <Link to={billHref}>
             <Button type="button" variant="outline" size="sm">View invoice</Button>
           </Link>
           {record.recordType === 'bill' && (
-            <Link className="btn btn--outline btn--sm" to={`${billHref}?print=1`}>Print invoice</Link>
+            <Link className="btn btn--outline btn--sm" to={`${billHref}?print=1`}>
+              <Printer size={14} aria-hidden /> Print invoice
+            </Link>
           )}
         </div>
       ) : null}
-    </section>
+    </aside>
+  );
+}
+
+const admissionDayFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+function AdmissionTiming({ admission }) {
+  const start = new Date(admission.admittedAt);
+  const end = admission.dischargedAt ? new Date(admission.dischargedAt) : new Date();
+  const validDates = Number.isFinite(start.getTime()) && Number.isFinite(end.getTime());
+  const days = validDates && (admission.dischargedAt || admission.status === 'admitted')
+    ? (Date.parse(admissionDayFormatter.format(end)) - Date.parse(admissionDayFormatter.format(start))) / 86400000 + 1
+    : null;
+
+  return (
+    <>
+      <strong className="ipd-history__admitted-at">{formatIpdDateTime(admission.admittedAt)}</strong>
+      {days > 0 && <small>{days} {days === 1 ? 'day' : 'days'} {admission.dischargedAt ? 'in hospital' : 'since admission'}</small>}
+    </>
   );
 }
 
@@ -185,13 +347,10 @@ export default function IpdPatientBillingHistoryPage() {
   const numericRoutePatient = isNumericId(routePatientId);
   const validAdmission = admissionIdParam == null || admissionIdParam === '' || isNumericId(admissionIdParam);
   const goBack = useIpdBackNavigation(ROUTES.IPD_BILLING);
-  const { canViewPaymentHistory } = useIpdPermissionSet();
+  const { canViewPaymentHistory, canViewBilling } = useIpdPermissionSet();
 
   const [search, setSearch] = useState('');
-  const [recordType, setRecordType] = useState('');
   const [status, setStatus] = useState('');
-  const [fromDate, setFromDate] = useState('');
-  const [toDate, setToDate] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(HISTORY_DEFAULT_LIMIT);
   const [selectedRecordId, setSelectedRecordId] = useState(null);
@@ -212,13 +371,9 @@ export default function IpdPatientBillingHistoryPage() {
       ? String(lookupAdmission.patient_id)
       : '';
 
-  const dateRangeInvalid = Boolean(fromDate && toDate && fromDate > toDate);
   const queryParams = buildBillingHistoryParams({
     admissionId: validAdmission ? admissionIdParam : undefined,
-    recordType,
     search: debouncedSearch,
-    fromDate,
-    toDate,
     status,
     page,
     limit,
@@ -228,7 +383,6 @@ export default function IpdPatientBillingHistoryPage() {
     canViewPaymentHistory &&
     resolvedPatientId &&
     validAdmission &&
-    !dateRangeInvalid &&
     (!needsAdmissionLookup || admissionLookup.isSuccess),
   );
 
@@ -236,10 +390,7 @@ export default function IpdPatientBillingHistoryPage() {
     resolvedPatientId,
     {
       admissionId: queryParams.admission_id,
-      recordType: queryParams.record_type,
       search: queryParams.search,
-      fromDate: queryParams.from_date,
-      toDate: queryParams.to_date,
       status: queryParams.status,
       page: queryParams.page,
       limit: queryParams.limit,
@@ -267,15 +418,25 @@ export default function IpdPatientBillingHistoryPage() {
   const selectedRecord = records.find((row) => row.id === selectedRecordId) ?? null;
   const total = mapped?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / (mapped?.limit || limit)));
+  const pageSize = mapped?.limit || limit;
   const filtersActive = hasHistoryFilters({
     search: debouncedSearch,
-    recordType,
     status,
-    fromDate,
-    toDate,
   });
   const errorClass = history.isError ? classifyApiError(history.error) : null;
   const lookupErrorClass = admissionLookup.isError ? classifyApiError(admissionLookup.error) : null;
+  const patientName = formatPersonName(mapped?.patient?.name) || 'Patient';
+  const doctorName = formatPersonName(selectedAdmission?.doctor) || dash(selectedAdmission?.doctor);
+  const stayAdmissionId = mapped?.selectedAdmissionId
+    || (isNumericId(admissionIdParam) ? admissionIdParam : null);
+  const needsStayTotal = Boolean(
+    canViewBilling &&
+    historyEnabled &&
+    mapped &&
+    mapped.summary?.total_amount == null,
+  );
+  const stayPreview = useIpdBillPreviewQuery(stayAdmissionId, { enabled: needsStayTotal });
+  const stayTotal = stayPreview.data?.grand_total;
 
   const resetLedgerView = () => {
     setPage(1);
@@ -284,10 +445,7 @@ export default function IpdPatientBillingHistoryPage() {
 
   const clearFilters = () => {
     setSearch('');
-    setRecordType('');
     setStatus('');
-    setFromDate('');
-    setToDate('');
     resetLedgerView();
   };
 
@@ -298,6 +456,10 @@ export default function IpdPatientBillingHistoryPage() {
     else next.delete('admissionId');
     setSearchParams(next, { replace: true });
     resetLedgerView();
+  };
+
+  const selectRecord = (id) => {
+    setSelectedRecordId((current) => (current === id ? null : id));
   };
 
   let body = null;
@@ -353,289 +515,274 @@ export default function IpdPatientBillingHistoryPage() {
   } else if (mapped) {
     body = (
       <>
-        <section className="ipd-card ipd-history__panel">
+        <section className="ipd-card ipd-history__panel ipd-history__identity-card">
           <div className="ipd-history__identity">
             <div className="ipd-history__identity-main">
-              <h2>{formatPersonName(mapped.patient.name) || 'Patient'}</h2>
-              <p>
-                Patient ID {dash(mapped.patient.id)}
-                {mapped.patient.uhid ? ` · UHID ${mapped.patient.uhid}` : ''}
-              </p>
-            </div>
-            <dl className="ipd-history__facts">
+              <span className="ipd-history__avatar" aria-hidden="true">{initialsOf(patientName)}</span>
               <div>
-                <dt>IPD admission</dt>
-                <dd>{dash(selectedAdmission?.admissionNo)}</dd>
-              </div>
-              <div>
-                <dt>Admission date</dt>
-                <dd>{formatIpdDateTime(selectedAdmission?.admittedAt)}</dd>
-              </div>
-              <div>
-                <dt>Ward / bed</dt>
-                <dd>{wardBed(selectedAdmission)}</dd>
-              </div>
-              <div>
-                <dt>Status</dt>
-                <dd>{dash(selectedAdmission?.status)}</dd>
-              </div>
-              {selectedAdmission?.doctor ? (
-                <div>
-                  <dt>Doctor</dt>
-                  <dd>{selectedAdmission.doctor}</dd>
+                <div className="ipd-history__name-row">
+                  <h2>{patientName}</h2>
+                  {selectedAdmission?.status ? <IpdStatusBadge status={selectedAdmission.status} /> : null}
                 </div>
-              ) : null}
-              {selectedAdmission?.department ? (
-                <div>
-                  <dt>Department</dt>
-                  <dd>{selectedAdmission.department}</dd>
-                </div>
-              ) : null}
-            </dl>
-          </div>
-          {mapped.admissions.length > 1 ? (
-            <div className="ipd-history__admission-switch">
-              <label className="ipd-toolbar__label" htmlFor="ipd-history-admission">
-                Selected admission
-              </label>
-              <select
-                id="ipd-history-admission"
-                className="ipd-select"
-                value={String(mapped.selectedAdmissionId ?? '')}
-                onChange={onAdmissionChange}
-              >
-                {mapped.admissions.map((stay) => (
-                  <option key={stay.admissionId} value={String(stay.admissionId)}>
-                    {stay.admissionNo} · {formatIpdDateTime(stay.admittedAt)}
-                  </option>
-                ))}
-              </select>
+                <p>Patient ID {dash(mapped.patient.uhid || mapped.patient.id)}</p>
+              </div>
             </div>
-          ) : null}
-        </section>
-
-        <SummaryCards summary={mapped.summary} />
-        <p className="ipd-page__subtitle">
-          Invoice totals and payments reflect issued invoices. The ledger shows the records available for this admission.
-        </p>
-
-        <section className="ipd-card ipd-history__panel">
-          <div className="ipd-history__toolbar">
-            <div>
-              <label className="ipd-toolbar__label" htmlFor="ipd-history-search">Search</label>
-              <input
-                id="ipd-history-search"
-                className="ipd-input"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Bill, receipt, description, reference"
-              />
-            </div>
-            <div>
-              <label className="ipd-toolbar__label" htmlFor="ipd-history-type">Record type</label>
-              <select
-                id="ipd-history-type"
-                className="ipd-select"
-                value={recordType}
-                onChange={(event) => {
-                  setRecordType(event.target.value);
-                  resetLedgerView();
-                }}
-              >
-                {HISTORY_RECORD_TYPES.map((option) => (
-                  <option key={option.value || 'all'} value={option.value}>{option.label}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="ipd-toolbar__label" htmlFor="ipd-history-status">Status</label>
-              <select
-                id="ipd-history-status"
-                className="ipd-select"
-                value={status}
-                onChange={(event) => {
-                  setStatus(event.target.value);
-                  resetLedgerView();
-                }}
-              >
-                <option value="">All statuses</option>
-                {HISTORY_STATUSES.map((option) => (
-                  <option key={option} value={option}>{option}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="ipd-toolbar__label" htmlFor="ipd-history-from">From date</label>
-              <DateInput
-                id="ipd-history-from"
-                className="ipd-date-input"
-                value={fromDate}
-                onChange={(event) => {
-                  setFromDate(toIsoDay(event.target.value));
-                  resetLedgerView();
-                }}
-                placeholder="DD/MM/YYYY"
-                aria-label="From date"
-              />
-            </div>
-            <div>
-              <label className="ipd-toolbar__label" htmlFor="ipd-history-to">To date</label>
-              <DateInput
-                id="ipd-history-to"
-                className="ipd-date-input"
-                value={toDate}
-                onChange={(event) => {
-                  setToDate(toIsoDay(event.target.value));
-                  resetLedgerView();
-                }}
-                placeholder="DD/MM/YYYY"
-                aria-label="To date"
-              />
-            </div>
-            <div className="ipd-history__toolbar-actions">
-              <Button type="button" variant="secondary" size="sm" onClick={clearFilters} disabled={!filtersActive && !search}>
-                Clear filters
-              </Button>
-            </div>
-            {dateRangeInvalid ? (
-              <p className="ipd-history__date-error">From date cannot be after to date.</p>
+            {mapped.admissions.length > 1 ? (
+              <div className="ipd-history__admission-switch">
+                <label className="ipd-toolbar__label" htmlFor="ipd-history-admission">
+                  Stay
+                </label>
+                <select
+                  id="ipd-history-admission"
+                  className="ipd-select"
+                  value={String(mapped.selectedAdmissionId ?? '')}
+                  onChange={onAdmissionChange}
+                >
+                  {mapped.admissions.map((stay) => (
+                    <option key={stay.admissionId} value={String(stay.admissionId)}>
+                      {stay.admissionNo} · {formatIpdDateTime(stay.admittedAt)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             ) : null}
           </div>
-
-          <div className="ipd-history__ledger-head">
-            <h2>Transaction ledger</h2>
-            <p className="ipd-history__ledger-meta">
-              {history.isFetching ? 'Updating records…' : `${total} record${total === 1 ? '' : 's'}`}
-            </p>
-          </div>
-
-          {dateRangeInvalid ? (
-            <EmptyState
-              title="Adjust the date range"
-              description="From date must be on or before to date."
-            />
-          ) : records.length === 0 ? (
-            <EmptyState
-              title={filtersActive ? 'No records match the selected filters' : 'No billing history found for this admission'}
-              description={
-                filtersActive
-                  ? 'Clear or change the search, record type, status, or date range.'
-                  : 'Bills, payments, charges, and insurance records will appear here when they exist.'
-              }
-            />
-          ) : (
-            <div className={`ipd-table-wrap${history.isFetching ? ' ipd-history__fetching' : ''}`}>
-              <table className="ipd-table ipd-table--stack">
-                <thead>
-                  <tr>
-                    <th>Date & Time</th>
-                    <th>Record Type</th>
-                    <th>Reference</th>
-                    <th>Description</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {records.map((row) => {
-                    const amount = recordDisplayAmount(row);
-                    const amountClass = Number(amount) < 0
-                      ? 'ipd-history__amount ipd-history__amount--out'
-                      : row.recordType === 'payment'
-                        ? 'ipd-history__amount ipd-history__amount--in'
-                        : 'ipd-history__amount';
-                    return (
-                      <tr key={row.id}>
-                        <td data-label="Date & Time">{formatIpdDateTime(row.occurredAt)}</td>
-                        <td data-label="Record Type">
-                          <span className="ipd-history__type" data-type={row.recordType}>
-                            {row.recordTypeLabel}
-                          </span>
-                        </td>
-                        <td data-label="Reference">
-                          <span className="ipd-history__clip" title={recordReference(row)}>
-                            {recordReference(row)}
-                          </span>
-                          {row.recordType === 'payment' && row.reference ? (
-                            <span className="ipd-history__sub" title={row.reference}>{row.reference}</span>
-                          ) : null}
-                        </td>
-                        <td data-label="Description">
-                          <span className="ipd-history__clip" title={recordDescription(row)}>
-                            {recordDescription(row)}
-                          </span>
-                        </td>
-                        <td data-label="Amount">
-                          <span className={amountClass}>{money(amount)}</span>
-                          {row.recordType === 'bill' && row.balanceAmount != null ? (
-                            <span className="ipd-history__sub">Due {money(row.balanceAmount)}</span>
-                          ) : null}
-                        </td>
-                        <td data-label="Status">
-                          <Badge variant={statusBadgeVariant(row.status)}>{dash(row.status)}</Badge>
-                        </td>
-                        <td data-label="Action">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedRecordId(row.id === selectedRecordId ? null : row.id)}
-                          >
-                            {row.id === selectedRecordId ? 'Hide' : 'View'}
-                          </Button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+          <div className="ipd-history__meta ipd-history__meta--grouped">
+            <div data-tone="admission">
+              <em>Admission</em>
+              <strong>{dash(selectedAdmission?.admissionNo)}</strong>
             </div>
+            {selectedAdmission?.admittedAt && (
+              <div data-tone="admitted">
+                <em>Admitted</em>
+                <AdmissionTiming admission={selectedAdmission} />
+              </div>
+            )}
+            <div data-tone="ward">
+              <em>Ward / bed</em>
+              <strong>{wardBed(selectedAdmission)}</strong>
+            </div>
+            <div data-tone="team">
+              <em>Care team</em>
+              <strong>{doctorName}</strong>
+              {selectedAdmission?.department && <small>{selectedAdmission.department}</small>}
+            </div>
+            {selectedAdmission?.dischargedAt ? (
+              <div><em>Discharged</em><strong>{formatIpdDateTime(selectedAdmission.dischargedAt)}</strong></div>
+            ) : null}
+          </div>
+        </section>
+
+        <SummaryCards
+          summary={mapped.summary}
+          stayTotal={stayTotal}
+          hasClaim={(mapped.insurance ?? []).length > 0}
+          claimAmount={(mapped.insurance ?? []).reduce(
+            (sum, row) => sum + (Number(row.claimedAmount) || 0),
+            0,
           )}
+          approvedAmount={(mapped.insurance ?? []).reduce(
+            (sum, row) => sum + (Number(insuranceApprovedDisplayAmount(row)) || 0),
+            0,
+          )}
+        />
 
-          <RecordDetail record={selectedRecord} insurance={mapped.insurance} />
-
-          <div className="ipd-history__pager">
-            <p className="ipd-history__ledger-meta">
-              Page {mapped.page} of {totalPages} · {total} record{total === 1 ? '' : 's'}
-            </p>
-            <div className="ipd-history__pager-controls">
-              <label className="ipd-history__pager-size" htmlFor="ipd-history-limit">
-                Rows
+        <section className="ipd-card ipd-history__panel ipd-history__ledger">
+          <div className="ipd-history__ledger-head">
+            <div className="ipd-history__ledger-title">
+              <h2>Billing records</h2>
+              {history.isFetching && <p className="ipd-history__ledger-meta">Updating records…</p>}
+            </div>
+            <div className="ipd-history__ledger-filters">
+              <div className="ipd-history__field ipd-history__field--search">
+                <div className="ipd-history__search">
+                  <Search size={15} aria-hidden />
+                  <input
+                    id="ipd-history-search"
+                    className="ipd-input"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search by Bill, Receipt, Description..."
+                    aria-label="Search by bill, receipt, description"
+                  />
+                </div>
+              </div>
+              <div className="ipd-history__field ipd-history__field--status">
                 <select
-                  id="ipd-history-limit"
+                  id="ipd-history-status"
                   className="ipd-select"
-                  value={limit}
+                  value={status}
+                  aria-label="Status"
                   onChange={(event) => {
-                    setLimit(Number(event.target.value));
+                    setStatus(event.target.value);
                     resetLedgerView();
                   }}
                 >
-                  {HISTORY_PAGE_SIZES.map((size) => (
-                    <option key={size} value={size}>{size}</option>
+                  <option value="">All statuses</option>
+                  {HISTORY_STATUSES.map((option) => (
+                    <option key={option} value={option}>{option}</option>
                   ))}
                 </select>
-              </label>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={page <= 1 || history.isFetching}
-                onClick={() => setPage((current) => Math.max(1, current - 1))}
-              >
-                Previous
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages || history.isFetching}
-                onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-              >
-                Next
-              </Button>
+              </div>
             </div>
           </div>
+
+          {records.length === 0 ? (
+            <EmptyState
+              icon={Receipt}
+              title={filtersActive ? 'No records match the selected filters' : 'No billing history found for this admission'}
+              description={
+                filtersActive
+                  ? 'Clear or change the search or status filter.'
+                  : 'Bills, payments, charges, and insurance records will appear here when they exist.'
+              }
+              action={filtersActive ? 'Clear filters' : undefined}
+              onAction={filtersActive ? clearFilters : undefined}
+            />
+          ) : (
+            <div className="ipd-history__workspace">
+              <div className={`ipd-table-wrap${history.isFetching ? ' ipd-history__fetching' : ''}`}>
+                <table className="ipd-table ipd-table--stack">
+                  <thead>
+                    <tr>
+                      <th>Date & time</th>
+                      <th>Type</th>
+                      <th>Reference</th>
+                      <th>Description</th>
+                      <th className="ipd-history__th-amount">Amount</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.map((row) => {
+                      const amount = ledgerAmount(row, mapped.insurance);
+                      const amountNote = ledgerAmountNote(row, mapped.insurance);
+                      const when = splitWhen(row.occurredAt);
+                      const copy = ledgerCopy(row);
+                      const selected = row.id === selectedRecordId;
+                      const amountClass = Number(amount) < 0
+                        ? 'ipd-history__amount ipd-history__amount--out'
+                        : row.recordType === 'payment'
+                          ? 'ipd-history__amount ipd-history__amount--in'
+                          : 'ipd-history__amount';
+                      return (
+                        <tr
+                          key={row.id}
+                          className={selected ? 'ipd-history__row is-selected' : 'ipd-history__row'}
+                          aria-selected={selected}
+                          onClick={() => selectRecord(row.id)}
+                        >
+                          <td data-label="Date & Time">
+                            <span className="ipd-history__when">
+                              <strong>{when.date}</strong>
+                              {when.time ? <span>{when.time}</span> : null}
+                            </span>
+                          </td>
+                          <td data-label="Record Type">
+                            <span className="ipd-history__type" data-type={row.recordType}>
+                              {row.recordTypeLabel}
+                            </span>
+                          </td>
+                          <td data-label="Reference">
+                            <span className="ipd-history__ref" title={recordReference(row)}>
+                              {recordReference(row)}
+                            </span>
+                            {row.recordType === 'insurance' && recordReference(row) !== '—' ? (
+                              <span className="ipd-history__sub">Policy number</span>
+                            ) : null}
+                            {row.recordType === 'payment' && row.reference ? (
+                              <span className="ipd-history__sub" title={row.reference}>{row.reference}</span>
+                            ) : null}
+                          </td>
+                          <td data-label="Description">
+                            <span className="ipd-history__clip" title={copy.primary}>{copy.primary}</span>
+                            {copy.secondary ? (
+                              <span className="ipd-history__sub">{copy.secondary}</span>
+                            ) : null}
+                          </td>
+                          <td data-label="Amount">
+                            <span className={amountClass}>{money(amount)}</span>
+                            {amountNote ? (
+                              <span className="ipd-history__sub">{amountNote}</span>
+                            ) : null}
+                            {row.recordType === 'bill' && Number(row.balanceAmount) > 0 ? (
+                              <span className="ipd-history__sub">Due {money(row.balanceAmount)}</span>
+                            ) : null}
+                          </td>
+                          <td data-label="Status">
+                            <Badge variant={statusBadgeVariant(row.status)}>{prettyText(dash(row.status))}</Badge>
+                          </td>
+                          <td data-label="Action">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                selectRecord(row.id);
+                              }}
+                            >
+                              {selected ? 'Hide' : 'View'}
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <RecordDetail
+                record={selectedRecord}
+                insurance={mapped.insurance}
+                onClose={() => setSelectedRecordId(null)}
+              />
+            </div>
+          )}
+
+          {totalPages > 1 || total > HISTORY_DEFAULT_LIMIT ? (
+            <div className="ipd-history__pager">
+              <p className="ipd-history__ledger-meta">
+                Page {mapped.page} of {totalPages}
+              </p>
+              <div className="ipd-history__pager-controls">
+                <label className="ipd-history__pager-size" htmlFor="ipd-history-limit">
+                  Rows
+                  <select
+                    id="ipd-history-limit"
+                    className="ipd-select"
+                    value={limit}
+                    onChange={(event) => {
+                      setLimit(Number(event.target.value));
+                      resetLedgerView();
+                    }}
+                  >
+                    {HISTORY_PAGE_SIZES.map((size) => (
+                      <option key={size} value={size}>{size}</option>
+                    ))}
+                  </select>
+                </label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={page <= 1 || history.isFetching}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={page >= totalPages || history.isFetching}
+                  onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </section>
       </>
     );
@@ -646,9 +793,13 @@ export default function IpdPatientBillingHistoryPage() {
   return (
     <div className="ipd-page ipd-page--compact ipd-history">
       <IpdPageHeader
-        title="IPD Billing History"
-        subtitle={selectedAdmission?.admissionNo || (admissionIdParam ? `Admission #${admissionIdParam}` : undefined)}
-        actions={<Button type="button" variant="secondary" size="sm" onClick={goBack}>Back</Button>}
+        title="Billing history"
+        actions={(
+          <Button type="button" variant="secondary" size="sm" onClick={goBack}>
+            <ArrowLeft size={14} aria-hidden />
+            Back
+          </Button>
+        )}
       />
       {body}
     </div>

@@ -15,19 +15,7 @@ export const HISTORY_RECORD_TYPES = [
   { value: 'insurance', label: 'Insurance' },
 ];
 
-export const HISTORY_STATUSES = [
-  'Paid',
-  'Partly paid',
-  'Outstanding',
-  'Received',
-  'Draft',
-  'Cancelled',
-  'Pending',
-  'Approved',
-  'Settled',
-  'Rejected',
-  'Under review',
-];
+export const HISTORY_STATUSES = ['Paid', 'Pending', 'Cancelled'];
 
 const RECORD_TYPE_LABEL = {
   bill: 'Bill',
@@ -112,11 +100,21 @@ function mapInsurance(row = {}) {
     claimStatus: row.claim_status ?? null,
     claimedAmount: row.claimed_amount ?? null,
     approvedAmount: row.approved_amount ?? null,
+    estimateAmount: row.estimate_amount ?? null,
     coverageApplied: row.coverage_applied ?? null,
     insuranceReceived: row.insurance_received ?? null,
     patientContribution: row.patient_contribution ?? null,
     insuranceReceivable: row.insurance_receivable ?? null,
   };
+}
+
+/** Approved when set; otherwise estimate (same rule as insurance billing cover). */
+export function insuranceApprovedDisplayAmount(claim = {}) {
+  const approved = Number(claim.approvedAmount);
+  if (Number.isFinite(approved) && approved > 0) return approved;
+  const estimate = Number(claim.estimateAmount);
+  if (Number.isFinite(estimate) && estimate > 0) return estimate;
+  return null;
 }
 
 function mapRecord(row = {}) {

@@ -383,8 +383,6 @@ export default function IpdInsurancePatientPage() {
               <Field label="Policy Number">{claim.policyNo || patient.policyNo}</Field>
               <Field label="Policy Holder">{formatPersonName(claim.policyHolder)}</Field>
               <Field label="Relationship">{claim.relationship}</Field>
-              <Field label="Member ID">{claim.memberId || claim.member_id}</Field>
-              <Field label="Available SI">{money(claim.availableSi ?? claim.available_si ?? patient.availableSi, 2)}</Field>
               <Field label="Claimed Amount">{money(claim.claimed, 2)}</Field>
               <Field label="Estimate Amount">{money(claim.estimateAmount, 2)}</Field>
               <Field label="Approved Amount">{money(claim.approved, 2)}</Field>

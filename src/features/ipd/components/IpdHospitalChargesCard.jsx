@@ -139,6 +139,13 @@ function IpdHospitalChargesCard({
                   </tr>
                   {bucket.rows.map((row) => {
                     const breakdown = compactLayout ? chargeBreakdown(row, dailyCharges) : null;
+                    const medicineNames = compactLayout && row.charge_category === 'pharmacy'
+                      ? [...new Set(dailyCharges
+                        .filter((line) => line.charge_category === 'pharmacy')
+                        .map((line) => line.item_name?.trim())
+                        .filter(Boolean))]
+                      : [];
+                    const displayLabel = medicineNames.join(', ') || row.label;
                     return (
                     <tr
                       key={row.id}
@@ -152,7 +159,7 @@ function IpdHospitalChargesCard({
                             {compactLayout && (row.charge_category === 'room'
                               ? <BedDouble size={17} aria-hidden="true" />
                               : <ReceiptText size={17} aria-hidden="true" />)}
-                            {row.label}
+                            {displayLabel}
                           </span>
                         ) : readOnly ? (
                           <span className="ipd-ins-charge-table__label">{row.label}</span>
@@ -205,7 +212,7 @@ function IpdHospitalChargesCard({
                               commitAmount(row.id, e.target.value.replace(/[^\d.]/g, ''))
                             }
                             inputMode="decimal"
-                            aria-label={`Amount for ${row.label}`}
+                            aria-label={`Amount for ${displayLabel}`}
                           />
                         )}
                         </div>

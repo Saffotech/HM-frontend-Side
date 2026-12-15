@@ -75,7 +75,8 @@ const IpdDailyChargeDateGroup = memo(function IpdDailyChargeDateGroup({
         </span>
         <span className="ipd-ins-daily-group__meta">
           {group.itemCount} item{group.itemCount === 1 ? '' : 's'} ·{' '}
-          {group.categories.join(' · ')}
+          {group.categories.slice(0, 2).join(' · ')}
+          {group.categories.length > 2 ? ' · ...' : ''}
         </span>
         <strong className="ipd-ins-daily-group__total">
           {formatCurrency(group.total, { empty: '—' })}
