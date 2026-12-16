@@ -701,6 +701,13 @@
   color: #172b4d;
 }
 
+.opd-bill-payment-balance-note {
+  margin: 0;
+  color: #5b6b7c;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
 .opd-bill-generate-submit {
   width: 100%;
   min-height: 3rem;
@@ -928,6 +935,19 @@
 
 .opd-bill-items-table__qty-input .field__input {
   text-align: center;
+}
+
+.opd-bill-items-table__reason-input {
+  margin-top: 0.45rem;
+}
+
+.opd-bill-items-footer__provisional-note,
+.opd-bill-items-card__provisional-note,
+.opd-bill-confirm__note {
+  margin: 0 0 0.55rem;
+  color: #5a6f7d;
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 
 .opd-bill-items-table__price-input {

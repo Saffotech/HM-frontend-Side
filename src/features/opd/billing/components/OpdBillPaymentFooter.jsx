@@ -15,6 +15,8 @@ export default function OpdBillPaymentFooter({
   paymentRef,
   fieldErrors,
   grandTotal,
+  paymentCapAvailable = false,
+  partialPreview = false,
   createBillPending,
   patientId,
   serviceReady,
@@ -69,12 +71,22 @@ export default function OpdBillPaymentFooter({
                 label="Amount Received (₹)"
                 type="number"
                 min={0}
-                max={grandTotal}
+                max={paymentCapAvailable ? grandTotal : undefined}
                 step="0.01"
                 value={amountReceived}
                 onChange={(event) => setAmountReceived(event.target.value)}
-                placeholder={`Max ${grandTotal}`}
+                placeholder={
+                  paymentCapAvailable
+                    ? `Max ${formatOpdBillCurrency(grandTotal)}`
+                    : 'Enter amount received'
+                }
               />
+              {partialPreview ? (
+                <p className="opd-bill-payment-balance-note">
+                  Preview total excludes extra services. The server confirms the final bill
+                  amount when generating.
+                </p>
+              ) : null}
               {requiresTransactionReference(mode) ? (
                 <Input
                   label="Transaction / Reference No"
@@ -86,7 +98,7 @@ export default function OpdBillPaymentFooter({
               ) : null}
               <div className="opd-bill-payment-balance">
                 <span>Balance after save</span>
-                <strong>{formatOpdBillCurrency(Math.max(0, grandTotal - (Number(amountReceived) || 0)))}</strong>
+                <strong>—</strong>
               </div>
             </>
           ) : null}

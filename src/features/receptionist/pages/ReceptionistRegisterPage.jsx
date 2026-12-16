@@ -77,7 +77,7 @@ export default function ReceptionistRegisterPage() {
   };
 
   return (
-    <div className="staff-login-page">
+    <div className="staff-login-page receptionist-register">
       <div className="staff-login-page__frame">
         <aside className="staff-login-page__hero" aria-label="SaffoCare reception registration">
           <Link to={ROUTES.LOGIN} className="staff-login-page__back">

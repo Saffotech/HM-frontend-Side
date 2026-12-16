@@ -1,4 +1,4 @@
-import { formatBillDate, getBillStatus } from '@/shared/utils/billHelpers';
+import { formatBillDate } from '@/shared/utils/billHelpers';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
 
 function getTodayDateString() {
@@ -78,7 +78,6 @@ export function createOpdBillRecord({
   billId,
   patient,
   items,
-  grandTotal,
   amountReceived,
   paymentMode,
   notes,
@@ -88,9 +87,10 @@ export function createOpdBillRecord({
   registrationFee,
   consultationFee,
   gstPercent,
+  payLater = false,
 }) {
-  const paid = Math.min(Math.max(0, Number(amountReceived) || 0), grandTotal);
-  const { status, balance } = getBillStatus(paid, grandTotal);
+  // Payment amount is collected input only — server caps against authoritative grand total.
+  const paid = payLater ? 0 : Math.max(0, Number(amountReceived) || 0);
   const date = getTodayDateString();
   const service = resolveServiceFromAppointment(appointment, patient);
   const appointmentDbId = Number(appointment?.dbId);
@@ -113,11 +113,15 @@ export function createOpdBillRecord({
     patientDbId: patient.dbId,
     patientName: patient.name,
     date,
-    items: items.map(({ name, qty, unitPrice }) => ({ name, qty, unitPrice })),
-    total: grandTotal,
+    items: items.map(({ name, qty, unitPrice, priceReason, fromCatalog }) => ({
+      name,
+      qty,
+      unitPrice,
+      ...(priceReason ? { priceReason } : {}),
+      ...(fromCatalog != null ? { fromCatalog } : {}),
+    })),
+    // Totals / status / balance come from generate/invoice responses — not invented here.
     paid,
-    balance,
-    status,
     paymentMode: paid > 0 ? paymentMode : undefined,
     payments,
     notes: notes?.trim() || undefined,
@@ -134,5 +138,6 @@ export function createOpdBillRecord({
     registrationFee: registrationFee != null ? Number(registrationFee) : undefined,
     consultationFee: consultationFee != null ? Number(consultationFee) : undefined,
     gstPercent: gstPercent != null ? Number(gstPercent) : undefined,
+    payLater: Boolean(payLater),
   };
 }

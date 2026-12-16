@@ -133,7 +133,7 @@ export default function DispensePage() {
       toast.error('You do not have permission to dispense medicines');
       return;
     }
-    const validation = validateItemDispenseInputs(enrichedItems, quantities, amounts);
+    const validation = validateItemDispenseInputs(enrichedItems, quantities, amounts, remarks);
     setRowErrors(validation.rowErrors);
     setAmountErrors(validation.amountErrors);
     setFormError(validation.formError);

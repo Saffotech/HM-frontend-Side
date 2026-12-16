@@ -6,10 +6,9 @@ import IpdFinancialSummary from '@/features/ipd/components/IpdFinancialSummary';
 import IpdBillingHistoryButton from '@/features/ipd/components/IpdBillingHistoryButton';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ChevronDown, Printer } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Button, EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
-import IpdInsuranceBillPrintSheet from '@/features/ipd/components/IpdInsuranceBillPrintSheet';
 import IpdInsuranceClaimBillingCard from '@/features/ipd/components/IpdInsuranceClaimBillingCard';
 import IpdHospitalChargesCard from '@/features/ipd/components/IpdHospitalChargesCard';
 import {
@@ -26,7 +25,6 @@ import {
 } from '@/features/ipd/hooks/useIpdBillingQuery';
 import { useIpdAdmissionDetailQuery } from '@/features/ipd/hooks/useIpdQuery';
 import { initChargeHeadsFromClaim } from '@/features/ipd/billing/ipdBillingMapper';
-import { buildInsuranceIpdBillPrintModel } from '@/features/ipd/utils/buildInsuranceIpdBillPrintModel';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { initDailyCharges } from '@/features/ipd/utils/insuranceDailyCharges';
 import { toast } from '@/shared/utils/toast';
@@ -90,8 +88,19 @@ function claimsMatchForSync(prev, next) {
     prev.patientPaid === next.patientPaid &&
     prev.claimed === next.claimed &&
     prev.estimateAmount === next.estimateAmount &&
+    prev.approved === next.approved &&
+    prev.approvedAmount === next.approvedAmount &&
     prev.insurancePaid === next.insurancePaid &&
-    (prev.insurancePayments?.length ?? 0) === (next.insurancePayments?.length ?? 0)
+    prev.insuranceShare === next.insuranceShare &&
+    prev.patientShare === next.patientShare &&
+    prev.patientBalance === next.patientBalance &&
+    prev.insuranceOutstanding === next.insuranceOutstanding &&
+    prev.hospitalOutstanding === next.hospitalOutstanding &&
+    (prev.claimStatus ?? prev.claim_status) === (next.claimStatus ?? next.claim_status) &&
+    prev.settlementStatus === next.settlementStatus &&
+    prev.rejectionReason === next.rejectionReason &&
+    (prev.insurancePayments?.length ?? 0) === (next.insurancePayments?.length ?? 0) &&
+    (prev.patientPayments?.length ?? 0) === (next.patientPayments?.length ?? 0)
   );
 }
 
@@ -150,7 +159,6 @@ export default function IpdInsuranceBillingPage() {
   const [charges, setCharges] = useState(() => initCharges(claim));
   const [savedClaim, setSavedClaim] = useState(claim);
   const [dailyCharges, setDailyCharges] = useState(() => initDailyCharges(claim));
-  const [printSheetMounted, setPrintSheetMounted] = useState(false);
   const claimRef = useRef(claim);
   claimRef.current = claim;
 
@@ -196,28 +204,6 @@ export default function IpdInsuranceBillingPage() {
   );
 
   const actualBill = Number(totals.displayGross) || 0;
-
-  const printModel = useMemo(() => {
-    const activeClaim = savedClaim ?? claim;
-    if (!patient || !activeClaim) return null;
-    return buildInsuranceIpdBillPrintModel({
-      claim: activeClaim,
-      patient,
-      charges,
-      grossBill: totals.displayGross,
-      useInsurance: true,
-    });
-  }, [claim, savedClaim, patient, charges, totals.displayGross]);
-
-  const onPrint = useCallback(() => {
-    if (!printModel) return;
-    if (!printSheetMounted) {
-      setPrintSheetMounted(true);
-      window.setTimeout(() => window.print(), 100);
-      return;
-    }
-    window.print();
-  }, [printModel, printSheetMounted]);
 
   const handleChargesChange = useCallback((next) => {
     setCharges(next);
@@ -283,7 +269,8 @@ export default function IpdInsuranceBillingPage() {
             return;
           }
           setSavedClaim(bundle.claim);
-          setDailyCharges(initDailyCharges(bundle.claim));
+          const savedDailyCharges = initDailyCharges(bundle.claim);
+          setDailyCharges(savedDailyCharges);
           if (Array.isArray(bundle.finalBilling?.chargeHeads)) {
             setCharges(
               sortInsuranceChargeHeads(
@@ -291,9 +278,17 @@ export default function IpdInsuranceBillingPage() {
               ),
             );
           }
+          const savedIds = new Set(savedDailyCharges.map((row) => String(row.id)));
+          const missingManualCharge = nextDailyCharges.some(
+            (row) => row.source === 'manual' && !savedIds.has(String(row.id)),
+          );
+          if (missingManualCharge) {
+            toast.error('The server did not return the saved manual charge. Refresh and try again.');
+            return;
+          }
           toast.success('Daily charges saved');
         },
-        onError: () => toast.error('Unable to save daily charges'),
+        onError: (error) => toast.error(error?.message || 'Unable to save daily charges'),
       },
     );
   }, [
@@ -375,15 +370,6 @@ export default function IpdInsuranceBillingPage() {
             </Button>
             <Button
               type="button"
-              variant="outline"
-              size="sm"
-              className="ipd-action ipd-action--print"
-              onClick={onPrint}
-            >
-              <Printer size={16} aria-hidden /> Print
-            </Button>
-            <Button
-              type="button"
               variant="secondary"
               size="sm"
               className="ipd-action ipd-action--back"
@@ -437,12 +423,6 @@ export default function IpdInsuranceBillingPage() {
         </button>
       </div>
 
-      {printSheetMounted && printModel ? (
-        <IpdInsuranceBillPrintSheet
-          model={printModel}
-          className="bill-print-zone--offscreen"
-        />
-      ) : null}
     </div>
   );
 }

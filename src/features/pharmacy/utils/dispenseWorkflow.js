@@ -39,11 +39,13 @@ export function validateItemDispenseInputs(
   enrichedItems,
   quantitiesByItemId,
   amountsByItemId = {},
+  remarks = '',
 ) {
   const rowErrors = {};
   const amountErrors = {};
   let totalNow = 0;
   let totalAmount = 0;
+  let zeroAmountLines = 0;
 
   for (const item of enrichedItems) {
     const raw = quantitiesByItemId[item.id];
@@ -70,12 +72,20 @@ export function validateItemDispenseInputs(
         amountErrors[item.id] = 'Enter a valid amount ≥ 0.';
         continue;
       }
+      if (lineAmount === 0) {
+        // Zero-value dispense requires administrator authorization remarks.
+        zeroAmountLines += 1;
+      }
       totalAmount += Math.round(lineAmount * 100) / 100;
     }
   }
 
-  const formError =
+  let formError =
     totalNow === 0 ? 'Enter a dispense quantity for at least one medicine.' : '';
+  if (!formError && zeroAmountLines > 0 && !String(remarks ?? '').trim()) {
+    formError =
+      'Zero-value dispense requires administrator authorization remarks.';
+  }
 
   return {
     rowErrors,

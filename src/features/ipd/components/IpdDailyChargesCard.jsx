@@ -224,7 +224,7 @@ function IpdDailyChargesCard({
         </div>
         <div className="ipd-daily-header-actions">
           {!readOnly && (
-            <Button type="button" variant="secondary" size="sm" aria-expanded={adding} onClick={() => setAdding(!adding)}>
+            <Button type="button" variant={adding ? 'secondary' : 'primary'} size="sm" aria-expanded={adding} onClick={() => setAdding(!adding)}>
               {adding ? 'Cancel' : 'Add charge'}
             </Button>
           )}

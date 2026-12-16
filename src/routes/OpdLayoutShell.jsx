@@ -3,7 +3,7 @@ import Layout from '@/shared/components/common/Layout';
 
 export default function OpdLayoutShell() {
   return (
-    <Layout>
+    <Layout layoutClassName="opd-layout">
       <Outlet />
     </Layout>
   );

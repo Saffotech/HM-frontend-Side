@@ -339,6 +339,11 @@ section.ipd-history__summary {
   min-width: 0;
 }
 
+.ipd-history__ledger-filters .ipd-history__print-all {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+}
+
 .ipd-history__field--search {
   flex: 1 1 16rem;
   max-width: 22rem;
@@ -430,16 +435,8 @@ section.ipd-history__summary {
   color: #4b5563;
 }
 
-.ipd-history .ipd-table tbody tr {
-  cursor: pointer;
-}
-
 .ipd-history .ipd-table tbody tr:hover td {
   background: #f9fafb;
-}
-
-.ipd-history .ipd-table tbody tr.is-selected td {
-  background: #ecfdf5;
 }
 
 .ipd-history__when {
@@ -573,115 +570,6 @@ section.ipd-history__summary {
   padding: 0.2rem 0.4rem;
 }
 
-.ipd-history__detail {
-  margin: 0.85rem 1.1rem 1rem;
-  border: 1px solid var(--history-line);
-  border-radius: 0.7rem;
-  padding: 0.85rem 1rem 0.95rem;
-  background: var(--history-soft);
-}
-
-.ipd-history__detail-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.8rem;
-}
-
-.ipd-history__detail-title {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  min-width: 0;
-}
-
-.ipd-history__detail h3 {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.25;
-  color: var(--history-ink);
-}
-
-.ipd-history__detail-title p,
-.ipd-history__detail-side span {
-  margin: 0.15rem 0 0;
-  font-size: 0.76rem;
-  color: var(--history-muted);
-}
-
-.ipd-history__detail-side {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  flex-shrink: 0;
-}
-
-.ipd-history__detail-side > div {
-  text-align: right;
-}
-
-.ipd-history__detail-amount {
-  display: block;
-  font-size: 1.15rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  color: var(--history-ink);
-}
-
-.ipd-history__detail-close {
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 1px solid var(--history-line);
-  border-radius: 0.45rem;
-  background: #fff;
-  color: #374151;
-  cursor: pointer;
-}
-
-.ipd-history__detail-close:hover {
-  background: var(--history-soft);
-}
-
-.ipd-history__detail-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.65rem 1rem;
-  margin: 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--history-line);
-}
-
-.ipd-history__detail-grid > div {
-  min-width: 0;
-}
-
-.ipd-history__detail-grid dt {
-  display: block;
-}
-
-.ipd-history__detail-grid dd {
-  margin: 0.15rem 0 0;
-  font-weight: 650;
-  color: var(--history-ink);
-  overflow-wrap: anywhere;
-}
-
-.ipd-history__detail-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 0.85rem;
-}
-
-.ipd-history__detail-actions .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
 .ipd-history .ui-empty-state {
   padding: 2rem 1rem;
 }
@@ -715,16 +603,6 @@ section.ipd-history__summary {
   }
 }
 
-@media (max-width: 1100px) {
-  .ipd-history__detail-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ipd-history__detail-head {
-    flex-wrap: wrap;
-  }
-}
-
 @media (max-width: 760px) {
   .ipd-history__ledger-head {
     overflow-x: auto;
@@ -741,10 +619,6 @@ section.ipd-history__summary {
     min-width: 0;
   }
 
-  .ipd-history__detail-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
   section.ipd-history__summary {
     grid-template-columns: 1fr 1fr;
   }
@@ -759,5 +633,90 @@ section.ipd-history__summary {
   .ipd-history__amount,
   .ipd-history .ipd-table td[data-label='Amount'] .ipd-history__sub {
     text-align: left;
+  }
+}
+.ipd-history-invoice-print { display: none; }
+
+@media print {
+  @page ipd-insurance-receipt {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body:has(> .ipd-history-invoice-print) > :not(.ipd-history-invoice-print) {
+    display: none !important;
+  }
+
+  .ipd-history-invoice-print { display: block; }
+  .ipd-insurance-receipt {
+    page: ipd-insurance-receipt;
+    color: #17312a;
+    font-size: 10pt;
+    line-height: 1.35;
+    border: 1px solid #8ca69a;
+    padding: 5mm;
+    overflow-wrap: anywhere;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .ipd-insurance-receipt__letterhead,
+  .ipd-insurance-receipt__title {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+  }
+  .ipd-insurance-receipt__letterhead { margin-bottom: 4mm; }
+  .ipd-insurance-receipt__letterhead strong { font-size: 15pt; }
+  .ipd-insurance-receipt__letterhead p { margin: 0; font-size: 9pt; }
+  .ipd-insurance-receipt__letterhead > span:last-child { margin-inline-start: auto; }
+  .ipd-insurance-receipt__title {
+    justify-content: space-between;
+    padding: 2.5mm 3mm;
+    background: #1a563e;
+    color: #fff;
+    margin-bottom: 4mm;
+  }
+  .ipd-insurance-receipt h1 { margin: 0; font-size: 13pt; }
+  .ipd-insurance-receipt h2 {
+    margin: 4mm 0 1.5mm;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .ipd-insurance-receipt__fields {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0;
+    border-top: 1px solid #bdcdc5;
+    border-left: 1px solid #bdcdc5;
+    break-inside: avoid;
+  }
+  .ipd-insurance-receipt__fields--patient {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ipd-insurance-receipt__fields > div {
+    padding: 2mm 2.5mm;
+    border-right: 1px solid #bdcdc5;
+    border-bottom: 1px solid #bdcdc5;
+  }
+  .ipd-insurance-receipt dt { font-size: 8pt; color: #325047; }
+  .ipd-insurance-receipt dd { margin: .75mm 0 0; font-weight: 600; }
+  .ipd-insurance-receipt table { width: 100%; border-collapse: collapse; break-inside: avoid; }
+  .ipd-insurance-receipt table :is(th, td) {
+    text-align: start;
+    padding: 2mm 2.5mm;
+    border: 1px solid #bdcdc5;
+  }
+  .ipd-insurance-receipt table :is(th, td):last-child { text-align: end; }
+  .ipd-insurance-receipt table :is(thead, tfoot) { background: #e8f1eb; }
+  .ipd-insurance-receipt table small { display: block; color: #325047; }
+  .ipd-insurance-receipt__words { margin: 3mm 0 0; padding: 2mm; border: 1px solid #bdcdc5; }
+  .ipd-insurance-receipt__words span { font-size: 8pt; margin-inline-end: 3mm; }
+  .ipd-insurance-receipt footer { display: flex; justify-content: flex-end; margin-top: 15mm; break-inside: avoid; }
+  .ipd-insurance-receipt footer span { border-top: 1px solid #8ca69a; padding: 2mm 4mm 0; }
+  .ipd-history-invoice-print > .bill-print-zone + .bill-print-zone {
+    break-before: page;
   }
 }

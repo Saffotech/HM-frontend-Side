@@ -71,18 +71,6 @@ export default function SubscriptionPlans() {
   const hospitalCount = (name) => hospitals.filter((hospital) => hospital.plan === name).length;
   const activeCount = plans.filter((plan) => plan.isActive).length;
 
-  // The page no longer shows an Add plan control. This handler stays for the existing create form.
-  // eslint-disable-next-line no-unused-vars
-  const beginAdd = () => {
-    setOpen(null);
-    setEditingPlan(null);
-    setForm(EMPTY_FORM);
-    setFormErrors({});
-    setMutationError("");
-    setFeedback("");
-    setFormMode("add");
-  };
-
   const beginEdit = (plan) => {
     setOpen(null);
     setEditingPlan(plan);

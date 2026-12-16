@@ -93,28 +93,33 @@ function mapAdmission(row = {}) {
 }
 
 function mapInsurance(row = {}) {
+  // History insurance DTO does not expose estimate_amount — never invent it.
+  // patient_balance on this DTO is patient contribution (patient_payable), not remaining due.
+  const contribution =
+    row.patient_contribution ?? row.patient_balance ?? null;
   return {
     claimId: row.claim_id ?? null,
     provider: row.provider ?? null,
     policyNo: row.policy_no ?? null,
-    claimStatus: row.claim_status ?? null,
+    claimStatus: row.claim_status ?? row.claimStatus ?? null,
     claimedAmount: row.claimed_amount ?? null,
-    approvedAmount: row.approved_amount ?? null,
+    approvedAmount: row.approved_amount ?? row.approvedAmount ?? null,
     estimateAmount: row.estimate_amount ?? null,
     coverageApplied: row.coverage_applied ?? null,
     insuranceReceived: row.insurance_received ?? null,
-    patientContribution: row.patient_contribution ?? null,
+    patientContribution: contribution,
     insuranceReceivable: row.insurance_receivable ?? null,
   };
 }
 
-/** Approved when set; otherwise estimate (same rule as insurance billing cover). */
+/**
+ * Approved claim amount only. Legitimate zero stays 0.
+ * Never substitute estimate or policy coverage.
+ */
 export function insuranceApprovedDisplayAmount(claim = {}) {
+  if (claim?.approvedAmount == null || claim.approvedAmount === '') return null;
   const approved = Number(claim.approvedAmount);
-  if (Number.isFinite(approved) && approved > 0) return approved;
-  const estimate = Number(claim.estimateAmount);
-  if (Number.isFinite(estimate) && estimate > 0) return estimate;
-  return null;
+  return Number.isFinite(approved) ? approved : null;
 }
 
 function mapRecord(row = {}) {
@@ -172,6 +177,12 @@ export function mapBillingHistoryResponse(raw = {}) {
 export function recordDisplayAmount(record) {
   if (!record) return null;
   if (record.recordType === 'payment') return record.paidAmount;
+  if (
+    record.recordType === 'insurance' &&
+    String(record.category || '').toLowerCase() === 'insurance_payment'
+  ) {
+    return record.paidAmount ?? record.totalAmount;
+  }
   return record.totalAmount;
 }
 
@@ -197,6 +208,13 @@ export function recordDescription(record) {
     return `${record.description || 'Charge'}${category}`;
   }
   if (record.recordType === 'insurance') {
+    const categoryKey = String(record.category || '').toLowerCase();
+    if (categoryKey === 'insurance_payment') {
+      const mode = titleCasePaymentMode(record.paymentMode);
+      return mode
+        ? `Insurance payment · ${mode}`
+        : (record.description || 'Insurance payment');
+    }
     const category = record.category ? ` · ${record.category}` : '';
     return `${record.description || 'Insurance claim'}${category}`;
   }
@@ -206,7 +224,7 @@ export function recordDescription(record) {
 export function statusBadgeVariant(status) {
   const key = String(status || '').trim().toLowerCase();
   if (['paid', 'received', 'settled', 'approved', 'billed'].includes(key)) return 'success';
-  if (['partly paid', 'pending', 'under review', 'unbilled', 'draft'].includes(key)) return 'warning';
+  if (['partly paid', 'pending', 'unbilled', 'draft'].includes(key)) return 'warning';
   if (['outstanding', 'cancelled', 'rejected'].includes(key)) return 'danger';
   return 'default';
 }

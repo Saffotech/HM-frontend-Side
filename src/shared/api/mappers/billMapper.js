@@ -6,6 +6,11 @@ import { formatOpdDisplayDate } from "@/shared/utils/opdDates";
 import { formatPersonName } from "@/shared/utils/formatPersonName";
 import { billCollectedAmount } from "@/shared/utils/billHelpers";
 import { validatePaymentTransactionRef } from "@/shared/utils/validators";
+import {
+  mapExtraBillItemsToApi,
+  resolveGenerateBillRegistrationFee,
+  shouldSendWaiveRegistrationOnGenerate,
+} from "./billPayloadHelpers.js";
 
 const STATUS_TO_UI = { pending: "Unpaid", partial: "Partial", paid: "Paid", cancelled: "Cancelled" };
 const STATUS_TO_API = { Unpaid: "pending", Partial: "partial", Paid: "paid" };
@@ -54,8 +59,8 @@ export function mapInvoiceToUiBill(raw, visitId) {
     ...mapped,
     deptName: raw.service?.department || null,
     doctorName: formatPersonName(raw.service?.doctor) || null,
-    subtotal: Number(summary.subtotal ?? 0),
-    gstAmount: Number(summary.gst_amount ?? 0),
+    subtotal: summary.subtotal != null ? Number(summary.subtotal) : null,
+    gstAmount: summary.gst_amount != null ? Number(summary.gst_amount) : null,
     gstLabel: summary.gst_label ?? "GST",
   };
 }
@@ -157,13 +162,7 @@ export function uiToApiBillUpdate(uiBill) {
   }
   if (uiBill.gstPercent != null) body.gst_percent = Number(uiBill.gstPercent);
   if (uiBill.items != null) {
-    body.extra_items = (uiBill.items ?? [])
-      .filter((item) => item?.name)
-      .map((item) => ({
-        description: item.name,
-        qty: Number(item.qty) || 1,
-        unit_price: Number(item.unitPrice) || 0,
-      }));
+    body.extra_items = mapExtraBillItemsToApi(uiBill.items);
   }
   return body;
 }
@@ -202,21 +201,23 @@ export function uiToApiGenerateBill(uiBill) {
     patient_id: Number(patientDbId),
     department_id: Number(uiBill.deptId),
     doctor_id: Number(uiBill.doctorId),
-    registration_fee: Number(uiBill.registrationFee ?? 0),
+    registration_fee: resolveGenerateBillRegistrationFee(uiBill),
     consultation_fee: Number(uiBill.consultationFee ?? 0),
     gst_percent: Number(uiBill.gstPercent ?? 5),
-    extra_items: (uiBill.items ?? [])
-      .filter((item) => item?.name)
-      .map((item) => ({
-        description: item.name,
-        qty: Number(item.qty) || 1,
-        unit_price: Number(item.unitPrice) || 0,
-      })),
+    extra_items: mapExtraBillItemsToApi(uiBill.items),
     pay_later: payLater,
     payment_mode,
+    // Actual patient payment only — never used to drop consultation charges.
     amount_received,
   };
 
+  if (uiBill.includeConsultation === false || uiBill.include_consultation === false) {
+    body.include_consultation = false;
+  }
+  // GenerateBillRequest has no waive_registration_fee field.
+  if (shouldSendWaiveRegistrationOnGenerate() && (uiBill.waiveRegistrationFee || uiBill.waive_registration_fee)) {
+    body.waive_registration_fee = true;
+  }
   if (transaction_reference) body.transaction_reference = transaction_reference;
 
   const appointmentId = uiBill.appointmentDbId ?? uiBill.appointment_id;

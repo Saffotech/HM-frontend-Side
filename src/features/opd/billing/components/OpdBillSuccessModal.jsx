@@ -65,14 +65,14 @@ export default function OpdBillSuccessModal({ successBill, onClose }) {
                 <span>{formatOpdBillCurrency(successBill.paid)}</span>
               </dd>
             </div>
-            {successBill.balance > 0 && (
+            {successBill.balance != null && Number(successBill.balance) > 0 ? (
               <div className="bill-success-modal__details--due">
                 <dt>Balance due</dt>
                 <dd>
                   <strong>{formatOpdBillCurrency(successBill.balance)}</strong>
                 </dd>
               </div>
-            )}
+            ) : null}
             {successBill.paymentMode && (
               <div>
                 <dt>Payment mode</dt>
@@ -81,11 +81,13 @@ export default function OpdBillSuccessModal({ successBill, onClose }) {
             )}
           </dl>
 
-          <span
-            className={`bill-success-modal__status bill-success-modal__status--${successBill.status.toLowerCase()}`}
-          >
-            {successBill.status}
-          </span>
+          {successBill.status ? (
+            <span
+              className={`bill-success-modal__status bill-success-modal__status--${String(successBill.status).toLowerCase()}`}
+            >
+              {successBill.status}
+            </span>
+          ) : null}
         </div>
       )}
     </Modal>

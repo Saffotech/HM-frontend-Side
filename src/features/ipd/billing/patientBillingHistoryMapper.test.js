@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildBillingHistoryParams,
   formatIpdHistoryCurrency,
+  insuranceApprovedDisplayAmount,
   mapBillingHistoryResponse,
   recordDescription,
   recordDisplayAmount,
@@ -104,6 +105,30 @@ test('INR formatting distinguishes negative amounts', () => {
   assert.equal(formatIpdHistoryCurrency(2100), '₹2,100.00');
   assert.equal(formatIpdHistoryCurrency(-50), '-₹50.00');
   assert.equal(formatIpdHistoryCurrency(null), '—');
+});
+
+test('history insurance does not invent estimate and treats patient_balance as contribution', () => {
+  const mapped = mapBillingHistoryResponse({
+    insurance: [{
+      claim_id: 9,
+      provider: 'Acme',
+      policy_no: 'P-1',
+      claim_status: 'approved',
+      claimed_amount: 10000,
+      approved_amount: 0,
+      coverage_applied: 0,
+      insurance_received: 0,
+      patient_contribution: 4500,
+      patient_balance: 4500,
+      insurance_receivable: 0,
+    }],
+    records: [],
+  });
+
+  assert.equal(mapped.insurance[0].estimateAmount, null);
+  assert.equal(mapped.insurance[0].patientContribution, 4500);
+  assert.equal(insuranceApprovedDisplayAmount(mapped.insurance[0]), 0);
+  assert.equal(formatIpdHistoryCurrency(mapped.insurance[0].estimateAmount), '—');
 });
 
 test('keeps an unmatched admission unselected and distinguishes recorded charges', () => {

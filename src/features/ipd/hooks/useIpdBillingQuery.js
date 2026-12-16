@@ -395,6 +395,8 @@ export function useUpdateIpdInsuranceClaimMutation() {
       }
       invalidateIpdInsuranceBills(queryClient);
       invalidateIpdInsurancePatientLists(queryClient);
+      queryClient.invalidateQueries({ queryKey: ['ipd', 'insurance'] });
+      queryClient.invalidateQueries({ queryKey: ['ipd', 'billing'] });
     },
     onError: mutationOnError,
   });

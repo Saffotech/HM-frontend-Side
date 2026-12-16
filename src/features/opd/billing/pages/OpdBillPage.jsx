@@ -16,7 +16,7 @@ import {
 } from '@/shared/hooks/queries/listDataUtils';
 import { Button, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
-import { calcBillTotals, generateBillId } from '@/shared/utils/billHelpers';
+import { generateBillId } from '@/shared/utils/billHelpers';
 import {
   createOpdBillRecord,
   pickAppointmentForBillPrefill,
@@ -32,11 +32,20 @@ import { formatOpdBillCurrency } from '@/features/opd/billing/utils/opdBillCurre
 import { validatePaymentTransactionRef } from '@/shared/utils/validators';
 import {
   createEmptyBillLineRow,
+  customPriceReasonError,
   insertBillLineAtTop,
   isConsultationBillLine,
+  isCustomPricedExtraLine,
   syncConsultationBillLines,
 } from '@/features/opd/billing/utils/opdBillFormUtils';
+import {
+  extractOpdComposeFeeInputs,
+  isOpdComposePreviewPartial,
+  resolveOpdComposePreviewTotals,
+} from '@/features/opd/billing/utils/opdComposePreview';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useQueryToken } from '@/shared/hooks/useQueryToken';
+import { billsApi } from '@/shared/api/services';
 import { useOpdPricingControls, useOpdPaymentControls, resolveConsultationFee as resolveConsultFee } from '@/features/opd/hooks/useOpdBillingSettingsQuery';
 import OpdBillPatientSection from '@/features/opd/billing/components/OpdBillPatientSection';
 import OpdBillItemsTable from '@/features/opd/billing/components/OpdBillItemsTable';
@@ -54,14 +63,8 @@ function isConsultationLine(name) {
   return isConsultationBillLine(name);
 }
 
-function isRegistrationLine(name) {
-  const n = String(name || '')
-    .trim()
-    .toLowerCase();
-  return n === 'registration fee' || n === 'registration';
-}
-
 export default function OpdBillPage() {
+  const token = useQueryToken();
   const [patientSearch, setPatientSearch] = useState('');
   const debouncedPatientSearch = useDebouncedValue(patientSearch.trim(), 300);
   const patientSearchSynced = patientSearch.trim() === debouncedPatientSearch;
@@ -81,7 +84,6 @@ export default function OpdBillPage() {
   const {
     pricing,
     gstPercent,
-    taxRate,
     allowManualPriceEntry,
     billItems: serviceCatalog,
     isLoading: serviceCatalogLoading,
@@ -114,6 +116,9 @@ export default function OpdBillPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [billStep, setBillStep] = useState('items');
   const pendingBillRef = useRef(null);
+  const [billPreviewRaw, setBillPreviewRaw] = useState(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
 
   const { data: departments = [] } = useDepartmentsQuery();
   const { data: doctors = [] } = useDoctorsByDepartmentQuery(deptId);
@@ -151,8 +156,12 @@ export default function OpdBillPage() {
   const appointmentDbId = Number(billAppointment?.dbId);
   const hasBillAppointment =
     Number.isSafeInteger(appointmentDbId) && appointmentDbId > 0;
-  const outstandingBalance = Number(patientProfile?.summary?.outstanding ?? 0);
-  const hasOutstandingDues = outstandingBalance > 0.01;
+  const outstandingBalance =
+    patientProfile?.summary?.outstanding != null
+      ? Number(patientProfile.summary.outstanding)
+      : null;
+  const hasOutstandingDues =
+    outstandingBalance != null && outstandingBalance > 0.01;
   const admissionStatusReady =
     patientProfileQuery.isSuccess &&
     !patientProfileQuery.isFetching &&
@@ -186,7 +195,103 @@ export default function OpdBillPage() {
     enabled: Boolean(patientId && selectedPatient?.id),
   });
   const todayBillsRaw = asBillList(todayBillsData);
-  const { subtotal, tax, grandTotal } = calcBillTotals(items, taxRate);
+
+  const resolvedConsult = useMemo(
+    () =>
+      consultationEnabled && doctorId
+        ? resolveConsultFee(pricing, {
+            doctorId,
+            departmentId: deptId,
+          })
+        : 0,
+    [consultationEnabled, doctorId, deptId, pricing],
+  );
+
+  const feeInputs = useMemo(
+    () =>
+      extractOpdComposeFeeInputs(items, {
+        consultationEnabled,
+        resolvedConsult,
+        allowManualPriceEntry,
+      }),
+    [items, consultationEnabled, resolvedConsult, allowManualPriceEntry],
+  );
+  const previewPartial = isOpdComposePreviewPartial(feeInputs.extraItems);
+  const previewRequestKey = useMemo(
+    () =>
+      JSON.stringify({
+        doctorId: doctorId || null,
+        deptId: deptId || null,
+        registrationFee: feeInputs.registrationFee,
+        consultationFee: feeInputs.consultationFee,
+        gstPercent: Number.isFinite(Number(gstPercent)) ? Number(gstPercent) : null,
+      }),
+    [doctorId, deptId, feeInputs.registrationFee, feeInputs.consultationFee, gstPercent],
+  );
+  const debouncedPreviewKey = useDebouncedValue(previewRequestKey, 300);
+
+  useEffect(() => {
+    if (!doctorId || !deptId || !token) {
+      setBillPreviewRaw(null);
+      setPreviewLoading(false);
+      setPreviewError(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setPreviewLoading(true);
+    setPreviewError(false);
+
+    void (async () => {
+      let request;
+      try {
+        request = JSON.parse(debouncedPreviewKey);
+      } catch {
+        if (!cancelled) {
+          setBillPreviewRaw(null);
+          setPreviewLoading(false);
+          setPreviewError(true);
+        }
+        return;
+      }
+
+      const preview = await billsApi.fetchBillPreview(
+        {
+          registrationFee: request.registrationFee,
+          consultationFee: request.consultationFee,
+          gstPercent: request.gstPercent ?? gstPercent,
+          doctorId: request.doctorId,
+          departmentId: request.deptId,
+        },
+        token,
+      );
+
+      if (cancelled) return;
+      if (!preview || (preview.total == null && preview.subtotal == null)) {
+        setBillPreviewRaw(null);
+        setPreviewError(true);
+        setPreviewLoading(false);
+        return;
+      }
+      setBillPreviewRaw(preview);
+      setPreviewError(false);
+      setPreviewLoading(false);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedPreviewKey, doctorId, deptId, token, gstPercent]);
+
+  const previewTotals = useMemo(
+    () => resolveOpdComposePreviewTotals(billPreviewRaw),
+    [billPreviewRaw],
+  );
+  const { subtotal, tax, grandTotal, gstPercent: previewGstPercent } = previewTotals;
+  // GST % label comes from preview only — do not substitute settings into displayed tax.
+  // Authoritative payment cap only when preview is complete (no extras).
+  const paymentCapAvailable =
+    !previewPartial && grandTotal != null && Number.isFinite(grandTotal) && grandTotal >= 0;
 
   const todayBills = useMemo(
     () =>
@@ -303,7 +408,9 @@ export default function OpdBillPage() {
   }, [items.length]);
 
   useEffect(() => {
-    if (!payLater) setAmountReceived(String(grandTotal || ''));
+    if (payLater) return;
+    if (grandTotal == null) return;
+    setAmountReceived(String(grandTotal));
   }, [grandTotal, payLater]);
 
   // Keep Consultation line in sync with Admin pricing (doctor → dept → hospital).
@@ -390,6 +497,8 @@ export default function OpdBillPage() {
       if (!allowManualPriceEntry) return;
       const price = Number(value);
       nextValue = Number.isFinite(price) ? Math.max(0, price) : 0;
+    } else if (field === 'priceReason') {
+      nextValue = String(value ?? '');
     }
 
     setItems((current) => current.map((item) => {
@@ -397,8 +506,10 @@ export default function OpdBillPage() {
       const nextItem = {
         ...item,
         [field]: nextValue,
-        ...(field === 'name' ? { fromCatalog: false } : {}),
       };
+      if (field === 'name' || field === 'unitPrice') {
+        nextItem.fromCatalog = false;
+      }
       if (field === 'name' && consultationEnabled && isConsultationLine(nextValue)) {
         const resolvedFee = resolveConsultFee(pricing, {
           doctorId,
@@ -416,15 +527,31 @@ export default function OpdBillPage() {
     if (!serviceItem?.name || !Number.isFinite(price) || price < 0) return;
     setItems((current) => current.map((item) => (
       item.id === id
-        ? { ...item, name: serviceItem.name, unitPrice: price, fromCatalog: true }
+        ? {
+            ...item,
+            name: serviceItem.name,
+            unitPrice: price,
+            fromCatalog: true,
+            priceReason: '',
+          }
         : item
     )));
   };
 
+  const hasPricedItems = items.some((i) => i.name && Number(i.unitPrice) > 0);
+
   const validateItemsStep = () => {
     const nextErrors = {};
     if (!patientId) nextErrors.patientId = 'Patient is required';
-    if (!grandTotal || grandTotal <= 0) nextErrors.amount = 'Amount must be greater than 0';
+    if (!previewTotals.available) {
+      nextErrors.amount = 'Server preview totals are required before continuing';
+    } else if (
+      !previewPartial
+      && (grandTotal == null || !(grandTotal > 0))
+      && !hasPricedItems
+    ) {
+      nextErrors.amount = 'Amount must be greater than 0';
+    }
     setFieldErrors(nextErrors);
     if (Object.keys(nextErrors).length) return false;
 
@@ -458,6 +585,23 @@ export default function OpdBillPage() {
       toast.error('Complete all item fields');
       return false;
     }
+    if (allowManualPriceEntry) {
+      const reasonError = items
+        .map((item) => customPriceReasonError(item, { catalog: serviceCatalog }))
+        .find(Boolean);
+      if (reasonError) {
+        toast.error(reasonError);
+        return false;
+      }
+    }
+    if (previewLoading) {
+      toast.error('Server preview is still loading. Please wait.');
+      return false;
+    }
+    if (previewError || !previewTotals.available) {
+      toast.error('Could not load bill totals from the server. Retry preview before continuing.');
+      return false;
+    }
     return true;
   };
 
@@ -470,7 +614,11 @@ export default function OpdBillPage() {
     if (!validateItemsStep()) return null;
 
     const received = payLater ? 0 : Number(amountReceived);
-    if (isNaN(received) || received < 0 || received > grandTotal) {
+    if (isNaN(received) || received < 0) {
+      toast.error('Amount received must be 0 or greater');
+      return null;
+    }
+    if (paymentCapAvailable && received > grandTotal) {
       toast.error(`Amount received must be between 0 and ${formatOpdBillCurrency(grandTotal)}`);
       return null;
     }
@@ -489,31 +637,11 @@ export default function OpdBillPage() {
       return next;
     });
 
-    const resolvedConsult = consultationEnabled
-      ? resolveConsultFee(pricing, {
-        doctorId,
-        departmentId: deptId,
-      })
-      : 0;
-    let registrationFee = 0;
-    let consultationFee = resolvedConsult;
-    const extraItems = [];
-
-    for (const row of items) {
-      if (isRegistrationLine(row.name)) {
-        registrationFee = Number(row.unitPrice) || 0;
-        continue;
-      }
-      if (isConsultationLine(row.name)) {
-        if (consultationEnabled) {
-          consultationFee = allowManualPriceEntry
-            ? Number(row.unitPrice) || resolvedConsult
-            : resolvedConsult;
-        }
-        continue;
-      }
-      extraItems.push(row);
-    }
+    const { registrationFee, consultationFee, extraItems } = extractOpdComposeFeeInputs(items, {
+      consultationEnabled,
+      resolvedConsult,
+      allowManualPriceEntry,
+    });
 
     const newBillId = generateBillId(0);
     const trimmedRef = paymentRef.trim();
@@ -521,7 +649,6 @@ export default function OpdBillPage() {
       billId: newBillId,
       patient: displayPatient ?? selectedPatient,
       items: extraItems,
-      grandTotal,
       amountReceived: received,
       paymentMode: mode,
       appointment: billAppointment,
@@ -531,9 +658,9 @@ export default function OpdBillPage() {
       registrationFee,
       consultationFee,
       gstPercent,
+      payLater,
     });
     newBill.paymentRef = trimmedRef || undefined;
-    newBill.payLater = payLater;
     newBill.deptId = deptId;
     newBill.doctorId = doctorId;
     newBill.doctorName = formatPersonName(service?.doctorName);
@@ -550,16 +677,17 @@ export default function OpdBillPage() {
         setSuccessBill({
           id: billId,
           patientName: selectedPatient?.name || 'Patient',
-          grandTotal,
-          paid: newBill.paid,
-          balance: newBill.balance,
-          status: newBill.status,
+          grandTotal: saved?.total ?? null,
+          paid: saved?.paid ?? newBill.paid ?? 0,
+          balance: saved?.balance ?? null,
+          status: saved?.status ?? null,
           paymentMode: newBill.paymentMode,
         });
+        const status = saved?.status;
         toast.success(
-          newBill.status === 'Paid'
+          status === 'Paid'
             ? 'Bill generated and paid'
-            : newBill.status === 'Partial'
+            : status === 'Partial'
               ? 'Bill saved — partial payment recorded'
               : 'Bill saved — payment pending'
         );
@@ -602,8 +730,10 @@ export default function OpdBillPage() {
     !serviceReady ||
     (Boolean(selectedPatient) && !patientApptsFetched) ||
     billGenerationBlocked ||
-    !grandTotal ||
-    grandTotal <= 0;
+    previewLoading ||
+    previewError ||
+    !previewTotals.available ||
+    !hasPricedItems;
 
   const confirmSummary = {
     patientName: displayPatient?.name ?? selectedPatient?.name,
@@ -615,7 +745,8 @@ export default function OpdBillPage() {
         ? `${billAppointment.date} at ${billAppointment.time}`
         : billAppointment?.date || null,
     grandTotal,
-    outstanding: billingContext?.outstanding ?? 0,
+    partial: previewPartial,
+    outstanding: billingContext?.outstanding ?? outstandingBalance,
     todayBillCount: billingContext?.todayCount ?? 0,
   };
 
@@ -702,6 +833,9 @@ export default function OpdBillPage() {
                       onRemoveItem={removeItem}
                       onSelectService={selectCatalogService}
                       allowManualPriceEntry={allowManualPriceEntry}
+                      needsPriceReason={(item) =>
+                        isCustomPricedExtraLine(item, { catalog: serviceCatalog })
+                      }
                     />
                   </div>
                 </section>
@@ -709,7 +843,10 @@ export default function OpdBillPage() {
                   subtotal={subtotal}
                   tax={tax}
                   grandTotal={grandTotal}
-                  gstPercent={gstPercent}
+                  gstPercent={previewGstPercent}
+                  partial={previewPartial}
+                  previewLoading={previewLoading}
+                  previewError={previewError}
                   onContinue={handleContinueToPayment}
                   disabled={itemsStepDisabled}
                 />
@@ -721,7 +858,8 @@ export default function OpdBillPage() {
                   subtotal={subtotal}
                   tax={tax}
                   grandTotal={grandTotal}
-                  gstPercent={gstPercent}
+                  gstPercent={previewGstPercent}
+                  partial={previewPartial}
                   onBack={() => setBillStep('items')}
                 />
                 <OpdBillPaymentFooter
@@ -735,6 +873,8 @@ export default function OpdBillPage() {
                   paymentRef={paymentRef}
                   fieldErrors={fieldErrors}
                   grandTotal={grandTotal}
+                  paymentCapAvailable={paymentCapAvailable}
+                  partialPreview={previewPartial}
                   createBillPending={createBill.isPending}
                   patientId={patientId}
                   serviceReady={serviceReady}

@@ -24,7 +24,6 @@ const EMPTY = {
   paymentDate: todayIso(),
   paymentMode: 'NEFT',
   reference: '',
-  remarks: '',
 };
 
 export default function AddInsurancePaymentModal({
@@ -33,12 +32,16 @@ export default function AddInsurancePaymentModal({
   outstanding = 0,
   approvedAmount = 0,
   receivedAmount = 0,
+  insurancePayments = [],
   submitting = false,
   onSave,
 }) {
   const [values, setValues] = useState(EMPTY);
   const [error, setError] = useState('');
   const submitLockRef = useRef(false);
+  const installments = insurancePayments
+    .filter((payment) => Number(payment?.amount) > 0 && Number.isFinite(Number(payment.amount)))
+    .map((payment) => formatCurrency(payment.amount));
 
   useEffect(() => {
     if (!open) return;
@@ -87,7 +90,6 @@ export default function AddInsurancePaymentModal({
         paymentDate: values.paymentDate,
         paymentMode: values.paymentMode,
         reference: values.reference.trim(),
-        remarks: values.remarks.trim(),
       });
     } catch (err) {
       submitLockRef.current = false;
@@ -104,10 +106,10 @@ export default function AddInsurancePaymentModal({
       panelClassName="ipd-ins-pay-modal"
       footer={
         <div className="ipd-xfer-modal__actions">
-          <Button type="button" variant="secondary" onClick={handleClose} disabled={submitting}>
+          <Button type="button" variant="secondary" size="sm" onClick={handleClose} disabled={submitting}>
             Cancel
           </Button>
-          <Button type="submit" form="ipd-ins-pay-form" disabled={submitting}>
+          <Button type="submit" size="sm" form="ipd-ins-pay-form" disabled={submitting}>
             {submitting ? 'Saving…' : 'Save Payment'}
           </Button>
         </div>
@@ -118,15 +120,25 @@ export default function AddInsurancePaymentModal({
         className="ipd-modal-form"
         onSubmit={onSubmit}
       >
-        <p className="ipd-page__subtitle" style={{ margin: '0 0 0.35rem' }}>
-          Approved amount: {formatCurrency(approvedAmount, { empty: '—' })}
-        </p>
-        <p className="ipd-page__subtitle" style={{ margin: '0 0 0.35rem' }}>
-          Received from insurer: {formatCurrency(receivedAmount, { empty: '—' })}
-        </p>
-        <p className="ipd-page__subtitle" style={{ margin: '0 0 0.85rem' }}>
-          Insurance outstanding for this claim: {formatCurrency(outstanding, { empty: '—' })}
-        </p>
+        <dl className="ipd-ins-pay-modal__summary">
+          <div>
+            <dt>Approved amount</dt>
+            <dd>{formatCurrency(approvedAmount, { empty: '—' })}</dd>
+          </div>
+          <div>
+            <dt>Received from insurer</dt>
+            <dd>{formatCurrency(receivedAmount, { empty: '—' })}</dd>
+          </div>
+          <div className="ipd-ins-pay-modal__outstanding">
+            <dt>Insurance outstanding</dt>
+            <dd>{formatCurrency(outstanding, { empty: '—' })}</dd>
+          </div>
+        </dl>
+        {installments.length > 0 && (
+          <p className="ipd-ins-pay-modal__installments">
+            <strong>Recorded payments</strong> {installments.join(' + ')}
+          </p>
+        )}
 
         <div className="ipd-form-grid ipd-ins-pay-modal__grid">
           <div className="ipd-toolbar__field">
@@ -192,20 +204,6 @@ export default function AddInsurancePaymentModal({
             />
           </div>
 
-          <div className="ipd-toolbar__field ipd-form-grid--full">
-            <label className="ipd-toolbar__label" htmlFor="ipd-ins-pay-remarks">
-              Remarks
-            </label>
-            <textarea
-              id="ipd-ins-pay-remarks"
-              className="ipd-textarea"
-              rows={3}
-              value={values.remarks}
-              onChange={(e) => set('remarks', e.target.value)}
-              placeholder="Optional notes"
-              disabled={submitting}
-            />
-          </div>
         </div>
 
         {error ? (

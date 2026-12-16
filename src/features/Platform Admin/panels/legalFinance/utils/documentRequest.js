@@ -83,9 +83,9 @@ export function referenceUploadPath(c) {
 export function previewUploadView(params) {
   const read = (key) => String(params?.get?.(key) || "").trim();
   return {
-    hospitalName: read("hospital") || "Sample Hospital",
-    contactPerson: read("contact") || "Hospital contact",
-    recipientEmail: read("email") || "hospital@example.com",
+    hospitalName: read("hospital") || "",
+    contactPerson: read("contact") || "",
+    recipientEmail: read("email") || "",
     reference: "",
     requestedAt: new Date().toISOString(),
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),

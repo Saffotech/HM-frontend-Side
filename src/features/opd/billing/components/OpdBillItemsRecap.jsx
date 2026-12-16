@@ -8,7 +8,8 @@ export default function OpdBillItemsRecap({
   subtotal,
   tax,
   grandTotal,
-  gstPercent = 5,
+  gstPercent,
+  partial = false,
   onBack,
 }) {
   const validItems = items.filter((row) => row.name && Number(row.unitPrice) > 0);
@@ -33,6 +34,11 @@ export default function OpdBillItemsRecap({
     };
   }, [viewAllOpen]);
 
+  const gstLabel =
+    gstPercent != null && Number.isFinite(Number(gstPercent))
+      ? `Tax (${Number(gstPercent)}%)`
+      : 'Tax (GST)';
+
   const renderItemRows = (rows) => (
     rows.length ? rows.map((row, index) => (
       <tr key={row.id}>
@@ -44,7 +50,8 @@ export default function OpdBillItemsRecap({
         <td>{Number(row.qty) || 1}</td>
         <td className="opd-bill-items-recap-table__amount">{formatOpdBillCurrency(Number(row.unitPrice))}</td>
         <td className="opd-bill-items-recap-table__amount">
-          {formatOpdBillCurrency((Number(row.qty) || 1) * Number(row.unitPrice))}
+          {/* Line totals are server-authoritative; compose has no preview line for extras. */}
+          {formatOpdBillCurrency(row.amount)}
         </td>
       </tr>
     )) : (
@@ -94,17 +101,27 @@ export default function OpdBillItemsRecap({
       ) : null}
 
       <div className="opd-bill-payment-card__body opd-bill-items-card__body">
+        {partial ? (
+          <p className="opd-bill-items-card__provisional-note">
+            Partial server preview — registration and consultation only. Extra services and
+            discounts are calculated on the final invoice.
+          </p>
+        ) : (
+          <p className="opd-bill-items-card__provisional-note">
+            Totals from server preview.
+          </p>
+        )}
         <div className="opd-bill-payment-totals opd-bill-payment-totals--items">
           <div>
-            <span>Subtotal</span>
+            <span>{partial ? 'Preview subtotal' : 'Subtotal'}</span>
             <strong>{formatOpdBillCurrency(subtotal)}</strong>
           </div>
           <div>
-            <span>Tax ({Number.isFinite(Number(gstPercent)) ? Number(gstPercent) : 5}%)</span>
+            <span>{partial ? `Preview ${gstLabel.toLowerCase()}` : gstLabel}</span>
             <strong>{formatOpdBillCurrency(tax)}</strong>
           </div>
           <div className="opd-bill-payment-totals__grand">
-            <span>Grand Total</span>
+            <span>{partial ? 'Preview total' : 'Grand Total'}</span>
             <strong>{formatOpdBillCurrency(grandTotal)}</strong>
           </div>
         </div>

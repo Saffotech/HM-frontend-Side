@@ -1,4 +1,10 @@
-/** Map BillPreviewResponse → UI totals */
+/** Map BillPreviewResponse → UI totals (backend values only; no client math). */
+
+function asNullableNumber(value) {
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
 
 export function apiToUiBillPreview(raw) {
   if (!raw?.summary) return null;
@@ -6,14 +12,14 @@ export function apiToUiBillPreview(raw) {
   const items = (raw.bill_items ?? []).map((item) => ({
     name: item.description,
     qty: item.qty ?? 1,
-    unitPrice: item.unit_price ?? item.unitPrice ?? item.amount,
-    amount: item.amount,
+    unitPrice: asNullableNumber(item.unit_price ?? item.unitPrice),
+    amount: asNullableNumber(item.amount),
   }));
   return {
     items,
-    subtotal: Number(summary.subtotal ?? 0),
-    tax: Number(summary.gst_amount ?? summary.tax ?? 0),
-    total: Number(summary.grand_total ?? summary.total ?? 0),
-    gstPercent: Number(summary.gst_percent ?? 5),
+    subtotal: asNullableNumber(summary.subtotal),
+    tax: asNullableNumber(summary.gst_amount ?? summary.tax),
+    total: asNullableNumber(summary.grand_total ?? summary.total),
+    gstPercent: asNullableNumber(summary.gst_percent),
   };
 }

@@ -1043,7 +1043,7 @@ export default function ManagerOpdSettingsPanel({ manageAdminEditLocks = false }
                             <th>Provider name</th>
                             <th>Code</th>
                             <th>Active</th>
-                            <th />
+                            <th scope="col">Action</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1084,7 +1084,7 @@ export default function ManagerOpdSettingsPanel({ manageAdminEditLocks = false }
                                   aria-label={`Active ${provider.name || 'provider'}`}
                                 />
                               </td>
-                              <td data-label="Remove">
+                              <td data-label="Action">
                                 {canEdit('insurance_providers') ? (
                                   <Button
                                     type="button"

@@ -64,11 +64,19 @@
     align-items: start;
   }
 
+  .ipd-billing-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-width: 0;
+  }
+
   .ipd-billing-totals {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: max-content repeat(3, minmax(0, 1fr));
     gap: .8rem;
     margin: 0;
+    width: 100%;
   }
 
   .ipd-billing-totals > div {
@@ -78,7 +86,44 @@
     gap: .125rem;
     padding: .375rem .75rem;
     background: white;
+    border: 1px solid transparent;
     border-radius: .85rem;
+    box-shadow: 0 8px 18px #10272214;
+    min-width: 0;
+  }
+
+  .ipd-billing-totals > .ipd-billing-totals__final {
+    background: linear-gradient(135deg, #0f4f63 0%, #17788a 100%);
+    border-color: #0d4556;
+  }
+
+  .ipd-billing-totals > :nth-child(2) {
+    background: linear-gradient(135deg, #0d6b56 0%, #14967a 100%);
+    border-color: #0b5a48;
+  }
+
+  .ipd-billing-totals > :nth-child(4) {
+    background: linear-gradient(135deg, #9b2f2f 0%, #c4473f 100%);
+    border-color: #862828;
+  }
+
+  .ipd-billing-totals > :nth-child(3) {
+    background: #64451c;
+    border-color: #513716;
+  }
+
+  .ipd-billing-totals > .ipd-billing-totals__final {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 1rem;
+    width: max-content;
+    max-width: 100%;
+    min-width: max-content;
+  }
+
+  .ipd-billing-totals__final-main {
+    min-width: 0;
   }
 
   .ipd-ins-billing .ipd-claim-kv dt {
@@ -90,6 +135,7 @@
     font-size: .75rem;
     font-weight: 500;
     line-height: 1.25;
+    color: #e7f4f1;
   }
 
   .ipd-ins-billing .ipd-billing-totals dd {
@@ -99,18 +145,99 @@
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+    color: #fff;
   }
 
-  .ipd-billing-totals > :nth-child(3) dd { color: #067465; }
-  .ipd-billing-totals > :last-child dd { color: #b42318; }
+  .ipd-ins-billing .ipd-billing-totals__final dt {
+    color: #d5eef2;
+  }
+
+  .ipd-billing-totals__amount {
+    display: block;
+    font-weight: 700;
+  }
+
+  .ipd-billing-totals__gst {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    gap: .05rem;
+    padding: .2rem .5rem;
+    border-radius: .6rem;
+    background: #ffffff24;
+    color: #eafff8;
+    border: 1px solid #ffffff33;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .ipd-billing-totals__gst span {
+    font-size: .68rem;
+    font-weight: 600;
+  }
+
+  .ipd-billing-totals__gst strong {
+    font-size: .82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ipd-billing-totals > :nth-child(2) dd { color: #fff; }
+  .ipd-billing-totals > :last-child dd { color: #fff; }
 
   .ipd-billing-claim .ipd-claim-facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .65rem;
   }
 
+  .ipd-billing-claim__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    text-transform: capitalize;
+  }
+
+  .ipd-ins-billing .ipd-billing-claim > .ipd-card__head {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .ipd-billing-claim > .ipd-card__head > .ipd-form-actions {
+    margin-inline-start: auto;
+    padding-top: 0;
+    gap: .35rem;
+  }
+
+  .ipd-billing-claim > .ipd-card__head > .ipd-form-actions .btn {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: .6rem;
+    white-space: nowrap;
+  }
+
+  .ipd-billing-claim__head--view > .ipd-form-actions .btn {
+    font-size: .75rem;
+    min-height: 1.9rem;
+    padding: .25rem .5rem;
+  }
+
+  @media (min-width: 600px) {
+    .ipd-ins-billing .ipd-billing-claim > .ipd-billing-claim__head--view,
+    .ipd-billing-claim__head--view > .ipd-form-actions {
+      flex-wrap: nowrap;
+    }
+  }
+
   .ipd-billing-inputs input { width: 100%; }
   .ipd-billing-inputs > div { min-width: 0; }
+  .ipd-billing-inputs .ipd-billing-input--covered {
+    background: var(--color-primary-light);
+    color: #067465;
+  }
   .ipd-billing-breakdown { margin: 1rem 0; }
 
   .ipd-billing-breakdown > div {
@@ -124,19 +251,36 @@
 
   .ipd-billing-payable > div {
     min-width: 0;
-    padding: .75rem;
+    padding: .4rem .55rem;
     border-radius: .6rem;
     background: #e9f5f1;
   }
 
-  .ipd-billing-payable dd { font-size: 1.12rem; }
-  .ipd-billing-payable .ipd-input { width: 100%; }
+  .ipd-billing-payable dd {
+    font-size: .95rem;
+    line-height: 1.25;
+  }
+
+  .ipd-billing-payable .ipd-input {
+    width: 100%;
+    min-height: 1.85rem;
+    padding: .25rem .5rem;
+  }
+
+  .ipd-billing-claim .ipd-billing-payable__summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ipd-billing-claim .ipd-billing-payable__pay {
+    margin-top: .65rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ipd-billing-payable__ref {
+    grid-column: 1 / -1;
+  }
   .ipd-ins-billing .ipd-ins-charge-table__total-row { display: none; }
   .ipd-ins-billing .ipd-ins-daily-group__trigger { background: white; }
-
-  @container (min-width: 40rem) {
-    .ipd-billing-totals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
 
   .ipd-ins-billing .ipd-ins-patient__header .ipd-page__title {
     font-size: clamp(1.5rem, 2.4vw, 2rem);
@@ -152,15 +296,12 @@
     .ipd-ins-billing .ipd-ins-billing__top {
       grid-template-columns: minmax(0, 1.38fr) minmax(18rem, 1fr);
     }
-    /* The claim determines the row height. Short charge lists keep their natural size. */
     .ipd-billing-charge-column {
-      align-self: stretch;
-      contain: size;
+      min-width: 0;
     }
     .ipd-billing-charge-column > .ipd-card {
       display: flex;
       flex-direction: column;
-      max-height: 100%;
       box-sizing: border-box;
     }
     .ipd-billing-charge-column .ipd-ins-charge-card,
@@ -179,15 +320,23 @@
     }
   }
 
+  @container (max-width: 52rem) {
+    .ipd-billing-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   @container (max-width: 30rem) {
     .ipd-billing-totals { grid-template-columns: minmax(0, 1fr); }
-    .ipd-billing-totals > div {
+    .ipd-billing-totals > .ipd-billing-totals__final {
+      width: max-content;
+      min-width: 0;
+    }
+    .ipd-billing-totals > div:not(.ipd-billing-totals__final) {
       flex-direction: row;
       align-items: baseline;
       gap: .75rem;
       justify-content: space-between;
     }
-    .ipd-billing-totals dd { margin: 0; text-align: right; }
+    .ipd-billing-totals > div:not(.ipd-billing-totals__final) dd { margin: 0; text-align: right; }
     .ipd-ins-billing .ipd-ins-charge-table__add {
       grid-template-columns: minmax(0, 1fr) auto;
     }
@@ -197,7 +346,8 @@
   }
 
   @container (min-width: 39rem) and (max-width: 50rem) {
-    .ipd-ins-billing .ipd-ins-billing__top { gap: .8rem; }
+    .ipd-ins-billing .ipd-ins-billing__top,
+    .ipd-billing-left { gap: .8rem; }
     .ipd-ins-billing .ipd-ins-patient__header .ipd-page__title { font-size: 1.25rem; }
     .ipd-ins-billing .ipd-card__head { padding: 1rem 1rem .6rem; }
     .ipd-ins-billing .ipd-card__title { font-size: .9rem; line-height: 1.3; }
@@ -208,8 +358,18 @@
     .ipd-ins-billing .ipd-billing-breakdown dd { font-size: .71rem; line-height: 1.35; }
     .ipd-billing-breakdown { margin: .7rem 0; }
     .ipd-billing-breakdown > div { padding: .25rem 0; }
-    .ipd-billing-payable > div { padding: .5rem; }
-    .ipd-billing-payable dd { line-height: 1.35; }
+    .ipd-billing-payable > div { padding: .35rem .45rem; }
+    .ipd-billing-payable dd { line-height: 1.25; }
     .ipd-ins-billing .ipd-input { min-height: 1.85rem; padding: .3rem .5rem; font-size: .72rem; }
   }
+}
+.btn.ipd-billing-claim__reject {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.ipd-billing-claim__rejection-reason {
+  display: grid;
+  gap: .35rem;
+  margin-top: .75rem;
 }

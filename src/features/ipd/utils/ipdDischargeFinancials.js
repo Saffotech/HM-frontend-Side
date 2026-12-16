@@ -1,36 +1,57 @@
 /**
- * Discharge financial warnings from existing bill preview, bills, and insurance claim data.
- * Insurer pending settlement is informational and does not block discharge.
+ * Discharge financial helpers — prefer backend financial_summary / claim balances.
+ * Do not invent clearance from estimate coverage.
  */
 
 function roundMoney(value) {
-  return Math.round((Number(value) || 0) * 100) / 100;
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  return Math.round(n * 100) / 100;
 }
 
+/** Sum of non-void bill grand_totals from API rows (presentation of issued invoices). */
 export function billedGrandTotal(bills = []) {
   return roundMoney(
     (bills ?? [])
       .filter((bill) => bill && bill.status !== 'void')
       .reduce((sum, bill) => sum + (Number(bill.grand_total) || 0), 0),
-  );
+  ) ?? 0;
 }
 
-export function unbilledChargeAmount(previewGrandTotal, bills = []) {
+/**
+ * Prefer backend total_unbilled when present.
+ * Do not treat preview − billed as authoritative outstanding.
+ */
+export function unbilledChargeAmount(previewGrandTotal, bills = [], position = null) {
+  const fromSummary = roundMoney(position?.total_unbilled);
+  if (fromSummary != null) return Math.max(0, fromSummary);
+  if (previewGrandTotal == null || previewGrandTotal === '') return null;
   return roundMoney(Math.max(0, Number(previewGrandTotal) - billedGrandTotal(bills)));
 }
 
-export function patientOutstandingAmount({ insurancePatientBalance, billBalance } = {}) {
+/** Patient outstanding from backend split / financial_summary only. */
+export function patientOutstandingAmount({
+  insurancePatientBalance,
+  billBalance,
+  financialSummary,
+} = {}) {
+  const fromSummary = roundMoney(financialSummary?.patient_outstanding);
+  if (fromSummary != null) return Math.max(0, fromSummary);
   if (insurancePatientBalance != null && insurancePatientBalance !== '') {
-    return roundMoney(Math.max(0, Number(insurancePatientBalance) || 0));
+    return Math.max(0, roundMoney(insurancePatientBalance) ?? 0);
   }
-  return roundMoney(Math.max(0, Number(billBalance) || 0));
+  if (billBalance != null && billBalance !== '') {
+    return Math.max(0, roundMoney(billBalance) ?? 0);
+  }
+  return null;
 }
 
+/** Prefer insurance_outstanding from API; unavailable otherwise. */
 export function insuranceOutstandingFromClaim(claim) {
-  if (!claim) return 0;
-  const shareRaw = claim.insurance_share ?? claim.insuranceShare;
-  const share = Number(shareRaw);
-  if (!Number.isFinite(share) || share < 0) return 0;
-  const received = Number(claim.insurance_paid ?? claim.insurancePaid ?? 0) || 0;
-  return roundMoney(Math.max(0, share - received));
+  if (!claim) return null;
+  const direct = roundMoney(
+    claim.insurance_outstanding ?? claim.insuranceOutstanding,
+  );
+  return direct != null ? Math.max(0, direct) : null;
 }

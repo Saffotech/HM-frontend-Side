@@ -340,10 +340,10 @@ export default function IpdPatientDetailPage() {
                   <Field label="Policy Number">{payClaimInsurance.policyNo}</Field>
                   <Field label="Policy Holder">{formatPersonName(payClaimInsurance.policyHolder)}</Field>
                   <Field label="Relationship">{payClaimInsurance.relationship}</Field>
-                  <Field label="Claimed Amount">
+                  <Field label="Policy Coverage Amount">
                     {formatCurrency(payClaimInsurance.claimedAmount, { empty: '—' })}
                   </Field>
-                  <Field label="Estimate Amount">
+                  <Field label="Estimated Claim Amount">
                     {formatCurrency(payClaimInsurance.estimateAmount, { empty: '—' })}
                   </Field>
                 </dl>

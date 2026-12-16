@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Bell,
   Home,
   Users,
   Calendar,
@@ -34,7 +35,7 @@ const NAV_LINKS = [
 /** Top shell title stays "OPD"; page names live in each screen header. */
 const HEADER_TITLE = 'OPD';
 
-export default function Layout({ children }) {
+export default function Layout({ children, layoutClassName = '' }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -57,7 +58,7 @@ export default function Layout({ children }) {
   });
 
   return (
-    <div className="layout">
+    <div className={layoutClassName ? `layout ${layoutClassName}` : 'layout'}>
       <div className="layout-mobile-bar no-print">
         <Link to={ROUTES.APP_ENTRY} className="layout-brand layout-mobile-bar__brand">
           <BrandLogo size={28} />
@@ -66,6 +67,11 @@ export default function Layout({ children }) {
         <h1 className="layout-mobile-bar__title">{HEADER_TITLE}</h1>
         <div className="layout-mobile-bar__actions">
           <ModuleAccessMenu compact />
+          {layoutClassName === 'opd-layout' && (
+            <Link to={ROUTES.OPD_NOTIFICATIONS} className="layout-menu-btn" aria-label="Notifications">
+              <Bell size={20} aria-hidden="true" />
+            </Link>
+          )}
           <button
             type="button"
             className="layout-menu-btn"

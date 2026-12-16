@@ -342,7 +342,11 @@ export default function CollectPaymentModal({
                           {item.name}
                           {Number(item.qty) > 1 ? ` × ${item.qty}` : ''}
                         </span>
-                        <MoneyAmount amount={billLineAmount(item)} />
+                        {billLineAmount(item) != null ? (
+                          <MoneyAmount amount={billLineAmount(item)} />
+                        ) : (
+                          '—'
+                        )}
                       </li>
                     ))}
                     {gstAmount > 0 && (

@@ -83,11 +83,6 @@ export function matchesPaymentType(record, paymentType) {
   return resolved === paymentType;
 }
 
-/** @deprecated use matchesPaymentType(record, paymentType) */
-export function matchesSelfBillingPaymentType(record, paymentType) {
-  return matchesPaymentType(record, paymentType);
-}
-
 /**
  * Cashless routes need a real patient key (uid / patient_id).
  * Never fall back to record.id — that is often admission id → 404.

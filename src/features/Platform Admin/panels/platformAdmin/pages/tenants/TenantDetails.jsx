@@ -232,28 +232,30 @@ function SubscriptionHistory({ tenantId }) {
         <p className="td-empty">This hospital has not taken a subscription yet.</p>
       ) : (
         <>
-          <table className="td-table">
-            <thead>
-              <tr>
-                <th>Taken on</th>
-                <th>Plan</th>
-                <th>Amount</th>
-                <th>Due</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pagination.rows.map((invoice) => (
-                <tr key={invoice.id}>
-                  <td>{showDay(invoice.invoiceDate)}</td>
-                  <td>{[invoice.plan, invoice.billingCycle].filter(Boolean).join(" · ") || "—"}</td>
-                  <td>{money(invoice.bucket === "collected" && invoice.paymentAmount != null ? invoice.paymentAmount : invoice.amount)}</td>
-                  <td>{showDay(invoice.dueDate)}</td>
-                  <td><span className={`td-chip td-chip-${invoiceTones[invoice.status] || "grey"}`}>{invoice.status || "—"}</span></td>
+          <div className="td-table-scroll">
+            <table className="td-table">
+              <thead>
+                <tr>
+                  <th>Taken on</th>
+                  <th>Plan</th>
+                  <th>Amount</th>
+                  <th>Due</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {pagination.rows.map((invoice) => (
+                  <tr key={invoice.id}>
+                    <td>{showDay(invoice.invoiceDate)}</td>
+                    <td>{[invoice.plan, invoice.billingCycle].filter(Boolean).join(" · ") || "—"}</td>
+                    <td>{money(invoice.bucket === "collected" && invoice.paymentAmount != null ? invoice.paymentAmount : invoice.amount)}</td>
+                    <td>{showDay(invoice.dueDate)}</td>
+                    <td><span className={`td-chip td-chip-${invoiceTones[invoice.status] || "grey"}`}>{invoice.status || "—"}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <Pagination {...pagination} onPageChange={pagination.setPage} />
         </>
       )}

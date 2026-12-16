@@ -5,7 +5,7 @@
 
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, DateInput } from "@/shared/components/common";
+import { Button, DateInput, SearchableSelect } from "@/shared/components/common";
 import { BLOOD_GROUPS, GENDERS, ROUTES } from "@/shared/constants";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { usePatientsQuery } from "@/shared/hooks/queries/usePatientQuery";
@@ -47,7 +47,8 @@ const INITIAL = {
   patientDbId: "",
   selectedLabel: "",
   // register demographics
-  name: "",
+  firstName: "",
+  lastName: "",
   gender: "",
   phone: "",
   email: "",
@@ -138,7 +139,7 @@ function validateAdmission(values) {
       }
       const claimed = Number(values.claimedAmount);
       if (Number.isNaN(claimed) || claimed <= 0) {
-        errors.claimedAmount = "Enter a valid claimed amount";
+        errors.claimedAmount = "Enter a valid policy coverage amount";
       }
       if (String(values.estimateAmount || "").trim()) {
         const estimate = Number(values.estimateAmount);
@@ -208,7 +209,8 @@ export default function AdmitPatientForm() {
         next.patientSearch = "";
         next.patientDbId = "";
         next.selectedLabel = "";
-        next.name = "";
+        next.firstName = "";
+        next.lastName = "";
         next.gender = "";
         next.phone = "";
         next.email = "";
@@ -262,14 +264,25 @@ export default function AdmitPatientForm() {
 
   const onRegisterPatient = async () => {
     setRegisterError("");
+    const fullName = [values.firstName, values.lastName]
+      .map((part) => String(part || "").trim())
+      .filter(Boolean)
+      .join(" ");
     const demoErrors = validateRegisterPatient({
-      name: values.name,
+      name: fullName,
       phone: values.phone,
       email: values.email,
       gender: values.gender,
       dob: values.dob,
       aadhaar: values.aadhaar,
     });
+    if (!values.firstName?.trim()) {
+      demoErrors.firstName = "First name is required";
+      delete demoErrors.name;
+    } else if (demoErrors.name) {
+      demoErrors.firstName = demoErrors.name;
+      delete demoErrors.name;
+    }
     if (values.dob && values.dob > todayIsoLocal()) {
       demoErrors.dob = "Date of birth cannot be in the future";
     }
@@ -281,7 +294,16 @@ export default function AdmitPatientForm() {
     else delete demoErrors.aadhaar;
     setErrors((prev) => {
       const next = { ...prev, ...demoErrors };
-      for (const key of ["name", "phone", "email", "gender", "dob", "aadhaar"]) {
+      for (const key of [
+        "firstName",
+        "lastName",
+        "name",
+        "phone",
+        "email",
+        "gender",
+        "dob",
+        "aadhaar",
+      ]) {
         if (!demoErrors[key]) delete next[key];
       }
       return next;
@@ -289,7 +311,8 @@ export default function AdmitPatientForm() {
     if (Object.keys(demoErrors).length > 0) return;
 
     const raw = uiToApiPatient({
-      name: values.name,
+      firstName: values.firstName,
+      lastName: values.lastName,
       gender: values.gender || undefined,
       phone: values.phone.replace(/\s/g, ""),
       email: values.email.trim().toLowerCase(),
@@ -615,19 +638,42 @@ export default function AdmitPatientForm() {
               </div>
             ) : (
               <div className="ipd-form-grid">
-                <div className="ipd-toolbar__field ipd-form-grid--full">
-                  <label className="ipd-toolbar__label" htmlFor="ipd-reg-name">
-                    Full name *
+                <div className="ipd-toolbar__field">
+                  <label
+                    className="ipd-toolbar__label"
+                    htmlFor="ipd-reg-first-name"
+                  >
+                    First name *
                   </label>
                   <input
-                    id="ipd-reg-name"
+                    id="ipd-reg-first-name"
                     className="ipd-input"
-                    value={values.name}
-                    onChange={(e) => set("name", e.target.value)}
-                    placeholder="Patient Full Name"
+                    value={values.firstName}
+                    onChange={(e) => set("firstName", e.target.value)}
+                    placeholder="First name"
+                    autoComplete="given-name"
                   />
-                  {errors.name ? (
-                    <span className="ipd-field-error">{errors.name}</span>
+                  {errors.firstName ? (
+                    <span className="ipd-field-error">{errors.firstName}</span>
+                  ) : null}
+                </div>
+                <div className="ipd-toolbar__field">
+                  <label
+                    className="ipd-toolbar__label"
+                    htmlFor="ipd-reg-last-name"
+                  >
+                    Last name
+                  </label>
+                  <input
+                    id="ipd-reg-last-name"
+                    className="ipd-input"
+                    value={values.lastName}
+                    onChange={(e) => set("lastName", e.target.value)}
+                    placeholder="Last name"
+                    autoComplete="family-name"
+                  />
+                  {errors.lastName ? (
+                    <span className="ipd-field-error">{errors.lastName}</span>
                   ) : null}
                 </div>
                 <div className="ipd-toolbar__field">
@@ -743,38 +789,44 @@ export default function AdmitPatientForm() {
                     placeholder="Optional"
                   />
                 </div>
-                <div className="ipd-toolbar__field">
-                  <label className="ipd-toolbar__label" htmlFor="ipd-reg-email">
-                    Email *
-                  </label>
-                  <input
-                    id="ipd-reg-email"
-                    className="ipd-input"
-                    type="email"
-                    value={values.email}
-                    onChange={(e) => set("email", normalizeEmailInput(e.target.value))}
-                    placeholder="Enter Your Email"
-                    autoComplete="email"
-                    inputMode="email"
-                  />
-                  {errors.email ? (
-                    <span className="ipd-field-error">{errors.email}</span>
-                  ) : null}
-                </div>
-                <div className="ipd-toolbar__field ipd-form-grid--full">
-                  <label
-                    className="ipd-toolbar__label"
-                    htmlFor="ipd-reg-address"
-                  >
-                    Address
-                  </label>
-                  <input
-                    id="ipd-reg-address"
-                    className="ipd-input"
-                    value={values.address}
-                    onChange={(e) => set("address", e.target.value)}
-                    placeholder="Optional"
-                  />
+                <div className="ipd-reg-email-address-row">
+                  <div className="ipd-toolbar__field">
+                    <label className="ipd-toolbar__label" htmlFor="ipd-reg-email">
+                      Email *
+                    </label>
+                    <input
+                      id="ipd-reg-email"
+                      className="ipd-input"
+                      type="email"
+                      value={values.email}
+                      title={values.email || undefined}
+                      onChange={(e) =>
+                        set("email", normalizeEmailInput(e.target.value))
+                      }
+                      placeholder="Enter Your Email"
+                      autoComplete="email"
+                      inputMode="email"
+                    />
+                    {errors.email ? (
+                      <span className="ipd-field-error">{errors.email}</span>
+                    ) : null}
+                  </div>
+                  <div className="ipd-toolbar__field">
+                    <label
+                      className="ipd-toolbar__label"
+                      htmlFor="ipd-reg-address"
+                    >
+                      Address
+                    </label>
+                    <input
+                      id="ipd-reg-address"
+                      className="ipd-input"
+                      value={values.address}
+                      title={values.address || undefined}
+                      onChange={(e) => set("address", e.target.value)}
+                      placeholder="Optional"
+                    />
+                  </div>
                 </div>
                 {registerError ? (
                   <p
@@ -789,7 +841,7 @@ export default function AdmitPatientForm() {
                     allowed={canCreatePatient}
                     deniedMessage="You do not have permission to register patients"
                     type="button"
-                    className="btn btn--secondary"
+                    className="btn btn--primary"
                     disabled={registerMutation.isPending}
                     onClick={onRegisterPatient}
                   >
@@ -1051,27 +1103,18 @@ export default function AdmitPatientForm() {
                   >
                     Insurance company
                   </label>
-                  <select
+                  <SearchableSelect
                     id="ipd-admit-ins-company"
-                    className="ipd-select"
                     value={values.insuranceCompany}
-                    onChange={(e) => set("insuranceCompany", e.target.value)}
-                  >
-                    <option value="">Select…</option>
-                    {insuranceProviders.map((provider) => (
-                      <option
-                        key={provider.id || provider.code || provider.name}
-                        value={provider.name}
-                      >
-                        {provider.name}
-                      </option>
-                    ))}
-                  </select>
-                  {show("insuranceCompany") ? (
-                    <span className="ipd-field-error">
-                      {errors.insuranceCompany}
-                    </span>
-                  ) : null}
+                    onChange={(company) => set("insuranceCompany", company)}
+                    placeholder="Search insurance company"
+                    options={insuranceProviders.map((provider) => ({
+                      value: provider.name,
+                      label: provider.name,
+                      searchText: provider.code,
+                    }))}
+                    error={show("insuranceCompany") ? errors.insuranceCompany : undefined}
+                  />
                 </div>
                 <div className="ipd-toolbar__field">
                   <label
@@ -1138,7 +1181,7 @@ export default function AdmitPatientForm() {
                     className="ipd-toolbar__label"
                     htmlFor="ipd-admit-claimed-amount"
                   >
-                    Claimed amount
+                    Claimed Amount
                   </label>
                   <input
                     id="ipd-admit-claimed-amount"
@@ -1161,11 +1204,12 @@ export default function AdmitPatientForm() {
                     className="ipd-toolbar__label"
                     htmlFor="ipd-admit-estimate-amount"
                   >
-                    Estimate amount (optional)
+                    Estimate Amount
                   </label>
                   <input
                     id="ipd-admit-estimate-amount"
                     className="ipd-input"
+                    placeholder="Optional"
                     value={values.estimateAmount}
                     onChange={(e) =>
                       set(
@@ -1173,7 +1217,6 @@ export default function AdmitPatientForm() {
                         e.target.value.replace(/[^\d.]/g, ""),
                       )
                     }
-                    placeholder="Optional"
                     inputMode="decimal"
                   />
                   {show("estimateAmount") ? (

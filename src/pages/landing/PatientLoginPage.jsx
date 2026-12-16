@@ -309,7 +309,7 @@ export default function PatientLoginPage() {
                       </span>
                       <input
                         id="patient-name"
-                        placeholder="Demo Patient"
+                        placeholder="Patient name"
                         value={values.name}
                         onChange={(e) => handleChange('name', e.target.value)}
                         autoComplete="name"

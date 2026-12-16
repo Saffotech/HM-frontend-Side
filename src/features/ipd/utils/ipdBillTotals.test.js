@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveIpdDisplayTotals } from './ipdBillTotals.js';
 
-test('matching preview uses backend GST totals', () => {
+test('uses backend preview GST totals only', () => {
   const totals = resolveIpdDisplayTotals(1000, {
     subtotal: 1000,
     gst_percent: 5,
@@ -11,9 +11,11 @@ test('matching preview uses backend GST totals', () => {
   });
   assert.equal(totals.gstAmount, 50);
   assert.equal(totals.grandTotal, 1050);
+  assert.equal(totals.subtotal, 1000);
+  assert.equal(totals.available, true);
 });
 
-test('edited local charges keep hospital GST percent without hardcoding a rate', () => {
+test('does not invent totals when local subtotal differs from preview', () => {
   const totals = resolveIpdDisplayTotals(800, {
     subtotal: 1000,
     gst_percent: 12,
@@ -21,6 +23,13 @@ test('edited local charges keep hospital GST percent without hardcoding a rate',
     grand_total: 1120,
   });
   assert.equal(totals.gstPercent, 12);
-  assert.equal(totals.gstAmount, 96);
-  assert.equal(totals.grandTotal, 896);
+  assert.equal(totals.gstAmount, 120);
+  assert.equal(totals.grandTotal, 1120);
+  assert.equal(totals.subtotal, 1000);
+});
+
+test('missing preview yields unavailable totals', () => {
+  const totals = resolveIpdDisplayTotals(800, null);
+  assert.equal(totals.available, false);
+  assert.equal(totals.grandTotal, null);
 });

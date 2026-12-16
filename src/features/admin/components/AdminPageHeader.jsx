@@ -1,4 +1,4 @@
-import { PageHeader, Badge } from '@/components/ui';
+import { PageHeader } from '@/components/ui';
 
 /* Legacy identifier preserved: SuperAdminPageHeader. Active name: AdminPageHeader. */
 export default function AdminPageHeader({
@@ -6,27 +6,13 @@ export default function AdminPageHeader({
   title,
   subtitle,
   actions,
-  mockBadge,
-  mockBadgeLabel = 'Demo preview',
 }) {
-  const badge = mockBadge ? (
-    <Badge variant="info">{mockBadgeLabel}</Badge>
-  ) : null;
-
-  const mergedActions =
-    actions || badge ? (
-      <>
-        {actions}
-        {badge}
-      </>
-    ) : null;
-
   return (
     <PageHeader
       eyebrow={eyebrow}
       title={title}
       subtitle={subtitle}
-      actions={mergedActions}
+      actions={actions}
     />
   );
 }

@@ -29,3 +29,18 @@ test('dispense validation rejects empty or negative amounts for a given quantity
   const negative = validateItemDispenseInputs(items, { 1: '2' }, { 1: '-4' });
   assert.equal(negative.valid, false);
 });
+
+test('zero-value dispense requires authorization remarks', () => {
+  const items = [{ id: 1, medicine_name: 'Paracetamol', quantity_remaining: 5 }];
+  const withoutRemarks = validateItemDispenseInputs(items, { 1: '1' }, { 1: '0' }, '');
+  assert.equal(withoutRemarks.valid, false);
+  assert.match(withoutRemarks.formError, /authorization remarks/i);
+
+  const withRemarks = validateItemDispenseInputs(
+    items,
+    { 1: '1' },
+    { 1: '0' },
+    'Admin authorized free sample',
+  );
+  assert.equal(withRemarks.valid, true);
+});

@@ -1,29 +1,26 @@
-import { TAX_RATE } from '@/shared/constants';
-import { formatOpdDisplayDate } from '@/shared/utils/opdDates';
+import { formatOpdDisplayDate } from './opdDates.js';
 
 /**
- * @param {Array<{ qty: number, unitPrice: number }>} items
- * @param {number} [taxRate=TAX_RATE] — fraction (e.g. 0.04 for 4%)
+ * Backend-provided line amount only. Does not invent qty × unitPrice.
+ * @returns {number|null}
  */
-export function calcBillTotals(items, taxRate = TAX_RATE) {
-  const rate = Number.isFinite(Number(taxRate)) ? Number(taxRate) : TAX_RATE;
-  const subtotal = items.reduce((acc, i) => acc + i.qty * i.unitPrice, 0);
-  const tax = Math.round(subtotal * rate * 100) / 100;
-  const grandTotal = subtotal + tax;
-  return { subtotal, tax, grandTotal };
-}
-
-/** Line amount for a bill item (explicit amount or qty × unit price). */
 export function billLineAmount(item) {
-  if (!item) return 0;
+  if (!item) return null;
   const explicit = Number(item.amount);
-  if (Number.isFinite(explicit)) return explicit;
-  return Number(item.qty ?? 0) * Number(item.unitPrice ?? 0);
+  if (!Number.isFinite(explicit)) return null;
+  return explicit;
 }
 
-/** Bill rows with zero amount are omitted from print/display tables. */
+/**
+ * Bill rows for print/display.
+ * Explicit zero amounts are omitted; missing amounts are kept (UI shows "—").
+ */
 export function billItemsWithNonZeroAmount(items) {
-  return (items ?? []).filter((item) => billLineAmount(item) > 0);
+  return (items ?? []).filter((item) => {
+    const amount = billLineAmount(item);
+    if (amount == null) return true;
+    return amount > 0;
+  });
 }
 
 export function getBillStatus(paid, total) {

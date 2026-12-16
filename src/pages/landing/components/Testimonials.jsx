@@ -1,4 +1,5 @@
 import {
+  BedDouble,
   Building2,
   ClipboardList,
   FlaskConical,
@@ -7,6 +8,7 @@ import {
   Shield,
   Stethoscope,
   UserCog,
+  UserRound,
 } from 'lucide-react';
 import './Testimonials.css';
 
@@ -26,6 +28,11 @@ const ROLES = [
     icon: ClipboardList,
     role: 'OPD',
     text: 'Register patients, book appointments, manage beds, and handle billing & payments.',
+  },
+  {
+    icon: BedDouble,
+    role: 'IPD',
+    text: 'Admit patients, manage beds & wards, track stay billing, and handle discharge.',
   },
   {
     icon: Stethoscope,
@@ -51,6 +58,11 @@ const ROLES = [
     icon: Pill,
     role: 'Pharmacy',
     text: 'Dispense medicines, manage stock, and fulfill prescriptions accurately.',
+  },
+  {
+    icon: UserRound,
+    role: 'Patient',
+    text: 'View reports, book appointments, and access billing & prescription history.',
   },
 ];
 

@@ -1,4 +1,4 @@
-/** Resolve IPD bill preview payment status + amounts from one source of truth. */
+/** Resolve IPD bill preview payment status + amounts from backend bill rows. */
 
 function isOpenBill(bill) {
   if (!bill || bill.status === 'void') return false;
@@ -17,26 +17,16 @@ function nonVoidBills(bills = []) {
   return (bills ?? []).filter((bill) => bill?.status !== 'void');
 }
 
-function statusFromAmounts(paid, balance) {
-  if (balance <= 0.01 && paid > 0.01) return 'paid';
-  if (paid > 0.01) return 'partial';
-  return 'pending';
-}
-
-function sumPaidAmount(bills = []) {
-  return nonVoidBills(bills).reduce(
-    (sum, bill) => sum + Number(bill.paid_amount ?? 0),
-    0,
-  );
-}
-
 function roundMoney(value) {
-  return Math.round(Number(value) * 100) / 100;
+  if (value == null || value === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n)) return null;
+  return Math.round(n * 100) / 100;
 }
 
 /**
- * Prefer open / just-collected bill. Only treat charges as Paid when due is 0.
- * Collect payment is allowed only when balance (due) > 0.
+ * Prefer open bill balance_due / paid_amount from API.
+ * Do not invent settlement by subtracting summed payments from preview grand total.
  */
 export function resolveIpdBillPreviewPayment({
   bills = [],
@@ -57,22 +47,34 @@ export function resolveIpdBillPreviewPayment({
     .filter((bill) => String(bill.payment_status || '').toLowerCase() === 'paid')
     .sort((a, b) => Number(b?.id ?? 0) - Number(a?.id ?? 0))[0] ?? null;
   const summaryBill = openBill ?? lastBillResult ?? latestPaid ?? null;
+
   const grandTotal = roundMoney(
-    grandTotalOverride ?? preview?.grand_total ?? 0,
+    summaryBill?.grand_total ?? grandTotalOverride ?? preview?.grand_total,
   );
-  const paidTowards = roundMoney(sumPaidAmount(billRows));
-  const paid = Math.min(Math.max(paidTowards, 0), Math.max(grandTotal, 0));
-  const balance = roundMoney(Math.max(0, grandTotal - paid));
-  const status = statusFromAmounts(paid, balance);
+  const paid = roundMoney(summaryBill?.paid_amount) ?? 0;
+  const balance =
+    summaryBill?.balance_due != null
+      ? roundMoney(summaryBill.balance_due) ?? 0
+      : roundMoney(Math.max(0, (grandTotal ?? 0) - paid)) ?? 0;
+  const statusRaw = String(summaryBill?.payment_status || '').toLowerCase();
+  const paymentStatusKey =
+    statusRaw === 'paid' || statusRaw === 'partial'
+      ? statusRaw
+      : balance <= 0.01 && paid > 0.01
+        ? 'paid'
+        : paid > 0.01
+          ? 'partial'
+          : 'pending';
 
   return {
     openBill,
     billForSummary: summaryBill,
     printableBill: summaryBill,
-    paymentStatusKey: status === 'paid' || status === 'partial' ? status : 'pending',
+    paymentStatusKey,
     paid,
     balance,
     isFullyPaid: balance <= 0.01,
     canCollectPayment: balance > 0.01,
+    grandTotal,
   };
 }

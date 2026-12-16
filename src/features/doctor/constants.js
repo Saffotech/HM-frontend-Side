@@ -29,14 +29,6 @@ export const LAB_TESTS_BY_DEPARTMENT = {
   ],
 };
 
-/** @deprecated Prefer GET /lab-catalog?active=true — kept as temporary fallback. */
-export const LAB_TEST_OPTIONS = [
-  ...LAB_TESTS_BY_DEPARTMENT.LAB,
-  ...LAB_TESTS_BY_DEPARTMENT.RAD,
-];
-
-export const LAB_CATEGORIES = ['Laboratory', 'Radiology'];
-
 export const LAB_PRIORITIES = ['Normal', 'Urgent'];
 
 export const OTHER_LAB_TEST = '__other__';

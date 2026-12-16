@@ -70,7 +70,6 @@ export const ROLES = {
   IPD: 'ipd',
 };
 
-export const REGISTRATION_FEE = 200;
 export const TAX_RATE = 0.05;
 export const REVISIT_DAYS = 30;
 
@@ -79,9 +78,6 @@ export const PAYMENT_MODES = ['Cash', 'Card', 'UPI'];
 
 /** IPD bill collect / discharge — insurance is handled via the claim module. */
 export const IPD_COLLECT_PAYMENT_MODES = ['Cash', 'Card', 'UPI'];
-
-/** @deprecated Prefer live IPD ward stats (`useIpdWardOptions`) — inventory is admin-driven. */
-export const WARDS = ['General', 'ICU', 'Private', 'Pediatric'];
 
 export const ROUTES = {
   HOME: '/',

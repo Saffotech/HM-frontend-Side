@@ -39,7 +39,11 @@ function roundMoney(value) {
   return Math.round((Number(value) || 0) * 100) / 100;
 }
 
-/** Patient balance from the backend split (approved → estimate → claimed). */
+/**
+ * Claim-API patient_balance is remaining patient outstanding (insurance_split).
+ * Prefer financial_summary.patient_outstanding when available at the call site.
+ * History insurance DTO patient_balance is contribution — do not use that here.
+ */
 function insurancePatientSettlement(claim) {
   if (!claim || claim.patient_balance == null) return null;
   return {
@@ -91,9 +95,14 @@ const dischargeLockRef = useRef(false);
   const patientDue = patientOutstandingAmount({
     insurancePatientBalance: insuranceSettlement ? insuranceSettlement.balance : null,
     billBalance: paymentView.balance,
+    financialSummary: position,
   });
   const insuranceDue = insuranceOutstandingFromClaim(admissionInsuranceQuery.data);
-  const unbilledAmount = Number(position?.total_unbilled ?? unbilledChargeAmount(preview?.grand_total, bills));
+  const unbilledAmount = Number(
+    position?.total_unbilled ??
+      unbilledChargeAmount(preview?.grand_total, bills, position) ??
+      0,
+  );
   const canCollectPayment = insuranceSettlement
     ? summaryBalance > 0.01
     : paymentView.canCollectPayment;

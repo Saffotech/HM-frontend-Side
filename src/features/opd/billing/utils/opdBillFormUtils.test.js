@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createEmptyBillLineRow,
+  customPriceReasonError,
   insertBillLineAtTop,
+  isCustomPricedExtraLine,
   syncConsultationBillLines,
 } from './opdBillFormUtils.js';
 
@@ -13,6 +15,39 @@ test('new bill rows have unique IDs and keep quantity one', () => {
   assert.notEqual(first.id, second.id);
   assert.equal(first.qty, 1);
   assert.equal(first.unitPrice, 0);
+  assert.equal(first.priceReason, '');
+});
+
+test('custom priced extras require a short reason', () => {
+  const catalog = [{ name: 'Dressing', price: 100 }];
+  assert.equal(
+    isCustomPricedExtraLine(
+      { name: 'Dressing', unitPrice: 175, fromCatalog: false },
+      { catalog },
+    ),
+    true,
+  );
+  assert.match(
+    customPriceReasonError(
+      { name: 'Dressing', unitPrice: 175, priceReason: 'ab' },
+      { catalog },
+    ),
+    /reason/i,
+  );
+  assert.equal(
+    customPriceReasonError(
+      { name: 'Dressing', unitPrice: 175, priceReason: 'Special pack' },
+      { catalog },
+    ),
+    null,
+  );
+  assert.equal(
+    isCustomPricedExtraLine(
+      { name: 'Dressing', unitPrice: 100, fromCatalog: true },
+      { catalog },
+    ),
+    false,
+  );
 });
 
 test('new rows are prepended while preserving existing row data and identity', () => {

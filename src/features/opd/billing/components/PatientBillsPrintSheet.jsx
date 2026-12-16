@@ -8,7 +8,7 @@ import {
   MoneyAmount,
 } from '@/shared/components/common';
 import { APP_NAME } from '@/shared/constants';
-import { calcBillTotals, getBillStatus, billItemsWithNonZeroAmount, billLineAmount } from '@/shared/utils/billHelpers';
+import { billItemsWithNonZeroAmount, billLineAmount } from '@/shared/utils/billHelpers';
 import '../pages/ViewBillPage.css';
 import './PatientBillsPrintSheet.css';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
@@ -25,16 +25,14 @@ function formatQty(qty) {
 
 function BillPrintBlock({ bill, patientPhone, patientAddress }) {
   const lineItems = billItemsWithNonZeroAmount(bill.items);
-  const { subtotal, tax, grandTotal } = calcBillTotals(
-    lineItems.length ? lineItems : [{ qty: 1, unitPrice: bill.total ?? 0 }]
-  );
+  const subtotal = bill.subtotal != null ? Number(bill.subtotal) : null;
+  const tax = bill.gstAmount != null ? Number(bill.gstAmount) : null;
+  const grandTotal = bill.total != null ? Number(bill.total) : null;
   const paymentCards = [...(bill.payments || [])].sort(
     (a, b) => new Date(a.date) - new Date(b.date)
   );
-  const amountPaid = paymentCards.length
-    ? paymentCards.reduce((sum, p) => sum + Number(p.amount || 0), 0)
-    : bill.paid ?? 0;
-  const { balance: balanceDue } = getBillStatus(amountPaid, grandTotal || bill.total);
+  const amountPaid = bill.paid != null ? Number(bill.paid) : null;
+  const balanceDue = bill.balance != null ? Number(bill.balance) : null;
   const stampClass =
     bill.status === 'Paid' ? 'stamp--paid' : bill.status === 'Unpaid' ? 'stamp--unpaid' : 'stamp--partial';
   const stampLabel =
@@ -102,7 +100,11 @@ function BillPrintBlock({ bill, patientPhone, patientAddress }) {
                     <MoneyAmount amount={item.unitPrice} printCompact />
                   </td>
                   <td className="col-money">
-                    <MoneyAmount amount={billLineAmount(item)} strong printCompact />
+                    {billLineAmount(item) != null ? (
+                      <MoneyAmount amount={billLineAmount(item)} strong printCompact />
+                    ) : (
+                      '—'
+                    )}
                   </td>
                 </tr>
               ))
@@ -166,23 +168,37 @@ function BillPrintBlock({ bill, patientPhone, patientAddress }) {
             <tbody>
               <tr>
                 <td className="col-money">
-                  <MoneyAmount amount={subtotal} printCompact />
+                  {subtotal != null ? <MoneyAmount amount={subtotal} printCompact /> : '—'}
                 </td>
                 <td className="col-money">
-                  <MoneyAmount amount={tax} printCompact />
+                  {tax != null ? <MoneyAmount amount={tax} printCompact /> : '—'}
                 </td>
                 <td className="col-money bill-summary-table__total">
-                  <MoneyAmount amount={grandTotal || bill.total} strong printCompact />
+                  {grandTotal != null ? (
+                    <MoneyAmount amount={grandTotal} strong printCompact />
+                  ) : bill.total != null ? (
+                    <MoneyAmount amount={bill.total} strong printCompact />
+                  ) : (
+                    '—'
+                  )}
                 </td>
                 <td className="col-money bill-summary-table__paid">
-                  <MoneyAmount amount={amountPaid} printCompact />
+                  {amountPaid != null ? (
+                    <MoneyAmount amount={amountPaid} printCompact />
+                  ) : (
+                    '—'
+                  )}
                 </td>
                 <td
                   className={`col-money bill-summary-table__due${
-                    balanceDue > 0 ? ' bill-summary-table__due--red' : ''
+                    balanceDue != null && balanceDue > 0 ? ' bill-summary-table__due--red' : ''
                   }`}
                 >
-                  <MoneyAmount amount={balanceDue} strong printCompact />
+                  {balanceDue != null ? (
+                    <MoneyAmount amount={balanceDue} strong printCompact />
+                  ) : (
+                    '—'
+                  )}
                 </td>
               </tr>
             </tbody>

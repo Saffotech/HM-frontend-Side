@@ -5,15 +5,19 @@ import './FAQ.css';
 const FAQS = [
   {
     q: 'Which hospital roles does SaffoCare support?',
-    a: 'SaffoCare supports Admin, Manager, OPD, Doctor, Nurse, Lab, Receptionist, and Pharmacy — each with a role-specific workspace. Permissions differ by role (for example, OPD has operational powers; Receptionist mainly guides).',
+    a: 'SaffoCare supports Admin, Manager, OPD, IPD, Doctor, Nurse, Lab, Receptionist, and Pharmacy — each with a role-specific workspace. Permissions differ by role (for example, OPD has operational powers; Receptionist mainly guides).',
   },
   {
     q: 'Can all departments work in one system?',
-    a: 'Yes. OPD, doctors, nurses, lab, pharmacy, and receptionist share the same hospital data so teams stay in sync without switching tools.',
+    a: 'Yes. OPD, IPD, doctors, nurses, lab, pharmacy, and receptionist share the same hospital data so teams stay in sync without switching tools.',
   },
   {
     q: 'What can the OPD team do?',
     a: 'OPD handles the operational work — patient registration, appointments, beds, billing, and payments. Receptionist can guide visitors and support queue flow, but does not get OPD permissions for those actions.',
+  },
+  {
+    q: 'What can the IPD team do?',
+    a: 'IPD manages inpatient care — admissions, bed and ward assignment, stay billing, and discharge — so ward workflows stay linked to the patient record.',
   },
   {
     q: 'Do doctors and nurses get clinical tools?',

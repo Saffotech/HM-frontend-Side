@@ -174,15 +174,10 @@ export default function IpdBillPreviewPage() {
 
   const paymentBusy = generateMutation.isPending || payMutation.isPending;
 
-  const chargeTotals = useMemo(
-    () => calculateInsuranceChargeTotals(charges),
-    [charges],
-  );
-
-  const billingSubtotal =
-    chargeTotals.netBill > 0 ? chargeTotals.netBill : Number(preview?.subtotal) || 0;
-  const displayTotals = resolveIpdDisplayTotals(billingSubtotal, preview);
+  // Official totals come from backend preview only (not local charge-head sums).
+  const displayTotals = resolveIpdDisplayTotals(preview?.subtotal, preview);
   const gstPercent = displayTotals.gstPercent;
+  const billingSubtotal = displayTotals.subtotal;
   const billingGst = displayTotals.gstAmount;
   const billingGrandTotal = displayTotals.grandTotal;
 
@@ -337,15 +332,24 @@ export default function IpdBillPreviewPage() {
             toast.error('Unable to save daily charges');
             return;
           }
-          setDailyCharges(initDailyCharges({ dailyCharges: bundle.dailyCharges }));
+          const savedDailyCharges = initDailyCharges({ dailyCharges: bundle.dailyCharges });
+          setDailyCharges(savedDailyCharges);
           setCharges(
             sortInsuranceChargeHeads(
               normalizeInsuranceChargeHeads(bundle.finalBilling.chargeHeads),
             ),
           );
+          const savedIds = new Set(savedDailyCharges.map((row) => String(row.id)));
+          const missingManualCharge = nextDailyCharges.some(
+            (row) => row.source === 'manual' && !savedIds.has(String(row.id)),
+          );
+          if (missingManualCharge) {
+            toast.error('The server did not return the saved manual charge. Refresh and try again.');
+            return;
+          }
           toast.success('Daily charges saved · hospital totals updated');
         },
-        onError: () => toast.error('Unable to save daily charges'),
+        onError: (error) => toast.error(error?.message || 'Unable to save daily charges'),
       },
     );
   };

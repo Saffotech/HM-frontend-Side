@@ -1,0 +1,476 @@
+/* Scoped to the clinical shells in the current rollout. Keep print and laptop styles intact. */
+@media screen and (max-width: 1100px) {
+  :is(.layout.opd-layout, .layout.ipd-layout, .layout.nurse-layout, .layout.pharmacy-layout, .layout.lab-layout, .layout.receptionist-layout, .layout.manager-layout, .layout.layout--admin) .layout-mobile-bar,
+  .doctor-shell .doctor-shell__mobile-bar { display: grid; }
+
+  :is(.layout.opd-layout, .layout.ipd-layout, .layout.nurse-layout, .layout.pharmacy-layout, .layout.lab-layout, .layout.receptionist-layout, .layout.manager-layout, .layout.layout--admin) .layout-mobile-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  :is(.layout.opd-layout, .layout.ipd-layout, .layout.nurse-layout, .layout.pharmacy-layout, .layout.lab-layout, .layout.receptionist-layout, .layout.manager-layout, .layout.layout--admin) .layout-mobile-bar__title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  :is(.layout.opd-layout, .layout.ipd-layout, .layout.nurse-layout, .layout.pharmacy-layout, .layout.lab-layout, .layout.receptionist-layout, .layout.manager-layout, .layout.layout--admin) :is(.layout-overlay, .layout-sidebar__close),
+  .doctor-shell :is(.doctor-shell__overlay, .doctor-shell__close) { display: block; }
+
+  :is(.layout.opd-layout, .layout.ipd-layout, .layout.nurse-layout, .layout.pharmacy-layout, .layout.lab-layout, .layout.receptionist-layout, .layout.manager-layout, .layout.layout--admin) .layout-header,
+  .doctor-shell .doctor-shell__header { display: none; }
+
+  :is(.layout.opd-layout, .layout.ipd-layout, .layout.nurse-layout, .layout.pharmacy-layout, .layout.lab-layout, .layout.receptionist-layout, .layout.manager-layout, .layout.layout--admin) .layout-main,
+  .doctor-shell .doctor-shell__main { margin-inline-start: 0; }
+
+  :is(.layout.opd-layout, .layout.ipd-layout, .layout.nurse-layout, .layout.pharmacy-layout, .layout.lab-layout, .layout.receptionist-layout, .layout.manager-layout, .layout.layout--admin) .layout-sidebar,
+  .doctor-shell .doctor-shell__sidebar {
+    max-width: 100vw;
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+
+  :is(.layout.opd-layout, .layout.ipd-layout, .layout.nurse-layout, .layout.pharmacy-layout, .layout.lab-layout, .layout.receptionist-layout, .layout.manager-layout, .layout.layout--admin) .layout-sidebar--open,
+  .doctor-shell .doctor-shell__sidebar--open {
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  :is(.opd-layout, .ipd-layout, .doctor-shell, .nurse-layout, .pharmacy-layout, .lab-layout, .receptionist-layout, .manager-layout, .layout--admin) :is(.layout-content, .doctor-shell__content) {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  :is(.opd-layout, .ipd-layout, .doctor-shell, .nurse-layout, .pharmacy-layout, .lab-layout, .receptionist-layout, .manager-layout, .layout--admin)
+    :is(.table-wrap, .data-table-shell__scroll, .pp-table-wrap, .pp-payment-detail__table-wrap,
+        .items-table-wrap__scroll, .pricing-table-wrap, .ipd-table-wrap, .doc-patients-page__table-wrap,
+        .doc-profile-visits-table-wrap, .doc-profile-labs-table-wrap, .doc-profile-rx-table-wrap,
+        .doc-rx-detail__table-wrap, .nurse-table-wrap, .nurse-patient-overview__table-wrap,
+        .pharmacy-dispense-table-wrap, .lab-table-wrap, .lab-params-table-wrap,
+        .rec-table-wrap, .admin-table-wrap, .admin-panel-reports-table-wrap, .aos-table-wrap,
+        .nba-table-wrap, .nwf-roster-table-wrap) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  :is(.opd-layout, .ipd-layout, .doctor-shell, .nurse-layout, .pharmacy-layout, .lab-layout, .receptionist-layout, .manager-layout, .layout--admin) :is(img, video, canvas, .recharts-responsive-container) {
+    max-width: 100%;
+  }
+
+  :is(.opd-layout, .ipd-layout) .view-bill__actions {
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  :is(.opd-layout, .ipd-layout, .doctor-shell, .nurse-layout, .pharmacy-layout, .lab-layout, .receptionist-layout, .manager-layout, .layout--admin)
+    :is(button, a.btn, select, textarea,
+        input:not([type='checkbox'], [type='radio'], [type='hidden'])) {
+    min-height: 44px;
+    max-width: 100%;
+  }
+
+  :is(.opd-layout, .ipd-layout, .doctor-shell, .nurse-layout, .pharmacy-layout, .lab-layout, .receptionist-layout, .manager-layout, .layout--admin)
+    :is(button[aria-label], .layout-nav__link, .doctor-shell__nav-btn) {
+    min-width: 44px;
+  }
+
+  :is(.opd-layout, .ipd-layout, .doctor-shell, .nurse-layout, .pharmacy-layout, .lab-layout, .receptionist-layout, .manager-layout, .layout--admin)
+    label:has(input:is([type='checkbox'], [type='radio'])) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  :is(.opd-layout, .ipd-layout, .doctor-shell, .nurse-layout, .pharmacy-layout, .lab-layout, .receptionist-layout, .manager-layout, .layout--admin) :is(td, dd, h1, h2, label) {
+    overflow-wrap: anywhere;
+  }
+
+  body:has(:is(.opd-layout, .ipd-layout, .doctor-shell, .nurse-layout, .pharmacy-layout, .lab-layout, .receptionist-layout, .manager-layout, .layout--admin)) .modal[role='dialog'] {
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+  }
+
+  .opd-layout :is(.form-grid, .form-grid--two, .register-booking) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .ipd-layout :is(.ipd-admit-layout, .ipd-ins-billing__top, .ipd-detail-layout__columns) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ipd-layout :is(.ipd-page__header, .ipd-form-actions, .ipd-ins-patient__header) {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .ipd-layout :is(.ipd-form-grid, .ipd-dw-pay__form, .ipd-pay-panel__fields, .ipd-ins-charge-table__add) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .doctor-shell .hospital-profile-page__toolbar {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .doctor-shell .doctor-shell__mobile-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .doctor-shell .doctor-shell__mobile-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: normal;
+  }
+
+  .doctor-shell .hospital-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Nurse registries, patient timelines and clinical forms. */
+@media screen and (max-width: 768px) {
+  .nurse-layout :is(.nurse-form-actions, .nurse-vital-detail__actions, .nurse-med-history__actions) {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .nurse-layout .nurse-timeline__item { overflow-wrap: anywhere; }
+}
+
+@media screen and (max-width: 480px) {
+  .nurse-layout :is(.nurse-form-grid, .hospital-profile-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Pharmacy prescription and dispense screens. */
+@media screen and (max-width: 768px) {
+  .pharmacy-layout :is(.pharmacy-dispense-patient-strip, .pharmacy-dispense-actions,
+                        .pharmacy-dispense-actions__buttons, .hospital-profile-page__toolbar) {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .pharmacy-layout .pharmacy-dispense-table__med-name { overflow-wrap: anywhere; }
+
+  .pharmacy-layout .pharmacy-dispense-footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .pharmacy-layout .hospital-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Lab upload, archive tables and report previews. */
+@media screen and (max-width: 768px) {
+  .lab-layout :is(.lab-form-actions, .hospital-profile-page__toolbar) {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .lab-layout :is(.lab-upload-file-link, .lab-report-view__file-wrap) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .lab-layout .lab-report-view__file-frame { max-width: 100%; }
+}
+
+@media screen and (max-width: 480px) {
+  .lab-layout :is(.lab-form-row, .lab-info-grid, .lab-report-view__grid, .hospital-profile-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-layout .lab-upload-page input[type='file'] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Receptionist queue lists and dashboard. */
+@media screen and (max-width: 768px) {
+  .receptionist-layout .rec-stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  }
+  .receptionist-layout .rec-doctor-list__actions { flex-wrap: wrap; }
+  .receptionist-layout :is(.rec-doctor-head__name, .rec-doctor-list__name-cell) {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+/* Manager workforce and bed allocation. */
+@media screen and (max-width: 1100px) {
+  .manager-layout .nwf-roster-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manager-layout .nwf-roster-main { min-width: 0; }
+  .manager-layout .nwf-roster-month__grid { overflow-x: auto; }
+  .manager-layout .nwf-roster-toolbar { flex-wrap: wrap; }
+}
+
+@media screen and (max-width: 600px) {
+  .manager-layout :is(.nba-form-grid, .nwf-roster-assign__dates) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Staff, departments, reports and settings shared by Manager and Admin. */
+@media screen and (max-width: 1100px) {
+  :is(.manager-layout, .layout--admin) :is(.admin-form-grid, .admin-panel-staff-detail__form-grid) > * {
+    min-width: 0;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  :is(.manager-layout, .layout--admin) :is(.admin-form-grid, .admin-form-grid--2,
+    .admin-panel-staff-detail__form-grid, .hospital-profile-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(.manager-layout, .layout--admin) .aos-toggle {
+    min-height: 44px;
+  }
+
+  :is(.manager-layout, .layout--admin) .aos-toggle__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  :is(.manager-layout, .layout--admin, .receptionist-layout)
+    :is(.admin-table-wrap, .admin-panel-reports-table-wrap, .rec-table-wrap) :is(a, button) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  :is(.manager-layout, .layout--admin, .receptionist-layout)
+    :is(.admin-table-wrap, .admin-panel-reports-table-wrap, .rec-table-wrap) a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Admin permissions and audit log. */
+@media screen and (max-width: 1100px) {
+  .layout--admin .admin-panel-audit-log-page pre {
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .layout--admin :is(.admin-panel-perm-card__toolbar, .admin-panel-perm-section__head) {
+    flex-wrap: wrap;
+  }
+
+  .layout--admin .admin-panel-perm-row__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .layout--admin .admin-panel-perm-row { min-height: 44px; }
+  .layout--admin .admin-panel-perm-row__check { flex-shrink: 0; }
+}
+
+@media screen and (max-width: 480px) {
+  .receptionist-register .staff-login-page__input input {
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .receptionist-register .staff-login-page__input button {
+    flex: 0 0 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .receptionist-register .staff-login-page__patient-link a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Platform shells reuse their existing drawer controls at the shared breakpoint. */
+@media screen and (max-width: 1100px) {
+  .platform-root > .app-shell {
+    --sidebar-width: 0px;
+  }
+
+  .platform-root > .app-shell > .sidebar {
+    width: min(288px, 88vw);
+    box-sizing: border-box;
+    visibility: hidden;
+    transform: translateX(-105%);
+  }
+
+  .platform-root > .app-shell.is-nav-open > .sidebar {
+    visibility: visible;
+    transform: none;
+    box-shadow: var(--shadow-pop);
+  }
+
+  .platform-root > .app-shell > .main-column { margin-inline-start: 0; }
+
+  .platform-root > .app-shell :is(.nav-toggle, .sidebar-close) {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .platform-root > .app-shell.is-nav-open > .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(20, 45, 82, .35);
+  }
+
+  .platform-root > .app-shell .sidebar :is(.brand > div, .nav-label) {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .platform-root > .app-shell .sidebar :is(.brand, .nav-link) {
+    justify-content: flex-start;
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .platform-root > .app-shell .sidebar .nav-group-label { display: flex; }
+  .platform-root > .app-shell .sidebar .portal-nav-badge { position: static; margin-inline-start: auto; }
+
+  .platform-root > .app-shell .header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 60px;
+  }
+
+  .platform-root > .app-shell .header-right { flex-wrap: wrap; min-width: 0; }
+  .platform-root > .app-shell .portal-title { white-space: normal; overflow-wrap: anywhere; }
+
+  .platform-root :is(.table-wrap, .dash-table-wrap, .hospitals-table-wrap, .cp-table-scroll,
+    .plans-compare-scroll, .crm-table-wrap, .portal-table-wrap, .td-table-scroll, .lf-panel .tw) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .platform-root :is(.card, .recharts-responsive-container, .pa-plot, canvas, iframe) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .platform-root :is(h1, h2, dt, dd, .pa-legend, .user-meta) { overflow-wrap: anywhere; }
+  .platform-root .modal-backdrop { padding: 12px; }
+  .platform-root .modal-backdrop .modal { max-height: calc(100dvh - 24px); }
+}
+
+@media screen and (max-width: 600px) {
+  .platform-root > :is(.app-shell, .crm-app) :is(.content, .header-right, .sidebar, .crm-content, .crm-top, .crm-side)
+    :is(button, a.btn, a.nav-link, td a, select, textarea,
+        input:not([type='hidden'], [type='checkbox'], [type='radio'])),
+  .platform-root .modal-backdrop :is(button, select, textarea,
+        input:not([type='hidden'], [type='checkbox'], [type='radio'])) {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+  }
+
+  .platform-root :is(.content, .modal-backdrop) :is(td a, label:has(> input:is([type='checkbox'], [type='radio']))) {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .platform-root :is(.reg-layout, .reg-grid, .reg-grid-4, .platform-staff-grid, .pa-plan) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform-root .reg-grid > :is(.span-2, .span-3) { grid-column: 1 / -1; }
+}
+
+/* Platform CRM filters, lead detail and performance. */
+@media screen and (max-width: 1100px) {
+  .platform-root .crm-app :is(.crm-toolbar, .crm-page-actions, .crm-lead-actions) {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .platform-root .crm-app .crm-toolbar .search-bar { min-width: 0; }
+}
+
+@media screen and (max-width: 600px) {
+  .platform-root .crm-app :is(.crm-lead-layout, .crm-facts-grid, .crm-perf-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform-root .crm-app .crm-toolbar > * { max-width: 100%; }
+}
+
+/* Platform Accounts invoice and registration screens. */
+@media screen and (max-width: 1100px) {
+  .platform-root .invoice-sheet { max-width: 100%; overflow-x: auto; }
+  .platform-root .invoice-sheet :is(dd, td) { overflow-wrap: anywhere; }
+}
+
+@media screen and (max-width: 600px) {
+  .platform-root .portal-accounts :is(.inv-view-grid, .inv-form, .inv-date-range, .hb-money-row) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform-root .portal-accounts :is(.hb-status, .hb-hero-meta, .hb-hero-tags) {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}
+
+/* Platform Legal & Finance case tables, documents and dialog contents. */
+@media screen and (max-width: 1100px) {
+  .platform-root .lf-panel .md {
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+  }
+
+  .platform-root .lf-panel :is(.tw td, .md dd, .md a, .md h2) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .platform-root .lf-panel :is(.tiles, .g4, .lf-kpis, .lf-sheet, .lf-line) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform-root .lf-panel .md .row { flex-wrap: wrap; }
+}

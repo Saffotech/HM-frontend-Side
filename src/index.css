@@ -9,3 +9,4 @@
 @import './shared/styles/animations.css';
 @import './shared/styles/money.css';
 @import './shared/styles/responsive.css';
+@import '/src/shared/styles/clinical-responsive.css';

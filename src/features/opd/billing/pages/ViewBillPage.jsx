@@ -22,7 +22,7 @@ import {
 import CollectPaymentModal from '@/features/opd/billing/components/CollectPaymentModal';
 import AdminGatedDeleteButton from '@/features/opd/components/AdminGatedDeleteButton';
 import { useOpdDeleteControls } from '@/features/opd/hooks/useOpdBillingSettingsQuery';
-import { calcBillTotals, getBillStatus, billItemsWithNonZeroAmount, billLineAmount } from '@/shared/utils/billHelpers';
+import { billItemsWithNonZeroAmount, billLineAmount } from '@/shared/utils/billHelpers';
 import { APP_NAME, ROUTES } from '@/shared/constants';
 import { toast } from '@/shared/utils/toast';
 import './ViewBillPage.css';
@@ -89,25 +89,25 @@ export default function ViewBillPage() {
     formatPersonName(bill.doctorName) ??
     (bill.doctorId ? `Doctor #${bill.doctorId}` : patient?.doctorId ? `Doctor #${patient.doctorId}` : null);
   const displayItems = billItemsWithNonZeroAmount(bill.items);
-  const totalsFromItems = calcBillTotals(
-    displayItems.length ? displayItems : [{ qty: 1, unitPrice: bill.total ?? 0 }],
-  );
-  const subtotal = bill.subtotal != null ? Number(bill.subtotal) : totalsFromItems.subtotal;
-  const tax = bill.gstAmount != null ? Number(bill.gstAmount) : totalsFromItems.tax;
-  const grandTotal =
-    bill.total != null ? Number(bill.total) : totalsFromItems.grandTotal;
+  const subtotal = bill.subtotal != null ? Number(bill.subtotal) : null;
+  const tax = bill.gstAmount != null ? Number(bill.gstAmount) : null;
+  const grandTotal = bill.total != null ? Number(bill.total) : null;
   const taxLabel = bill.gstLabel || 'Tax (GST)';
 
   const paymentCards = [...(bill.payments || [])].sort(
     (a, b) => new Date(a.date) - new Date(b.date),
   );
-  const amountPaid = paymentCards.reduce((sum, p) => sum + Number(p.amount || 0), 0);
-  const { balance: balanceDue } = getBillStatus(amountPaid, grandTotal);
+  // Paid / balance are backend invoice fields only — never recompute from payments or totals.
+  const amountPaid = bill.paid != null ? Number(bill.paid) : null;
+  const balanceDue = bill.balance != null ? Number(bill.balance) : null;
 
   const stampClass =
     bill.status === 'Paid' ? 'stamp--paid' : bill.status === 'Unpaid' ? 'stamp--unpaid' : 'stamp--partial';
   const stampLabel = bill.status === 'Paid' ? 'PAID' : bill.status === 'Unpaid' ? 'UNPAID' : 'PARTIAL PAYMENT';
-  const canDeleteBill = Boolean(bill.visitId) && amountPaid <= 0 && bill.status === 'Unpaid';
+  const canDeleteBill =
+    Boolean(bill.visitId) &&
+    (amountPaid == null || amountPaid <= 0) &&
+    bill.status === 'Unpaid';
   const deleteDisabledByAdmin = !allowUnpaidBillDelete;
   const deleteDisabledHint = deleteDisabledByAdmin
     ? 'Delete disabled by Administrator.'
@@ -217,7 +217,11 @@ export default function ViewBillPage() {
                     <MoneyAmount amount={item.unitPrice} printCompact />
                   </td>
                   <td className="col-money">
-                    <MoneyAmount amount={billLineAmount(item)} strong printCompact />
+                    {billLineAmount(item) != null ? (
+                      <MoneyAmount amount={billLineAmount(item)} strong printCompact />
+                    ) : (
+                      '—'
+                    )}
                   </td>
                 </tr>
               ))}
@@ -266,23 +270,35 @@ export default function ViewBillPage() {
               <tbody>
                 <tr>
                   <td className="col-money">
-                    <MoneyAmount amount={subtotal} printCompact />
+                    {subtotal != null ? <MoneyAmount amount={subtotal} printCompact /> : '—'}
                   </td>
                   <td className="col-money">
-                    <MoneyAmount amount={tax} printCompact />
+                    {tax != null ? <MoneyAmount amount={tax} printCompact /> : '—'}
                   </td>
                   <td className="col-money bill-summary-table__total">
-                    <MoneyAmount amount={grandTotal} strong printCompact />
+                    {grandTotal != null ? (
+                      <MoneyAmount amount={grandTotal} strong printCompact />
+                    ) : (
+                      '—'
+                    )}
                   </td>
                   <td className="col-money bill-summary-table__paid">
-                    <MoneyAmount amount={amountPaid} printCompact />
+                    {amountPaid != null ? (
+                      <MoneyAmount amount={amountPaid} printCompact />
+                    ) : (
+                      '—'
+                    )}
                   </td>
                   <td
                     className={`col-money bill-summary-table__due${
-                      balanceDue > 0 ? ' bill-summary-table__due--red' : ''
+                      balanceDue != null && balanceDue > 0 ? ' bill-summary-table__due--red' : ''
                     }`}
                   >
-                    <MoneyAmount amount={balanceDue} strong printCompact />
+                    {balanceDue != null ? (
+                      <MoneyAmount amount={balanceDue} strong printCompact />
+                    ) : (
+                      '—'
+                    )}
                   </td>
                 </tr>
               </tbody>

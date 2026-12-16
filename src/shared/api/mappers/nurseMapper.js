@@ -141,9 +141,6 @@ export function filterNursePatientRegistryItems(items, search) {
   });
 }
 
-/** @deprecated Use filterNursePatientRegistryItems */
-export const filterNurseVitalsRegistryItems = filterNursePatientRegistryItems;
-
 export function paginateClientItems(items, { page = 1, page_size = 20 } = {}) {
   const p = Number(page) || 1;
   const ps = Number(page_size) || 20;

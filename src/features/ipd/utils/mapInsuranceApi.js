@@ -1,6 +1,6 @@
 /**
  * Map insurance API payloads into the shapes already used by IPD insurance UI.
- * Field names accept snake_case or camelCase until the backend contract is frozen.
+ * Field names accept snake_case or camelCase. Do not invent financial totals.
  */
 
 import { formatPersonName } from '@/shared/utils/formatPersonName';
@@ -15,6 +15,15 @@ function pick(row, ...keys) {
     if (row?.[key] != null && row[key] !== '') return row[key];
   }
   return undefined;
+}
+
+function numOrNull(...values) {
+  for (const value of values) {
+    if (value == null || value === '') continue;
+    const n = Number(value);
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
 }
 
 export function mapInsurancePatientRow(row = {}) {
@@ -43,51 +52,12 @@ export function mapInsurancePatientRow(row = {}) {
   };
 }
 
-function roundMoney(amount) {
-  return Math.round((Number(amount) || 0) * 100) / 100;
-}
-
-function resolveInsuranceBillPendingDue(row = {}) {
-  const backendBalance = pick(row, 'patient_balance', 'patientBalance');
-  if (backendBalance != null) return roundMoney(backendBalance);
-  const totalBill = Number(pick(row, 'net_bill', 'netBill', 'total_bill', 'totalBill') ?? 0);
-  const approved = Number(pick(row, 'approved', 'approved_amount') ?? 0);
-  const estimateRaw = pick(row, 'estimate_amount', 'estimateAmount');
-  const estimate =
-    estimateRaw != null && estimateRaw !== '' ? Number(estimateRaw) : null;
-  const claimedRaw = pick(row, 'claimed', 'claimed_amount', 'claimedAmount');
-  const claimed =
-    claimedRaw != null && claimedRaw !== '' ? Number(claimedRaw) : 0;
-  const patientPaid = Number(pick(row, 'patient_paid', 'patientPaid') ?? 0);
-  const insuranceCover =
-    estimate != null && Number.isFinite(estimate) && estimate > 0
-      ? estimate
-      : Number.isFinite(claimed) && claimed > 0
-        ? claimed
-        : 0;
-
-  // The list total already includes GST. Do not add tax again.
-  if (insuranceCover > 0) {
-    return Math.max(0, roundMoney(totalBill - insuranceCover - patientPaid));
-  }
-
-  const patientResponsibility = pick(row, 'patient_responsibility', 'patientResponsibility');
-  const responsibility =
-    patientResponsibility != null && patientResponsibility !== ''
-      ? Number(patientResponsibility)
-      : Math.max(0, totalBill - approved);
-
-  return Math.max(0, roundMoney(responsibility - patientPaid));
-}
-
 export function mapInsuranceBillRow(row = {}) {
-  const totalBill = Number(pick(row, 'net_bill', 'netBill', 'total_bill', 'totalBill') ?? 0);
-  const claimedRaw = pick(row, 'claimed', 'claimed_amount', 'claimedAmount');
-  const claimedAmount =
-    claimedRaw != null && claimedRaw !== '' ? Number(claimedRaw) : null;
-  const estimateRaw = pick(row, 'estimate_amount', 'estimateAmount');
-  const estimateAmount =
-    estimateRaw != null && estimateRaw !== '' ? Number(estimateRaw) : null;
+  const totalBill = numOrNull(row.net_bill, row.netBill, row.total_bill, row.totalBill);
+  const claimedAmount = numOrNull(row.claimed, row.claimed_amount, row.claimedAmount);
+  const estimateAmount = numOrNull(row.estimate_amount, row.estimateAmount);
+  const approved = numOrNull(row.approved, row.approved_amount, row.approvedAmount);
+  const pendingDue = numOrNull(row.patient_balance, row.patientBalance);
 
   return {
     id: pick(row, 'id', 'claim_id', 'claimId'),
@@ -103,19 +73,28 @@ export function mapInsuranceBillRow(row = {}) {
     coverage: pick(row, 'coverage') ?? 'Cashless Insurance',
     totalBill,
     netBill: totalBill,
-    claimedAmount:
-      claimedAmount != null && Number.isFinite(claimedAmount) ? claimedAmount : null,
-    approved: Number(pick(row, 'approved', 'approved_amount') ?? 0),
-    estimateAmount:
-      estimateAmount != null && Number.isFinite(estimateAmount)
-        ? estimateAmount
-        : null,
-    pendingDue: resolveInsuranceBillPendingDue(row),
+    claimedAmount,
+    approved: approved ?? 0,
+    estimateAmount,
+    pendingDue,
+    claimStatus: pick(row, 'claim_status', 'claimStatus') ?? null,
+    insuranceShare: numOrNull(row.insurance_share, row.insuranceShare),
+    insurancePaid: numOrNull(
+      row.insurance_paid,
+      row.insurancePaid,
+      row.insurance_received,
+      row.insuranceReceived,
+    ),
+    insuranceOutstanding: numOrNull(row.insurance_outstanding, row.insuranceOutstanding),
+    patientShare: numOrNull(row.patient_share, row.patientShare),
+    hospitalOutstanding: numOrNull(row.hospital_outstanding, row.hospitalOutstanding),
+    settlementStatus: pick(row, 'settlement_status', 'settlementStatus') ?? null,
     claimLabel: pick(row, 'claim_label', 'claimLabel', 'status_label') ?? '—',
   };
 }
 
 export function mapInsuranceClaim(row = {}) {
+  const financials = row.financials ?? null;
   return {
     ...row,
     id: pick(row, 'id', 'claim_id', 'claimId'),
@@ -136,17 +115,38 @@ export function mapInsuranceClaim(row = {}) {
     memberId: pick(row, 'member_id', 'memberId') ?? null,
     policyStatus: pick(row, 'policy_status', 'policyStatus') ?? 'Active',
     coverage: pick(row, 'coverage') ?? 'Cashless Insurance',
-    claimed: Number(pick(row, 'claimed', 'claimed_amount', 'claimedAmount') ?? 0),
-    estimateAmount: pick(row, 'estimate_amount', 'estimateAmount') ?? null,
-    approved: Number(pick(row, 'approved', 'approved_amount') ?? 0),
-    netBill: Number(pick(row, 'net_bill', 'netBill') ?? 0),
-    patientPaid: Number(pick(row, 'patient_paid', 'patientPaid') ?? 0),
-    insurancePaid: Number(pick(row, 'insurance_paid', 'insurancePaid') ?? 0),
-    patientResponsibility: pick(
-      row,
-      'patient_responsibility',
-      'patientResponsibility',
+    claimed: numOrNull(row.claimed, row.claimed_amount, row.claimedAmount) ?? 0,
+    claimedAmount: numOrNull(row.claimed, row.claimed_amount, row.claimedAmount),
+    estimateAmount: numOrNull(row.estimate_amount, row.estimateAmount),
+    approved: numOrNull(row.approved, row.approved_amount, row.approvedAmount) ?? 0,
+    approvedAmount: numOrNull(row.approved, row.approved_amount, row.approvedAmount),
+    claimStatus: pick(row, 'claim_status', 'claimStatus') ?? null,
+    claim_status: pick(row, 'claim_status', 'claimStatus') ?? null,
+    netBill: numOrNull(row.net_bill, row.netBill) ?? 0,
+    patientPaid: numOrNull(row.patient_paid, row.patientPaid) ?? 0,
+    patientPaidTotal: numOrNull(row.patient_paid_total, row.patientPaidTotal),
+    insurancePaid:
+      numOrNull(
+        row.insurance_paid,
+        row.insurancePaid,
+        row.insurance_received,
+        row.insuranceReceived,
+      ) ?? 0,
+    insuranceShare: numOrNull(row.insurance_share, row.insuranceShare),
+    patientShare: numOrNull(row.patient_share, row.patientShare),
+    patientBalance: numOrNull(row.patient_balance, row.patientBalance),
+    insuranceOutstanding: numOrNull(row.insurance_outstanding, row.insuranceOutstanding),
+    hospitalOutstanding: numOrNull(row.hospital_outstanding, row.hospitalOutstanding),
+    settlementStatus: pick(row, 'settlement_status', 'settlementStatus') ?? null,
+    responsibilityProvisional:
+      pick(row, 'responsibility_provisional', 'responsibilityProvisional') ?? null,
+    // Only the explicit patient_responsibility fields — never fall back to patient_share
+    // (backend leaves patient_responsibility null while provisional / unapproved).
+    patientResponsibility: numOrNull(
+      row.patient_responsibility,
+      row.patientResponsibility,
     ),
+    rejectionReason: pick(row, 'rejection_reason', 'rejectionReason') ?? null,
     statusLabel: pick(row, 'status_label', 'statusLabel', 'claim_label') ?? '—',
     createdLabel: pick(row, 'createdLabel', 'created_at') ?? '—',
     charges: row.charges ?? [],
@@ -155,6 +155,17 @@ export function mapInsuranceClaim(row = {}) {
       row.responsibilityLines ?? row.responsibility_lines ?? [],
     insurancePayments: row.insurancePayments ?? row.insurance_payments ?? [],
     patientPayments: row.patientPayments ?? row.patient_payments ?? [],
+    financials,
+  };
+}
+
+/** Map GET /ipd/admissions/{id}/billing financials block when present. */
+export function mapAdmissionBillingFinancials(bundle = {}) {
+  const financials = bundle.financials ?? null;
+  if (!financials || typeof financials !== 'object') return null;
+  return {
+    scope: financials.scope ?? null,
+    ...financials,
   };
 }
 
@@ -178,15 +189,10 @@ export function paymentTypeFromRecord(record) {
   }
   if (
     raw.includes('copay') ||
-    raw.includes('co-pay') ||
     raw.includes('pay_and_claim') ||
-    raw.includes('pay-and-claim') ||
     raw === 'insurance_copay'
   ) {
     return 'insurance_copay';
   }
-  if (raw === 'self' || raw === 'self_pay' || raw === 'self-pay') {
-    return 'self';
-  }
-  return null;
+  return 'self';
 }

@@ -40,6 +40,10 @@ export async function getIpdBillInvoice(billId, token) {
   return apiClient(`/ipd/billing/${billId}/invoice`, { token });
 }
 
+export async function getIpdReceiptLetterhead(token) {
+  return apiClient('/admin/letterhead', { token });
+}
+
 export async function payIpdBill(billId, payload, token) {
   return apiClient(`/ipd/billing/${billId}/pay`, {
     method: 'POST',

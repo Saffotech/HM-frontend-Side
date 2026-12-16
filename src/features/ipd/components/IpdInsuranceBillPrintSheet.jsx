@@ -135,16 +135,15 @@ function IpdInsuranceBillPrintSheet({ model, className = '' }) {
         { label: 'Policy No.', value: textOrNa(insurance.policy_no) },
         { label: 'Policy Holder', value: textOrNa(insurance.policy_holder) },
         { label: 'Relationship', value: textOrNa(insurance.relationship) },
-        { label: 'Claimed Amount', value: formatCurrency(insurance.claimed, { empty: 'N/A' }) },
-        { label: 'Estimate Amount', value: formatCurrency(insurance.estimate_amount, { empty: 'N/A' }) },
+        { label: 'Policy Coverage Amount', value: formatCurrency(insurance.claimed, { empty: 'N/A' }) },
+        { label: 'Estimated Claim Amount', value: formatCurrency(insurance.estimate_amount, { empty: 'N/A' }) },
       ]
     : [];
 
 
 
-  const patientDue = summary.patient_amount_due ?? 0;
-
-  const insurancePending = summary.insurance_amount_pending ?? 0;
+  const patientDue = summary.patient_amount_due;
+  const insurancePending = summary.insurance_amount_pending;
 
 
 
@@ -368,6 +367,14 @@ function IpdInsuranceBillPrintSheet({ model, className = '' }) {
 
                 <SettlementRow
 
+                  label="Insurance Covered"
+
+                  value={summary.insurance_covered}
+
+                />
+
+                <SettlementRow
+
                   label="Paid (Insurance)"
 
                   value={summary.ins_received}
@@ -386,7 +393,7 @@ function IpdInsuranceBillPrintSheet({ model, className = '' }) {
 
                 <SettlementRow
 
-                  label="Patient Share"
+                  label="Patient Payable"
 
                   value={summary.patient_responsibility}
 

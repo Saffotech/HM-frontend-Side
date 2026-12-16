@@ -5,11 +5,13 @@
 import {
   IPD_BILLING_USE_LIVE_API,
   getIpdBillingBundle,
+  getIpdFinalBilling,
   updateIpdDailyBilling,
   updateIpdFinalBilling,
 } from '@/features/ipd/api/ipdBilling';
 import {
   addIpdInsurancePatientPayment,
+  addIpdInsurancePayment,
   getIpdInsurancePatient,
   updateIpdInsuranceClaim,
 } from '@/features/ipd/api/insurance';
@@ -242,7 +244,12 @@ export async function saveIpdInsuranceDailyCharges(
     throw pendingBillingSave('Saving insurance daily charges');
   }
   void claimId;
-  const raw = await updateIpdDailyBilling(ctx.admissionId, { dailyCharges }, token);
+  const finalBilling = await getIpdFinalBilling(ctx.admissionId, token);
+  const charges = finalBilling?.charge_heads ?? finalBilling?.charges;
+  if (!Array.isArray(charges) || !charges.length) {
+    throw new Error('Unable to load existing charge heads. Daily charges were not saved.');
+  }
+  const raw = await updateIpdFinalBilling(ctx.admissionId, { charges, dailyCharges }, token);
   const bundle = mapPutBillingResponseToInsuranceBundle(raw, {
     patientId,
     admissionId: ctx.admissionId,
@@ -258,7 +265,15 @@ export async function saveIpdInsuranceDailyCharges(
 }
 
 export async function saveIpdInsuranceClaimAmounts(
-  { claimId, patch, patientId, insuranceAdmit, patientPayment, existingBundle },
+  {
+    claimId,
+    patch,
+    patientId,
+    insuranceAdmit,
+    patientPayment,
+    insurancePayment,
+    existingBundle,
+  },
   token,
 ) {
   if (!IPD_BILLING_USE_LIVE_API) {
@@ -273,6 +288,10 @@ export async function saveIpdInsuranceClaimAmounts(
   if (id != null) {
     const { patientPaid: _ignored, ...claimPatch } = patch ?? {};
     latestSerializedClaim = await updateIpdInsuranceClaim(id, claimPatch, token);
+    const insurancePayAmount = Number(insurancePayment?.amount);
+    if (insurancePayment && Number.isFinite(insurancePayAmount) && insurancePayAmount > 0) {
+      latestSerializedClaim = await addIpdInsurancePayment(id, insurancePayment, token);
+    }
     const payAmount = Number(patientPayment?.amount);
     if (patientPayment && Number.isFinite(payAmount) && payAmount > 0) {
       latestSerializedClaim = await addIpdInsurancePatientPayment(id, patientPayment, token);

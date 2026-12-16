@@ -295,22 +295,6 @@ export function apiToUiDoctorLabReport(api) {
   };
 }
 
-/** @deprecated Use apiToUiLabTest */
-export function apiToUiLab(api) {
-  const row = apiToUiLabTest(api);
-  if (!row) return null;
-  return {
-    id: row.id,
-    patientId: row.patientId,
-    patientName: row.patientName,
-    test: row.testName,
-    status: row.status,
-    result: row.result,
-    notes: row.clinicalNotes,
-    date: row.orderedAt,
-  };
-}
-
 export function mapLabTestList(raw) {
   const list = raw?.items ?? (Array.isArray(raw) ? raw : []);
   return list.map(apiToUiLabTest).filter(Boolean);

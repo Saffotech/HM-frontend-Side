@@ -15,6 +15,11 @@ export default function OpdBillConfirmDialog({
 }) {
   if (!summary) return null;
 
+  const outstanding =
+    summary.outstanding != null && Number.isFinite(Number(summary.outstanding))
+      ? Number(summary.outstanding)
+      : null;
+
   return (
     <Modal
       isOpen={open}
@@ -68,15 +73,20 @@ export default function OpdBillConfirmDialog({
           </div>
         ) : null}
         <div className="opd-bill-confirm__row">
-          <dt>Bill amount</dt>
+          <dt>{summary.partial ? 'Partial preview amount' : 'Preview bill amount'}</dt>
           <dd>
             <strong>{formatOpdBillCurrency(summary.grandTotal)}</strong>
           </dd>
         </div>
-        {Number(summary.outstanding) > 0.01 ? (
+        <p className="opd-bill-confirm__note">
+          {summary.partial
+            ? 'This preview covers registration and consultation only. Final invoice totals (extras, GST, discounts) are calculated by the server when the bill is generated.'
+            : 'Final invoice totals are calculated by the server when the bill is generated.'}
+        </p>
+        {outstanding != null && outstanding > 0.01 ? (
           <div className="opd-bill-confirm__row">
             <dt>Outstanding</dt>
-            <dd>{formatOpdBillCurrency(summary.outstanding)}</dd>
+            <dd>{formatOpdBillCurrency(outstanding)}</dd>
           </div>
         ) : null}
         {summary.todayBillCount > 0 ? (

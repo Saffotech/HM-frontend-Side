@@ -164,7 +164,7 @@ export default function EditInsuranceModal({ open, onClose, initial, onSave }) {
 
           <div className="ipd-toolbar__field">
             <label className="ipd-toolbar__label" htmlFor="ipd-edit-claimed">
-              {currencyAmountLabel('Claimed Amount')}
+              {currencyAmountLabel('Policy Coverage Amount')}
             </label>
             <input
               id="ipd-edit-claimed"
@@ -179,7 +179,7 @@ export default function EditInsuranceModal({ open, onClose, initial, onSave }) {
 
           <div className="ipd-toolbar__field">
             <label className="ipd-toolbar__label" htmlFor="ipd-edit-estimate">
-              {`${currencyAmountLabel('Estimate Amount')} (optional)`}
+              {`${currencyAmountLabel('Estimated Claim Amount')} (optional)`}
             </label>
             <input
               id="ipd-edit-estimate"

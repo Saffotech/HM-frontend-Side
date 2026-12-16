@@ -34,8 +34,8 @@ const INSURANCE_BILL_COLUMNS = [
   'Admitted',
   'Doctor / Ward',
   'Total Bill',
-  'Claimed Amount',
-  'Estimate Amount',
+  'Policy Coverage Amount',
+  'Estimated Claim Amount',
   'Pending Due',
 ];
 
@@ -270,12 +270,12 @@ export default function IpdBillingPage() {
                         <div className="ipd-ins-meta">{row.wardRoom}</div>
                       </td>
                       <td data-label="Total Bill">{formatCurrency(row.totalBill, { empty: '—' })}</td>
-                      <td data-label="Claimed Amount">
+                      <td data-label="Policy Coverage Amount">
                         <span className="ipd-claim-amt--ok">
                           {formatCurrency(row.claimedAmount, { empty: '—' })}
                         </span>
                       </td>
-                      <td data-label="Estimate Amount">
+                      <td data-label="Estimated Claim Amount">
                         {row.estimateAmount != null
                           ? formatCurrency(row.estimateAmount, { empty: '—' })
                           : '—'}

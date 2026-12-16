@@ -1,19 +1,25 @@
+import { getClaimStatusLabel } from '@/features/ipd/utils/claimStatusConstants';
 /**
  * IPD patient billing history — live `/ipd/patients/{id}/billing-history`.
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Printer,
   Receipt,
   Search,
-  X,
 } from 'lucide-react';
 import { Badge, Button, EmptyState, QueryFeedback } from '@/shared/components/common';
 import { ROUTES } from '@/shared/constants';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
+import { useQueryToken } from '@/shared/hooks/useQueryToken';
+import { useIpdAdmissionInsuranceQuery } from '@/features/ipd/hooks/useIpdBillingQuery';
+import { getIpdBillInvoice, getIpdPatientBillingHistory, getIpdReceiptLetterhead } from '@/features/ipd/api/billing';
+import IpdBillPrintSheet from '@/features/ipd/components/IpdBillPrintSheet';
+import IpdInsurancePaymentReceipt from '@/features/ipd/components/IpdInsurancePaymentReceipt';
 import { classifyApiError } from '@/shared/errors/errorClassification';
 import IpdPageHeader from '@/features/ipd/components/IpdPageHeader';
 import IpdStatusBadge from '@/features/ipd/components/IpdStatusBadge';
@@ -40,9 +46,9 @@ import {
   recordDisplayAmount,
   recordReference,
   statusBadgeVariant,
-  titleCasePaymentMode,
 } from '@/features/ipd/billing/patientBillingHistoryMapper';
 import '../styles/patientBillingHistory.css';
+import '@/features/opd/billing/pages/ViewBillPage.css';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 
 const money = (value) => formatCurrency(value, { empty: '—' });
@@ -145,54 +151,71 @@ function hasSummaryValue(value) {
 function ledgerAmount(row, insurance) {
   if (!row) return null;
   if (row.recordType !== 'insurance') return recordDisplayAmount(row);
+  if (String(row.category || '').toLowerCase() === 'insurance_payment') {
+    return recordDisplayAmount(row);
+  }
   const claim = insuranceForRecord(row, insurance);
   if (!claim) return recordDisplayAmount(row);
-  const approvedOrEstimate = insuranceApprovedDisplayAmount(claim);
-  if (approvedOrEstimate != null) return approvedOrEstimate;
-  if (claim.claimedAmount != null) return claim.claimedAmount;
+  const approved = insuranceApprovedDisplayAmount(claim);
+  if (approved != null) return approved;
   return recordDisplayAmount(row);
 }
 
 function ledgerAmountNote(row, insurance) {
   if (row?.recordType !== 'insurance') return '';
+  if (String(row.category || '').toLowerCase() === 'insurance_payment') return 'Received';
   const claim = insuranceForRecord(row, insurance);
   if (!claim) return '';
-  if (Number(claim.approvedAmount) > 0) return 'Approved';
-  if (Number(claim.estimateAmount) > 0) return 'Estimate';
-  return 'Claimed';
+  const status = getClaimStatusLabel(claim.claimStatus);
+  if (status !== '—') return status;
+  if (claim.approvedAmount != null && Number.isFinite(Number(claim.approvedAmount))) {
+    return 'Approved amount';
+  }
+  return '';
 }
 
-function SummaryCards({ summary, stayTotal, hasClaim, claimAmount, approvedAmount }) {
+function SummaryCards({ summary, stayTotal, insuranceClaim, admissionInsurance }) {
   if (!summary) return null;
-  const totalAmount = hasSummaryValue(summary.total_amount)
-    ? summary.total_amount
-    : Number(summary.total_bill) > 0
-      ? summary.total_bill
+  const totalAmount = hasSummaryValue(summary.total_bill)
+    ? summary.total_bill
+    : hasSummaryValue(summary.total_amount)
+      ? summary.total_amount
       : stayTotal;
-  const outstanding = Number(summary.outstanding) || 0;
+  const currentTotal = hasSummaryValue(summary.current_total_bill)
+    ? summary.current_total_bill
+    : totalAmount;
+  const collected = hasSummaryValue(summary.total_collected)
+    ? summary.total_collected
+    : summary.total_paid;
+  const patientOutstanding = hasSummaryValue(summary.patient_outstanding)
+    ? summary.patient_outstanding
+    : summary.outstanding;
   const payable = summary.patient_payable;
-  const claimed = hasSummaryValue(summary.insurance_claimed)
-    ? summary.insurance_claimed
-    : claimAmount;
-  const approved = hasSummaryValue(approvedAmount) ? approvedAmount : null;
+  const claimed = summary.insurance_claimed;
+  const approvedAmount = insuranceApprovedDisplayAmount(insuranceClaim);
+  const received = summary.insurance_received;
+  const insuranceOutstanding = insuranceClaim
+    ? admissionInsurance?.insurance_outstanding ?? admissionInsurance?.insuranceOutstanding
+    : summary.insurance_outstanding;
+  const outstandingTone = Number(patientOutstanding) > 0 ? 'due' : 'settled';
   const cards = [
-    hasSummaryValue(totalAmount) ? {
+    hasSummaryValue(currentTotal) ? {
       key: 'total',
       label: 'Total amount',
-      value: totalAmount,
+      value: currentTotal,
       tone: 'bill',
     } : null,
-    hasSummaryValue(summary.total_paid) ? {
+    hasSummaryValue(collected) ? {
       key: 'paid',
       label: 'Collected',
-      value: summary.total_paid,
+      value: collected,
       tone: 'paid',
     } : null,
-    hasSummaryValue(summary.outstanding) ? {
+    hasSummaryValue(patientOutstanding) ? {
       key: 'due',
-      label: 'Balance due',
-      value: summary.outstanding,
-      tone: outstanding > 0 ? 'due' : 'settled',
+      label: 'Patient outstanding',
+      value: patientOutstanding,
+      tone: outstandingTone,
     } : null,
     hasSummaryValue(payable) && Number(payable) !== Number(totalAmount) ? {
       key: 'payable',
@@ -200,17 +223,29 @@ function SummaryCards({ summary, stayTotal, hasClaim, claimAmount, approvedAmoun
       value: payable,
       tone: 'payable',
     } : null,
-    hasSummaryValue(claimed) && (hasClaim || Number(claimed) > 0) ? {
+    hasSummaryValue(claimed) && (insuranceClaim || Number(claimed) > 0) ? {
       key: 'claimed',
-      label: 'Claim amount',
+      label: 'Claimed Amount',
       value: claimed,
       tone: 'claim',
     } : null,
-    hasSummaryValue(approved) && (hasClaim || Number(approved) > 0) ? {
+    insuranceClaim ? {
       key: 'approved',
-      label: 'Insurance Approved',
-      value: approved,
+      label: 'Approved Amount',
+      value: approvedAmount,
       tone: 'covered',
+    } : null,
+    hasSummaryValue(received) ? {
+      key: 'received',
+      label: 'Insurance received',
+      value: received,
+      tone: 'covered',
+    } : null,
+    insuranceClaim || hasSummaryValue(insuranceOutstanding) ? {
+      key: 'ins-due',
+      label: 'Insurance outstanding',
+      value: insuranceOutstanding,
+      tone: Number(insuranceOutstanding) > 0 ? 'due' : 'settled',
     } : null,
   ].filter(Boolean);
 
@@ -225,98 +260,6 @@ function SummaryCards({ summary, stayTotal, hasClaim, claimAmount, approvedAmoun
         </article>
       ))}
     </section>
-  );
-}
-
-function RecordDetail({ record, insurance, onClose }) {
-  if (!record) return null;
-  const claim = insuranceForRecord(record, insurance);
-  const billHref = record.billId
-    ? ROUTES.IPD_BILL_VIEW.replace(':billId', String(record.billId))
-    : null;
-  const copy = ledgerCopy(record);
-  const when = splitWhen(record.occurredAt);
-  const whenLabel = when.time ? `${when.date}, ${when.time}` : when.date;
-  const amountNote = ledgerAmountNote(record, insurance);
-
-  const facts = [
-    [({ bill: 'Invoice date', payment: 'Payment date', insurance: 'Claim created' })[record.recordType] ?? 'Date', whenLabel],
-  ];
-
-  if (record.recordType === 'bill') {
-    facts.push(
-      ['Bill number', dash(record.billNumber)],
-      ['Category', dash(prettyText(record.category))],
-      ['Paid', money(record.paidAmount)],
-      ['Balance', money(record.balanceAmount)],
-    );
-  } else if (record.recordType === 'payment') {
-    facts.push(
-      ['Receipt number', dash(record.receiptNo)],
-      ['Payment mode', dash(titleCasePaymentMode(record.paymentMode))],
-      ['Payment reference', dash(record.reference)],
-      ['Invoice', dash(record.billNumber)],
-    );
-  } else if (record.recordType === 'insurance') {
-    facts.push(
-      ['Provider', dash(claim?.provider || copy.primary)],
-      ['Policy number', dash(claim?.policyNo || record.reference)],
-      ['Cover type', dash(prettyText(record.category))],
-      ['Claimed amount', money(claim?.claimedAmount ?? ledgerAmount(record, insurance))],
-      ['Insurance Approved', money(insuranceApprovedDisplayAmount(claim))],
-    );
-  } else {
-    facts.push(
-      ['Reference', recordReference(record)],
-      ['Category', dash(prettyText(record.category))],
-    );
-  }
-
-  return (
-    <aside className="ipd-history__detail" aria-label="Record details">
-      <div className="ipd-history__detail-head">
-        <div className="ipd-history__detail-title">
-          <span className="ipd-history__type" data-type={record.recordType}>{record.recordTypeLabel}</span>
-          <div>
-            <h3>{copy.primary}</h3>
-            <p>
-              {whenLabel}
-              {copy.secondary ? ` · ${copy.secondary}` : ''}
-            </p>
-          </div>
-        </div>
-        <div className="ipd-history__detail-side">
-          <div>
-            <strong className="ipd-history__detail-amount">{money(ledgerAmount(record, insurance))}</strong>
-            {amountNote ? <span>{amountNote}</span> : null}
-          </div>
-          <Badge variant={statusBadgeVariant(record.status)}>{prettyText(dash(record.status))}</Badge>
-          <button type="button" className="ipd-history__detail-close" onClick={onClose} aria-label="Close record details">
-            <X size={16} aria-hidden />
-          </button>
-        </div>
-      </div>
-      <dl className="ipd-history__detail-grid">
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {billHref ? (
-        <div className="ipd-history__detail-actions">
-          <Link to={billHref}>
-            <Button type="button" variant="outline" size="sm">View invoice</Button>
-          </Link>
-          {record.recordType === 'bill' && (
-            <Link className="btn btn--outline btn--sm" to={`${billHref}?print=1`}>
-              <Printer size={14} aria-hidden /> Print invoice
-            </Link>
-          )}
-        </div>
-      ) : null}
-    </aside>
   );
 }
 
@@ -348,12 +291,32 @@ export default function IpdPatientBillingHistoryPage() {
   const validAdmission = admissionIdParam == null || admissionIdParam === '' || isNumericId(admissionIdParam);
   const goBack = useIpdBackNavigation(ROUTES.IPD_BILLING);
   const { canViewPaymentHistory, canViewBilling } = useIpdPermissionSet();
+  const token = useQueryToken();
+  const [printInvoices, setPrintInvoices] = useState([]);
+  const [printReceipt, setPrintReceipt] = useState(null);
+  const [isPreparingReceipt, setIsPreparingReceipt] = useState(false);
+  const [receiptError, setReceiptError] = useState('');
+  const [isPreparingPrint, setIsPreparingPrint] = useState(false);
+  const [printMessage, setPrintMessage] = useState('');
+
+  useEffect(() => {
+    if (!printInvoices.length && !printReceipt) return undefined;
+    const finish = () => {
+      setPrintInvoices([]);
+      setPrintReceipt(null);
+    };
+    window.addEventListener('afterprint', finish);
+    const frame = window.requestAnimationFrame(() => window.print());
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('afterprint', finish);
+    };
+  }, [printInvoices, printReceipt]);
 
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(HISTORY_DEFAULT_LIMIT);
-  const [selectedRecordId, setSelectedRecordId] = useState(null);
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const needsAdmissionLookup = Boolean(
@@ -410,15 +373,46 @@ export default function IpdPatientBillingHistoryPage() {
 
   useEffect(() => {
     setPage(1);
-    setSelectedRecordId(null);
   }, [debouncedSearch, resolvedPatientId, admissionIdParam]);
 
   const selectedAdmission = mapped?.selectedAdmission;
+  const printAllInvoices = async () => {
+    setIsPreparingPrint(true);
+    setPrintMessage('');
+    try {
+      const billIds = new Set();
+      const limit = 100;
+      let page = 1;
+      let total;
+      do {
+        const ledger = await getIpdPatientBillingHistory(resolvedPatientId, {
+          admission_id: mapped.selectedAdmissionId,
+          record_type: 'bill',
+          page,
+          limit,
+        }, token);
+        for (const row of ledger.records) {
+          if (row.record_type === 'bill' && row.bill_id) billIds.add(row.bill_id);
+        }
+        total = Number(ledger.total);
+        page += 1;
+      } while ((page - 1) * limit < total);
+
+      if (!billIds.size) {
+        setPrintMessage('No issued invoices for this admission.');
+        return;
+      }
+      const invoices = await Promise.all([...billIds].map((id) => getIpdBillInvoice(id, token)));
+      setPrintInvoices(invoices);
+    } catch {
+      setPrintMessage('Unable to load all invoices. Please try again.');
+    } finally {
+      setIsPreparingPrint(false);
+    }
+  };
   const records = mapped?.records ?? [];
-  const selectedRecord = records.find((row) => row.id === selectedRecordId) ?? null;
   const total = mapped?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / (mapped?.limit || limit)));
-  const pageSize = mapped?.limit || limit;
   const filtersActive = hasHistoryFilters({
     search: debouncedSearch,
     status,
@@ -429,18 +423,56 @@ export default function IpdPatientBillingHistoryPage() {
   const doctorName = formatPersonName(selectedAdmission?.doctor) || dash(selectedAdmission?.doctor);
   const stayAdmissionId = mapped?.selectedAdmissionId
     || (isNumericId(admissionIdParam) ? admissionIdParam : null);
+  const admissionInsurance = useIpdAdmissionInsuranceQuery(stayAdmissionId, {
+    enabled: historyEnabled && Boolean(mapped?.insurance[0]),
+  });
+  const printInsuranceRecord = async (row, isReceipt) => {
+    if (isPreparingReceipt) return;
+    setIsPreparingReceipt(true);
+    setReceiptError('');
+    try {
+      const [{ data: claim }, hospital] = await Promise.all([
+        admissionInsurance.refetch({ throwOnError: true }),
+        getIpdReceiptLetterhead(token).catch(() => null),
+      ]);
+      if (!claim) throw new Error('Insurance claim is unavailable');
+      const payments = claim?.insurance_payments ?? claim?.insurancePayments ?? [];
+      const payment = payments.find((entry, index) =>
+        `insurance-payment:${claim.claim_id ?? claim.id}:${entry?.id || index}` === row.id);
+      if (isReceipt && (!Number.isFinite(Number(payment?.amount)) || Number(payment.amount) <= 0)) {
+        setReceiptError('This insurance payment is unavailable. Refresh and try again.');
+        return;
+      }
+      setPrintReceipt({
+        payment,
+        claim,
+        hospital,
+        patient: mapped.patient,
+        admission: selectedAdmission,
+        claimDate: row.occurredAt,
+        currentBillTotal: mapped.summary?.current_total_bill ?? claim.bill_total ?? claim.billTotal,
+      });
+    } catch {
+      setReceiptError(isReceipt
+        ? 'Unable to load the insurance payment. Please try again.'
+        : 'Unable to load the insurance claim. Please try again.');
+    } finally {
+      setIsPreparingReceipt(false);
+    }
+  };
   const needsStayTotal = Boolean(
     canViewBilling &&
     historyEnabled &&
     mapped &&
-    mapped.summary?.total_amount == null,
+    !hasSummaryValue(mapped.summary?.current_total_bill) &&
+    !hasSummaryValue(mapped.summary?.total_bill) &&
+    !hasSummaryValue(mapped.summary?.total_amount),
   );
   const stayPreview = useIpdBillPreviewQuery(stayAdmissionId, { enabled: needsStayTotal });
   const stayTotal = stayPreview.data?.grand_total;
 
   const resetLedgerView = () => {
     setPage(1);
-    setSelectedRecordId(null);
   };
 
   const clearFilters = () => {
@@ -456,10 +488,6 @@ export default function IpdPatientBillingHistoryPage() {
     else next.delete('admissionId');
     setSearchParams(next, { replace: true });
     resetLedgerView();
-  };
-
-  const selectRecord = (id) => {
-    setSelectedRecordId((current) => (current === id ? null : id));
   };
 
   let body = null;
@@ -576,16 +604,10 @@ export default function IpdPatientBillingHistoryPage() {
         <SummaryCards
           summary={mapped.summary}
           stayTotal={stayTotal}
-          hasClaim={(mapped.insurance ?? []).length > 0}
-          claimAmount={(mapped.insurance ?? []).reduce(
-            (sum, row) => sum + (Number(row.claimedAmount) || 0),
-            0,
-          )}
-          approvedAmount={(mapped.insurance ?? []).reduce(
-            (sum, row) => sum + (Number(insuranceApprovedDisplayAmount(row)) || 0),
-            0,
-          )}
+          insuranceClaim={mapped.insurance[0]}
+          admissionInsurance={admissionInsurance.data}
         />
+        {receiptError && <p className="ipd-field-error" role="alert">{receiptError}</p>}
 
         <section className="ipd-card ipd-history__panel ipd-history__ledger">
           <div className="ipd-history__ledger-head">
@@ -624,8 +646,19 @@ export default function IpdPatientBillingHistoryPage() {
                   ))}
                 </select>
               </div>
+              <Button
+                type="button"
+                variant="primary"
+                className="ipd-history__print-all"
+                disabled={!canViewBilling || !mapped.selectedAdmissionId || isPreparingPrint || isPreparingReceipt || printInvoices.length > 0 || Boolean(printReceipt)}
+                onClick={printAllInvoices}
+              >
+                <Printer size={16} aria-hidden />
+                {isPreparingPrint ? 'Preparing invoices…' : 'Print all invoices'}
+              </Button>
             </div>
           </div>
+          {printMessage ? <p className="ipd-history__ledger-meta" role="status">{printMessage}</p> : null}
 
           {records.length === 0 ? (
             <EmptyState
@@ -657,22 +690,17 @@ export default function IpdPatientBillingHistoryPage() {
                   <tbody>
                     {records.map((row) => {
                       const amount = ledgerAmount(row, mapped.insurance);
+                      const isInsuranceReceipt = row.category === 'insurance_payment';
                       const amountNote = ledgerAmountNote(row, mapped.insurance);
                       const when = splitWhen(row.occurredAt);
                       const copy = ledgerCopy(row);
-                      const selected = row.id === selectedRecordId;
                       const amountClass = Number(amount) < 0
                         ? 'ipd-history__amount ipd-history__amount--out'
                         : row.recordType === 'payment'
                           ? 'ipd-history__amount ipd-history__amount--in'
                           : 'ipd-history__amount';
                       return (
-                        <tr
-                          key={row.id}
-                          className={selected ? 'ipd-history__row is-selected' : 'ipd-history__row'}
-                          aria-selected={selected}
-                          onClick={() => selectRecord(row.id)}
-                        >
+                        <tr key={row.id}>
                           <td data-label="Date & Time">
                             <span className="ipd-history__when">
                               <strong>{when.date}</strong>
@@ -714,17 +742,23 @@ export default function IpdPatientBillingHistoryPage() {
                             <Badge variant={statusBadgeVariant(row.status)}>{prettyText(dash(row.status))}</Badge>
                           </td>
                           <td data-label="Action">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                selectRecord(row.id);
-                              }}
-                            >
-                              {selected ? 'Hide' : 'View'}
-                            </Button>
+                            {row.recordType === 'bill' && row.billId ? (
+                              <Link
+                                className="btn btn--outline btn--sm"
+                                to={`${ROUTES.IPD_BILL_VIEW.replace(':billId', String(row.billId))}?print=1`}
+                              >
+                                Print invoice
+                              </Link>
+                            ) : row.recordType === 'insurance' ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={isPreparingPrint || isPreparingReceipt || printInvoices.length > 0 || Boolean(printReceipt)}
+                                onClick={() => printInsuranceRecord(row, isInsuranceReceipt)}
+                              >
+                                {isInsuranceReceipt ? 'Print receipt' : 'Print claim'}
+                              </Button>
+                            ) : null}
                           </td>
                         </tr>
                       );
@@ -732,11 +766,6 @@ export default function IpdPatientBillingHistoryPage() {
                   </tbody>
                 </table>
               </div>
-              <RecordDetail
-                record={selectedRecord}
-                insurance={mapped.insurance}
-                onClose={() => setSelectedRecordId(null)}
-              />
             </div>
           )}
 
@@ -802,6 +831,15 @@ export default function IpdPatientBillingHistoryPage() {
         )}
       />
       {body}
+      {(printInvoices.length > 0 || printReceipt) && createPortal(
+        <div className="ipd-history-invoice-print">
+          {printInvoices.map((invoice) => (
+            <IpdBillPrintSheet key={invoice.bill_number} invoice={invoice} />
+          ))}
+          {printReceipt && <IpdInsurancePaymentReceipt {...printReceipt} />}
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

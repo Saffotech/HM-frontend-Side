@@ -7,6 +7,7 @@ import {
   formatAadhaarDisplay,
   validatePaymentTransactionRef,
 } from '@/shared/utils/validators';
+import { resolveOpdVisitWaiveRegistration } from './billPayloadHelpers.js';
 
 const GENDER_TO_API = { Male: 1, Female: 2, Other: 3, 'Prefer not to say': 4 };
 
@@ -64,10 +65,26 @@ export function apiToUiPatient(apiPatient) {
 
 export function uiToApiPatient(uiPatient) {
   if (!uiPatient) return null;
-  const name = formatPersonName((uiPatient.name ?? '').trim());
-  const spaceIdx = name.indexOf(' ');
-  const first_name = spaceIdx === -1 ? name : name.slice(0, spaceIdx);
-  const last_name = spaceIdx === -1 ? '' : name.slice(spaceIdx + 1).trim();
+  const hasSplitName =
+    uiPatient.firstName != null ||
+    uiPatient.lastName != null ||
+    uiPatient.first_name != null ||
+    uiPatient.last_name != null;
+  let first_name;
+  let last_name;
+  if (hasSplitName) {
+    first_name = formatPersonName(
+      (uiPatient.firstName ?? uiPatient.first_name ?? '').trim(),
+    );
+    last_name = formatPersonName(
+      (uiPatient.lastName ?? uiPatient.last_name ?? '').trim(),
+    );
+  } else {
+    const name = formatPersonName((uiPatient.name ?? '').trim());
+    const spaceIdx = name.indexOf(' ');
+    first_name = spaceIdx === -1 ? name : name.slice(0, spaceIdx);
+    last_name = spaceIdx === -1 ? '' : name.slice(spaceIdx + 1).trim();
+  }
 
   const body = {
     first_name,
@@ -126,9 +143,8 @@ export function uiToApiOpdVisit(uiPatient) {
       uiPatient.consultationFee ?? uiPatient.consultation_fee ?? 800
     ),
     gst_percent: Number(uiPatient.gstPercent ?? uiPatient.gst_percent ?? 5),
-    waive_registration_fee: Boolean(
-      uiPatient.waiveRegistrationFee ?? uiPatient.waive_registration_fee ?? true
-    ),
+    // OpdVisitCreate only — never default true (unauthorized fee bypass).
+    waive_registration_fee: resolveOpdVisitWaiveRegistration(uiPatient),
   };
 
   const scheduledAt = uiPatient.scheduledAt ?? uiPatient.scheduled_at;

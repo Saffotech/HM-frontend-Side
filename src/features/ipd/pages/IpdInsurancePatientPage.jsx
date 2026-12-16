@@ -1,3 +1,5 @@
+import { confirmedInsuranceCover } from '@/features/ipd/utils/insurancePaymentValidation';
+import { getClaimStatusLabel } from '@/features/ipd/utils/claimStatusConstants';
 /**
  * Insurance patient profile — same layout as the self-pay admission profile.
  * Insurance policy, claim, and payment data stay on this page.
@@ -24,7 +26,6 @@ import { formatIpdDateTime } from '@/features/ipd/utils/ipdFormat';
 import { formatCurrency } from '@/shared/utils/formatCurrency';
 import { mapInsuranceClaim } from '@/features/ipd/utils/mapInsuranceApi';
 import { formatPersonName } from '@/shared/utils/formatPersonName';
-import { resolveIpdBillPreviewPayment } from '@/features/ipd/utils/resolveIpdBillPreviewPayment';
 import './IpdPatientDetailPage.css';
 import './IpdInsurancePatientPage.css';
 
@@ -114,7 +115,6 @@ export default function IpdInsurancePatientPage() {
   const visits = admissionQuery.data?.doctor_visits ?? [];
   const careTeam = admissionQuery.data?.care_team ?? [];
   const bills = useMemo(() => admissionQuery.data?.bills ?? [], [admissionQuery.data?.bills]);
-  const running = admissionQuery.data?.running_bill;
   const fallbackAdmission =
     !liveAdmission && claim
       ? {
@@ -133,15 +133,6 @@ export default function IpdInsurancePatientPage() {
   const wardBed = liveAdmission
     ? `${liveAdmission.ward_name || '—'} / ${liveAdmission.bed_number || '—'}`
     : claim?.wardRoom || '—';
-
-  const paymentView = useMemo(
-    () =>
-      resolveIpdBillPreviewPayment({
-        bills,
-        preview: running,
-      }),
-    [bills, running],
-  );
 
   const goToBilling = () => {
     if (!patient?.id) return;
@@ -207,21 +198,18 @@ export default function IpdInsurancePatientPage() {
   const money = (amount, minimumFractionDigits = 0) =>
     formatCurrency(amount, { empty: '—', minimumFractionDigits });
 
-  const claimBalance = claim.patientBalance ?? claim.patient_balance;
-  const balanceDue =
-    claimBalance != null && claimBalance !== ''
-      ? Number(claimBalance)
-      : paymentView.balance;
+  const balanceDue = claim.patientBalance ?? claim.patient_balance ?? null;
+  const hospitalOutstanding = claim.hospitalOutstanding ?? claim.hospital_outstanding;
   const patientPaid = Number(
     claim.patientPaidTotal ?? claim.patient_paid_total ?? claim.patientPaid ?? 0,
   );
   const insurancePaid = Number(claim.insurancePaid ?? claim.insurance_paid ?? 0);
-  const paymentStatusLabel =
-    Number(balanceDue) <= 0.01 && (patientPaid > 0.01 || insurancePaid > 0.01)
+  const hasPayment = patientPaid > 0.01 || insurancePaid > 0.01;
+  const paymentStatusLabel = hospitalOutstanding == null
+    ? '—'
+    : Number(hospitalOutstanding) <= 0.01 && hasPayment
       ? 'Paid'
-      : patientPaid > 0.01 && Number(balanceDue) > 0.01
-        ? 'Partially paid'
-        : 'Unpaid';
+      : hasPayment ? 'Partially paid' : 'Unpaid';
   const paymentStatusKey =
     paymentStatusLabel === 'Paid'
       ? 'paid'
@@ -383,9 +371,14 @@ export default function IpdInsurancePatientPage() {
               <Field label="Policy Number">{claim.policyNo || patient.policyNo}</Field>
               <Field label="Policy Holder">{formatPersonName(claim.policyHolder)}</Field>
               <Field label="Relationship">{claim.relationship}</Field>
-              <Field label="Claimed Amount">{money(claim.claimed, 2)}</Field>
-              <Field label="Estimate Amount">{money(claim.estimateAmount, 2)}</Field>
+              <Field label="Policy Coverage Amount">{money(claim.claimed, 2)}</Field>
+              <Field label="Estimated Claim Amount">{money(claim.estimateAmount, 2)}</Field>
               <Field label="Approved Amount">{money(claim.approved, 2)}</Field>
+              <Field label="Claim status">
+                {getClaimStatusLabel(claim.claimStatus ?? claim.claim_status)}
+              </Field>
+              <Field label="Insurance Covered">{money(confirmedInsuranceCover(claim), 2)}</Field>
+              <Field label="Patient Payable">{money(claim.patientShare ?? claim.patient_share, 2)}</Field>
               <Field label="Claim type">{claim.claim_type || claim.coverage_type || claim.coverage}</Field>
             </dl>
           </div>

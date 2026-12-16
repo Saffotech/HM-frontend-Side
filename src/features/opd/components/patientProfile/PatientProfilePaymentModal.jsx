@@ -65,10 +65,11 @@ export default function PatientProfilePaymentModal({
                           <MoneyAmount amount={item.unitPrice} />
                         </td>
                         <td className="col-money" data-label="Amount">
-                          <MoneyAmount
-                            amount={item.amount ?? item.qty * item.unitPrice}
-                            strong
-                          />
+                          {item.amount != null ? (
+                            <MoneyAmount amount={item.amount} strong />
+                          ) : (
+                            '—'
+                          )}
                         </td>
                       </tr>
                     ))}

@@ -1,30 +1,90 @@
+import { confirmedInsuranceCover, insuranceOutstandingAmount } from './insurancePaymentValidation.js';
+
 /**
- * Display-only claim amount helpers for the claim-detail form.
- * Authoritative totals must come from the billing/claim API when available.
+ * Read claim financial fields from the API. Do not invent coverage or outstanding.
+ * Zero is a legitimate value; null/undefined means unavailable.
  */
 
-export function recalculateClaimFinancials(claim, patch = {}) {
-  const claimed = Number(patch.claimed ?? claim?.claimed ?? 0);
-  const approved = Number(patch.approved ?? claim?.approved ?? 0);
-  const netBill = Number(claim?.netBill ?? 0);
-  const lines = patch.responsibilityLines ?? claim?.responsibilityLines ?? [];
-  const insReceived = Number(claim?.insReceived ?? 0);
-  const patientPaid = Number(claim?.patientPaid ?? 0);
+function numOrNull(...values) {
+  for (const value of values) {
+    if (value == null || value === '') continue;
+    const n = Number(value);
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
+}
 
-  const notApproved = Math.max(0, claimed - approved);
-  const patientResponsibility =
-    lines.length > 0
-      ? lines.reduce((sum, line) => sum + Number(line.amount || 0), 0)
-      : Math.max(0, netBill - approved);
-  const insOutstanding = Math.max(0, approved - insReceived);
-  const patientOutstanding = Math.max(0, patientResponsibility - patientPaid);
+/**
+ * @param {object} claim mapped claim / API claim
+ * @param {object} [patch] unsaved form edits (claimed/approved/estimate inputs only)
+ */
+export function recalculateClaimFinancials(claim, patch = {}) {
+  const claimed = numOrNull(patch.claimed, claim?.claimed, claim?.claimed_amount, claim?.claimedAmount);
+  const approved = numOrNull(
+    patch.approved,
+    claim?.approved,
+    claim?.approved_amount,
+    claim?.approvedAmount,
+  );
+  const estimate = numOrNull(
+    patch.estimateAmount,
+    claim?.estimateAmount,
+    claim?.estimate_amount,
+  );
+
+  // Backend-calculated only — never derive from estimate/claimed/approved.
+  const patientResponsibility = numOrNull(
+    claim?.patient_share,
+    claim?.patientShare,
+  );
+  const insOutstanding = insuranceOutstandingAmount(claim ?? {});
+  // Claim/split APIs: patient_balance = remaining patient outstanding.
+  // History insurance DTO patient_balance is contribution — map via patientBillingHistoryMapper instead.
+  const patientOutstanding = numOrNull(
+    claim?.patient_balance,
+    claim?.patientBalance,
+  );
+  const hospitalOutstanding = numOrNull(
+    claim?.hospital_outstanding,
+    claim?.hospitalOutstanding,
+  );
+  const insuranceShare = confirmedInsuranceCover(claim ?? {});
+  const insurancePaid = numOrNull(
+    claim?.insurance_paid,
+    claim?.insurancePaid,
+    claim?.insurance_received,
+    claim?.insuranceReceived,
+  );
+  const patientPaid = numOrNull(
+    claim?.patient_paid_total,
+    claim?.patientPaidTotal,
+    claim?.patient_paid,
+    claim?.patientPaid,
+  );
+  const settlementStatus =
+    claim?.settlement_status ?? claim?.settlementStatus ?? null;
+  const responsibilityProvisional =
+    claim?.responsibility_provisional ?? claim?.responsibilityProvisional ?? null;
+  const claimStatus =
+    claim?.claim_status ?? claim?.claimStatus ?? null;
+
+  const notApproved =
+    claimed != null && approved != null ? Math.max(0, claimed - approved) : null;
 
   return {
     claimed,
     approved,
+    estimate,
     notApproved,
     patientResponsibility,
     insOutstanding,
     patientOutstanding,
+    hospitalOutstanding,
+    insuranceShare,
+    insurancePaid,
+    patientPaid,
+    settlementStatus,
+    responsibilityProvisional,
+    claimStatus,
   };
 }

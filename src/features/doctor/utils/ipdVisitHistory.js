@@ -169,8 +169,3 @@ export function mergeIpdIntoVisitHistory(visits, ipdAdmissions = [], patientUid 
 
   return dedupeAndSortVisits([...extra, ...base]);
 }
-
-/** @deprecated use mergeIpdIntoVisitHistory */
-export function mergeAdmittedIpdIntoVisitHistory(visits, ipdAdmissions = []) {
-  return mergeIpdIntoVisitHistory(visits, ipdAdmissions);
-}
